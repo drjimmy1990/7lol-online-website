@@ -26,7 +26,7 @@ docker exec 7lol-postgres pg_dump -U "${PG_USER}" "${PG_DB}" | gzip > "${BACKUP_
 
 echo "[${STAMP}] Backing up uploaded WebP media volume..."
 docker run --rm \
-  -v 7lol-online-web_7lol_uploads:/source:ro \
+  -v 7lol_uploads:/source:ro \
   -v "${BACKUP_DIR}:/backup" \
   alpine tar -czf "/backup/uploads-${STAMP}.tar.gz" -C /source .
 

@@ -36,7 +36,8 @@ services:
       postgres:
         condition: service_healthy
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       NODE_ENV: production
       COOKIE_SECURE: "true"
@@ -57,7 +58,8 @@ services:
       postgres:
         condition: service_healthy
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-sevenlol}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sevenlol_cms}
     networks:
@@ -82,7 +84,9 @@ services:
 
 volumes:
   7lol_pgdata:
+    name: 7lol_pgdata
   7lol_uploads:
+    name: 7lol_uploads
   7lol_caddy_data:
   7lol_caddy_config:
 
