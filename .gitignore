@@ -34,8 +34,10 @@ yarn-error.log*
 .env*
 !.env.example
 
-# local CMS store & uploaded media
+# local CMS store, pgdata & uploaded media
 /data/
+/.data/
+/.pgdata/
 /public/uploads/
 
 # vercel

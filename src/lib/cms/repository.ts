@@ -3,6 +3,7 @@ import fs from "fs/promises";
 import path from "path";
 import { asc, desc, eq } from "drizzle-orm";
 import { getDb, isPostgresConfigured } from "@/db";
+import { ensureDbBootstrapped } from "@/db/bootstrap";
 import { leads, mediaAssets, posts, solutions } from "@/db/schema";
 import { buildSeedPosts, buildSeedSolutions } from "./seed-data";
 import type {
@@ -147,13 +148,20 @@ function isUuid(value: string): boolean {
   return UUID_REGEX.test(value);
 }
 
+async function getReadyDb() {
+  const db = getDb();
+  if (!db) return null;
+  await ensureDbBootstrapped();
+  return db;
+}
+
 /* ─────────────────────────────── POSTS ─────────────────────────────── */
 
 export async function listPosts(options?: { includeDrafts?: boolean }): Promise<CmsPost[]> {
   const includeDrafts = options?.includeDrafts ?? false;
-  const db = getDb();
-  if (db) {
-    try {
+  try {
+    const db = await getReadyDb();
+    if (db) {
       const rows = includeDrafts
         ? await db.select().from(posts).orderBy(desc(posts.publishedAt))
         : await db
@@ -162,9 +170,9 @@ export async function listPosts(options?: { includeDrafts?: boolean }): Promise<
             .where(eq(posts.status, "published"))
             .orderBy(desc(posts.publishedAt));
       return rows.map(mapPgPost);
-    } catch (err) {
-      console.warn("[CMS] PostgreSQL query failed, falling back to local store:", err);
     }
+  } catch (err) {
+    console.warn("[CMS] PostgreSQL query failed, falling back to local store:", err);
   }
   const store = await readLocalStore();
   const filtered = includeDrafts
@@ -174,17 +182,17 @@ export async function listPosts(options?: { includeDrafts?: boolean }): Promise<
 }
 
 export async function getPostBySlug(slug: string, includeDrafts = false): Promise<CmsPost | null> {
-  const db = getDb();
-  if (db) {
-    try {
+  try {
+    const db = await getReadyDb();
+    if (db) {
       const rows = await db.select().from(posts).where(eq(posts.slug, slug)).limit(1);
       const row = rows[0];
       if (!row) return null;
       if (!includeDrafts && row.status !== "published") return null;
       return mapPgPost(row);
-    } catch (err) {
-      console.warn("[CMS] PostgreSQL getPostBySlug fallback:", err);
     }
+  } catch (err) {
+    console.warn("[CMS] PostgreSQL getPostBySlug fallback:", err);
   }
   const store = await readLocalStore();
   const found = store.posts.find((p) => p.slug === slug);
@@ -200,7 +208,7 @@ export async function createPost(
 ): Promise<CmsPost> {
   const now = new Date();
   const publishedDate = input.publishedAt ? new Date(input.publishedAt) : now;
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [inserted] = await db
       .insert(posts)
@@ -252,7 +260,7 @@ export async function getPostByIdOrSlug(
   idOrSlug: string,
   includeDrafts = true,
 ): Promise<CmsPost | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const cond = isUuid(idOrSlug) ? eq(posts.id, idOrSlug) : eq(posts.slug, idOrSlug);
@@ -277,7 +285,7 @@ export async function updatePost(
   patch: Partial<Omit<CmsPost, "id" | "createdAt" | "updatedAt">>,
 ): Promise<CmsPost | null> {
   const now = new Date();
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const cond = isUuid(idOrSlug) ? eq(posts.id, idOrSlug) : eq(posts.slug, idOrSlug);
     const [updated] = await db
@@ -339,7 +347,7 @@ export async function upsertPostBySlug(
 }
 
 export async function deletePost(idOrSlug: string): Promise<CmsPost | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const cond = isUuid(idOrSlug) ? eq(posts.id, idOrSlug) : eq(posts.slug, idOrSlug);
     const [deleted] = await db.delete(posts).where(cond).returning();
@@ -357,7 +365,7 @@ export async function deletePost(idOrSlug: string): Promise<CmsPost | null> {
 
 export async function listSolutions(options?: { includeDrafts?: boolean }): Promise<CmsSolution[]> {
   const includeDrafts = options?.includeDrafts ?? false;
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const rows = includeDrafts
@@ -383,7 +391,7 @@ export async function getSolutionBySlug(
   slug: string,
   includeDrafts = false,
 ): Promise<CmsSolution | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const rows = await db
@@ -410,7 +418,7 @@ export async function createSolution(
   input: Omit<CmsSolution, "id" | "createdAt" | "updatedAt">,
 ): Promise<CmsSolution> {
   const now = new Date();
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [inserted] = await db
       .insert(solutions)
@@ -460,7 +468,7 @@ export async function getSolutionByIdOrSlug(
   idOrSlug: string,
   includeDrafts = true,
 ): Promise<CmsSolution | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const cond = isUuid(idOrSlug) ? eq(solutions.id, idOrSlug) : eq(solutions.slug, idOrSlug);
@@ -485,7 +493,7 @@ export async function updateSolution(
   patch: Partial<Omit<CmsSolution, "id" | "createdAt" | "updatedAt">>,
 ): Promise<CmsSolution | null> {
   const now = new Date();
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const cond = isUuid(idOrSlug) ? eq(solutions.id, idOrSlug) : eq(solutions.slug, idOrSlug);
     const [updated] = await db
@@ -518,7 +526,7 @@ export async function upsertSolutionBySlug(
 }
 
 export async function deleteSolution(idOrSlug: string): Promise<CmsSolution | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const cond = isUuid(idOrSlug) ? eq(solutions.id, idOrSlug) : eq(solutions.slug, idOrSlug);
     const [deleted] = await db.delete(solutions).where(cond).returning();
@@ -535,7 +543,7 @@ export async function deleteSolution(idOrSlug: string): Promise<CmsSolution | nu
 /* ────────────────────────────── MEDIA ──────────────────────────────── */
 
 export async function listMedia(): Promise<CmsMediaAsset[]> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const rows = await db.select().from(mediaAssets).orderBy(desc(mediaAssets.createdAt));
@@ -552,7 +560,7 @@ export async function recordMediaAsset(
   input: Omit<CmsMediaAsset, "id" | "createdAt">,
 ): Promise<CmsMediaAsset> {
   const now = new Date();
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [inserted] = await db.insert(mediaAssets).values(input).returning();
     return mapPgMedia(inserted);
@@ -569,7 +577,7 @@ export async function recordMediaAsset(
 }
 
 export async function deleteMediaAsset(id: string): Promise<CmsMediaAsset | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [deleted] = await db
       .delete(mediaAssets)
@@ -588,7 +596,7 @@ export async function deleteMediaAsset(id: string): Promise<CmsMediaAsset | null
 /* ────────────────────────────── LEADS ──────────────────────────────── */
 
 export async function listLeads(): Promise<CmsLead[]> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     try {
       const rows = await db.select().from(leads).orderBy(desc(leads.createdAt));
@@ -605,7 +613,7 @@ export async function createLead(
   input: Omit<CmsLead, "id" | "status" | "createdAt">,
 ): Promise<CmsLead> {
   const now = new Date();
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [inserted] = await db
       .insert(leads)
@@ -626,7 +634,7 @@ export async function createLead(
 }
 
 export async function updateLeadStatus(id: string, status: LeadStatus): Promise<CmsLead | null> {
-  const db = getDb();
+  const db = await getReadyDb();
   if (db) {
     const [updated] = await db
       .update(leads)

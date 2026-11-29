@@ -1,189 +1,148 @@
-# 7lol.online — VPS Production Deployment & API Automation Guide
+# 7lol.online («حلول أونلاين») — Production VPS + aaPanel Docker Deployment Guide
 
-Repository: `https://github.com/drjimmy1990/7lol-online-website.git` (branch: `main`)
-
-Choose your VPS stack:
-- **Option 1 (Primary — aaPanel + Docker):** Docker runs PostgreSQL 16 + Next.js standalone on `127.0.0.1:3070` (never touches ports `80`/`443`), while **aaPanel Nginx** handles Reverse Proxy, Let's Encrypt SSL, Force HTTPS, and `www` → root redirect.
-- **Option 2 (Standalone Docker + Caddy):** Self-contained Docker stack when no aaPanel/Nginx is installed on ports `80`/`443`.
-- **Option 3 (Bare-Metal PM2):** Direct Node 24 + PM2 deployment.
+**Repository:** `https://github.com/drjimmy1990/7lol-online-website.git` (Branch: `main`)  
+**VPS Directory:** `/www/wwwroot/7lol-online-website`  
+**Docker Binding:** `127.0.0.1:3070 -> Container 3000` (Isolated behind aaPanel Nginx)  
+**Persistent Storage:** `/www/wwwroot/7lol-online-website/.pgdata` (PostgreSQL 16), `/www/wwwroot/7lol-online-website/public/uploads` (WebP media), and `/www/wwwroot/7lol-online-website/.data`
 
 ---
 
-## Option 1 — aaPanel + Docker Deployment (Recommended for aaPanel VPS)
+## 1. Fresh Installation on Ubuntu VPS + aaPanel
 
-Uses [docker-compose.aapanel.yml](./docker-compose.aapanel.yml) — binds the Next.js container strictly to `127.0.0.1:3070` and keeps PostgreSQL 16 private inside Docker so nothing conflicts with aaPanel Nginx, MySQL, or other apps.
-
-### Step 1 — Clone & Configure `.env` on the VPS
+Open **aaPanel → Terminal** (or SSH as `root`) and run:
 
 ```bash
-sudo mkdir -p /opt/7lol-online-web && sudo chown -R $USER:$USER /opt/7lol-online-web
-git clone https://github.com/drjimmy1990/7lol-online-website.git /opt/7lol-online-web
-cd /opt/7lol-online-web
+# 1. Confirm Docker & Docker Compose v2
+docker --version && docker compose version
 
-# Generate strong random production secrets
-openssl rand -hex 32   # Copy into SESSION_SECRET
-openssl rand -hex 32   # Copy into ADMIN_API_KEY
-openssl rand -hex 24   # Copy into POSTGRES_PASSWORD
+# 2. Clone repository into /www/wwwroot/7lol-online-website
+mkdir -p /www/wwwroot
+cd /www/wwwroot
+git clone -b main https://github.com/drjimmy1990/7lol-online-website.git 7lol-online-website
+cd /www/wwwroot/7lol-online-website
+
+# 3. Generate production secrets & configure .env
+openssl rand -hex 32   # SESSION_SECRET
+openssl rand -hex 32   # ADMIN_API_KEY
+openssl rand -hex 24   # POSTGRES_PASSWORD
 
 cp .env.example .env
 nano .env
 ```
 
-Set these values in `.env`:
-- `APP_PORT="3070"` *(change if port 3070 is already used on your VPS)*
-- `NEXT_PUBLIC_SITE_URL="https://7lol.online"`
-- `NEXT_PUBLIC_WHATSAPP_PHONE="201XXXXXXXXX"` *(digits only, country code included)*
-- `NEXT_PUBLIC_SOCIAL_FACEBOOK`, `NEXT_PUBLIC_SOCIAL_YOUTUBE`, `NEXT_PUBLIC_SOCIAL_INSTAGRAM`, `NEXT_PUBLIC_SOCIAL_GITHUB` *(verified `https://` URLs; leave blank to hide)*
-- `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=""` *(paste Search Console token when ready)*
-- `POSTGRES_USER="sevenlol"`, `POSTGRES_PASSWORD="<strong-secret>"`, `POSTGRES_DB="sevenlol_cms"`
-- `ADMIN_PASSWORD="<strong-admin-password>"`
-- `SESSION_SECRET="<64-char-random-hex>"`
-- `ADMIN_API_KEY="<64-char-random-hex>"`
-- `COOKIE_SECURE="true"`
+---
 
-### Step 2 — Build, Launch, Migrate & Seed via Docker
+## 2. Production `.env` Settings
 
-```bash
-cd /opt/7lol-online-web
+Edit `/www/wwwroot/7lol-online-website/.env`:
 
-# Start PostgreSQL 16 + Next.js standalone container on 127.0.0.1:3070
-docker compose -f docker-compose.aapanel.yml up -d --build
+```env
+APP_PORT=3070
+NEXT_PUBLIC_SITE_URL=https://7lol.online
+NEXT_PUBLIC_CONTACT_EMAIL=hello@7lol.online
+NEXT_PUBLIC_WHATSAPP_PHONE=201XXXXXXXXX
+NEXT_PUBLIC_SOCIAL_FACEBOOK=
+NEXT_PUBLIC_SOCIAL_YOUTUBE=
+NEXT_PUBLIC_SOCIAL_INSTAGRAM=
+NEXT_PUBLIC_SOCIAL_GITHUB=
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=
 
-# Push Drizzle schema and seed the 6 guides + 6 solutions (zero host Node.js required)
-docker compose -f docker-compose.aapanel.yml --profile tools run --rm migrate npm run db:push
-docker compose -f docker-compose.aapanel.yml --profile tools run --rm migrate npm run db:seed
+POSTGRES_USER=sevenlol
+POSTGRES_PASSWORD=CHANGE_THIS_STRONG_PG_PASSWORD
+POSTGRES_DB=sevenlol_cms
 
-# Verify container locally BEFORE wiring aaPanel proxy
-curl -fsS http://127.0.0.1:3070/api/health
+ADMIN_PASSWORD=CHANGE_THIS_STRONG_ADMIN_PASSWORD
+SESSION_SECRET=CHANGE_THIS_64_CHAR_HEX_SECRET
+ADMIN_API_KEY=CHANGE_THIS_64_CHAR_HEX_API_KEY
+COOKIE_SECURE=true
+
+# Optional n8n lead webhook
+N8N_LEAD_WEBHOOK_URL=
+N8N_WEBHOOK_SECRET=
 ```
 
-Expected health output: `{"status":"ok","service":"7lol-online-web","storageDriver":"postgresql","database":{"configured":true,"ok":true,...}}`.
+---
 
-### Step 3 — Configure Reverse Proxy & SSL in aaPanel
+## 3. Build & Start the Production Stack (Single Command)
 
-1. **DNS:** Point `A` records for `7lol.online` and `www.7lol.online` to your VPS IP.
-2. **Create Site in aaPanel:**
-   - Go to **Website → PHP Project (or HTML/Static) → Add Site**
-   - Domain names:
-     ```text
-     7lol.online
-     www.7lol.online
-     ```
-   - Database: **Not created** · PHP Version: **Pure static** → Click **Submit**.
-3. **Enable SSL (Let's Encrypt):**
-   - Click `7lol.online` → **SSL → Let's Encrypt** → select BOTH `7lol.online` and `www.7lol.online` → **Apply**.
-   - Toggle **Force HTTPS** ON.
-4. **Add `www` → Root 301 Redirect (SEO Canonicalization):**
-   - In site settings → **Redirect → Add Redirect**:
-     - Redirect Type: **Domain** (`www.7lol.online`)
-     - Redirect Method: **301 (Permanent)**
-     - Target URL: `https://7lol.online`
-     - Keep URI parameter: **Checked**
-5. **Add Reverse Proxy to Docker (`127.0.0.1:3070`):**
-   - In site settings → **Reverse Proxy → Add Reverse Proxy**:
-     - Proxy name: `7lol-next`
-     - Target URL: `http://127.0.0.1:3070`
-     - Sent Domain: `$host`
-     - Cache: **OFF** *(Next.js ISR + `/api/uploads` handle caching cleanly)*
-   - Click **Config file** on the new `7lol-next` reverse proxy and ensure it matches [nginx/7lol-aapanel-proxy.conf](./nginx/7lol-aapanel-proxy.conf):
-     ```nginx
-     location ^~ / {
-         proxy_pass http://127.0.0.1:3070;
-         proxy_http_version 1.1;
+PostgreSQL 16 schema tables and the 6 bilingual guides + 6 solutions are **auto-bootstrapped on first start** — no manual `db:push` or `db:seed` required!
 
-         proxy_set_header Host $host;
-         proxy_set_header X-Real-IP $remote_addr;
-         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-         proxy_set_header X-Forwarded-Proto $scheme;
-         proxy_set_header X-Forwarded-Host $host;
+```bash
+cd /www/wwwroot/7lol-online-website
+docker compose up -d --build
 
-         proxy_set_header Upgrade $http_upgrade;
-         proxy_set_header Connection "upgrade";
+# Check containers & health endpoint
+docker compose ps
+curl -s http://127.0.0.1:3070/api/health
+```
 
-         client_max_body_size 15M;
-         proxy_read_timeout 60s;
-         proxy_send_timeout 60s;
-         proxy_buffering off;
-     }
-     ```
-   - *(Why `X-Forwarded-Proto $scheme` and `client_max_body_size 15M` matter: `/admin` login sets `Secure` cookies when `X-Forwarded-Proto` is `https`, and `15M` allows 10 MB Sharp WebP image uploads without Nginx `413` errors.)*
-6. **Verify Live HTTPS & SEO Endpoints:**
+Expected health JSON output:
+```json
+{"status":"ok","service":"7lol-online-web","storageDriver":"postgresql","database":{"configured":true,"ok":true,"latencyMs":2}}
+```
+
+---
+
+## 4. aaPanel Nginx Reverse Proxy & Let's Encrypt SSL
+
+1. In **aaPanel → Website → PHP Project → Add site**:
+   - **Domain:** `7lol.online` and `www.7lol.online`
+   - **PHP Version:** `Pure Static` · **Database:** `Not created`
+2. Open site settings → **SSL → Let's Encrypt**, apply certificate for both `7lol.online` and `www.7lol.online`, and toggle **Force HTTPS** ON.
+3. Open site settings → **Redirect → Add Redirect** *(SEO canonicalization)*:
+   - **Domain:** `www.7lol.online` → **301** → `https://7lol.online` (**Keep URI parameter** checked).
+4. Open site settings → **Reverse proxy → Add reverse proxy**:
+   - **Proxy name:** `7lol-docker`
+   - **Target URL:** `http://127.0.0.1:3070`
+   - **Sent Domain:** `$host`
+   - **Cache:** `OFF`
+5. Open the reverse proxy **Config** tab and replace its contents with [`nginx/aapanel-reverse-proxy.conf`](./nginx/aapanel-reverse-proxy.conf) (sets 1-year immutable cache for `/_next/static/`, `/api/uploads/`, `/media/`, `client_max_body_size 15M;`, and `X-Forwarded-Proto $scheme` for `/admin` cookies).
+6. Verify live HTTPS & SEO:
    ```bash
    curl -fsS https://7lol.online/api/health
    curl -fsS https://7lol.online/robots.txt
    curl -fsS https://7lol.online/sitemap.xml | head -n 20
    ```
 
-### Updating / Redeploying Later on aaPanel VPS
+---
 
+## 5. Day-to-Day Server Updates & Operations
+
+### Deploy Latest GitHub Updates (Copy & Paste)
 ```bash
-cd /opt/7lol-online-web
+cd /www/wwwroot/7lol-online-website
 git pull origin main
-docker compose -f docker-compose.aapanel.yml up -d --build web
-
-# Run only if database schema changed:
-docker compose -f docker-compose.aapanel.yml --profile tools run --rm migrate npm run db:push
+docker compose up -d --build
+rm -rf /www/server/nginx/proxy_cache_dir/*
+curl -s http://127.0.0.1:3070/api/health
 ```
 
-### Automated Daily Backups (Database + Uploaded WebP Media)
-
+### Live Container Logs
 ```bash
-chmod +x /opt/7lol-online-web/scripts/backup-db.sh
-/opt/7lol-online-web/scripts/backup-db.sh
-
-# Add to crontab -e (runs daily at 03:15 UTC, keeps 14 days in /var/backups/7lol-online)
-15 3 * * * /opt/7lol-online-web/scripts/backup-db.sh >> /var/log/7lol-backup.log 2>&1
+cd /www/wwwroot/7lol-online-website
+docker compose logs -f --tail=100 7lol-web
 ```
 
----
-
-## Option 2 — Standalone Docker + Caddy Auto-HTTPS (Without aaPanel)
-
-Use [docker-compose.prod.yml](./docker-compose.prod.yml) ONLY on a server where ports `80`/`443` are free:
-
+### Backup PostgreSQL + Uploaded WebP Media + `.env`
 ```bash
-cd /opt/7lol-online-web
-docker compose -f docker-compose.prod.yml up -d --build
-docker compose -f docker-compose.prod.yml --profile tools run --rm migrate npm run db:push
-docker compose -f docker-compose.prod.yml --profile tools run --rm migrate npm run db:seed
+chmod +x /www/wwwroot/7lol-online-website/scripts/backup-db.sh
+/www/wwwroot/7lol-online-website/scripts/backup-db.sh
+```
+
+Or quick one-liner backup:
+```bash
+tar -czf /root/7lol-backup-$(date +%F).tar.gz -C /www/wwwroot/7lol-online-website public/uploads .data .env
+docker exec 7lol-postgres pg_dump -U sevenlol sevenlol_cms | gzip > /root/7lol-db-$(date +%F).sql.gz
 ```
 
 ---
 
-## Option 3 — Bare-Metal Node 24 + PM2
+## 6. REST API Automation Reference (`x-api-key` / `Authorization: Bearer`)
+
+Every `/api/admin/*` route accepts `x-api-key: <ADMIN_API_KEY>` (or `Authorization: Bearer <ADMIN_API_KEY>`), works with **UUID or `slug`**, and automatically revalidates `/`, `/en`, `/guides`, `/en/guides`, `/solutions`, `/en/solutions`, `/sitemap.xml`, and `/feed.xml`.
 
 ```bash
-cd /var/www/7lol-online-web
-git pull origin main
-npm ci
-npm run build
-npm run db:push
-npm run db:seed
-pm2 start ecosystem.config.cjs --update-env || pm2 reload 7lol-online-web --update-env
-pm2 save
-```
-
----
-
-## REST API Automation Reference (`x-api-key` / `Authorization: Bearer`)
-
-Every `/api/admin/*` endpoint accepts `x-api-key: <ADMIN_API_KEY>` (or `Authorization: Bearer <ADMIN_API_KEY>`) and automatically revalidates Arabic (`/`), English (`/en`), `/sitemap.xml`, and `/feed.xml` immediately.
-
-| Resource | Method & Path | Purpose |
-| --- | --- | --- |
-| **Health** | `GET /api/health` | Public liveness + PostgreSQL ping latency (`200` / `503`) |
-| **Media Upload** | `POST /api/admin/media` | `multipart/form-data` (`file`, `altAr`, `altEn`) → Sharp WebP (`≤1600px`) |
-| **Media List / Delete** | `GET /api/admin/media` · `DELETE /api/admin/media/:id` | List all media assets or remove from DB + disk |
-| **Posts List / Create** | `GET /api/admin/posts` · `POST /api/admin/posts` | List all drafts+published posts or create a new post |
-| **Posts Upsert (Idempotent)** | `PUT /api/admin/posts` | Create if `slug` does not exist, or update if it does |
-| **Post Read / Patch / Delete** | `GET` / `PATCH` / `DELETE /api/admin/posts/:idOrSlug` | Works with **either UUID `id` OR human-readable `slug`** |
-| **Solutions CRUD / Upsert** | `GET` / `POST` / `PUT /api/admin/solutions` & `:idOrSlug` | Same UUID-or-slug CRUD & upsert workflow |
-| **Leads Inbox** | `GET /api/admin/leads` · `PATCH /api/admin/leads/:id` | List `/start` leads or update status (`new`/`contacted`/`qualified`/`archived`) |
-
-### Copy-Paste `curl` Examples
-
-```bash
-# 1. Upload an image (auto-converted to WebP)
+# 1. Upload an image (auto-optimized to WebP)
 curl -X POST https://7lol.online/api/admin/media \
   -H "x-api-key: $ADMIN_API_KEY" \
   -F "file=@./diagram.png" \

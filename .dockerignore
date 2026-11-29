@@ -6,6 +6,8 @@ node_modules
 .env.*
 !.env.example
 data
+.data
+.pgdata
 public/uploads
 *.log
 npm-debug.log*
