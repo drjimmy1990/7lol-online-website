@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data
+public/uploads
+*.log
+npm-debug.log*
+README.md
+DEPLOYMENT-VPS.md

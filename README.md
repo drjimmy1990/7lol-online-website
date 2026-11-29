@@ -1,36 +1,45 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 7lol.online («حلول أونلاين») Web Platform, Bilingual SEO & CMS
 
-## Getting Started
+Production Next.js `16.4.6` + React `19.3.0` + Tailwind CSS `4.3.3` + Drizzle ORM + PostgreSQL 16 + Sharp WebP CMS platform for **7lol.online**.
 
-First, run the development server:
+- **Zero Gradients Design System** — Flat architectural Light & Dark UI (`next-themes`)
+- **Crawlable Bilingual AR (`/` RTL) + EN (`/en` LTR)** with self-referencing canonicals, bidirectional `hreflang`, 5-minute ISR + on-demand `revalidatePath`, `robots.txt`, dynamic `sitemap.xml`, `/feed.xml` RSS, and dynamic zero-gradient OpenGraph cards (`/api/og/site`, `/api/og/guide`)
+- **Full Schema.org JSON-LD** (`Organization`/`ProfessionalService`, `WebSite`, `CollectionPage`, `TechArticle`, auto-extracted `FAQPage`, `Service`, `ContactPage`, `AboutPage`, `BreadcrumbList`)
+- **Built-in Private `/admin` Studio CMS + Full `x-api-key` REST API** for Guides/Posts, Solutions, Sharp WebP Media Library, and `/start` Lead Inbox (create, read, partial `PATCH`, idempotent `PUT` upsert, and `DELETE` by UUID or `slug`)
+- **Production VPS Ready** — Standalone `Dockerfile`, `docker-compose.prod.yml` (Next.js + Postgres 16 + Caddy auto-HTTPS), `ecosystem.config.cjs` (PM2), `/api/health`, and daily backup script
+
+---
+
+## Quick Start (Local Development — Zero DB Setup Required)
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Arabic site: `http://localhost:3000`
+- English site: `http://localhost:3000/en`
+- Private CMS: `http://localhost:3000/admin` *(default local password `7lol-admin-2026` when `ADMIN_PASSWORD` is unset)*
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Local PostgreSQL Setup
 
-## Learn More
+```bash
+cp .env.example .env
+docker compose up -d
+npm run db:push
+npm run db:seed
+```
 
-To learn more about Next.js, take a look at the following resources:
+Use `npm run db:seed:refresh` to update seeded playbooks/covers without touching your custom posts.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Production VPS Deployment & REST API Automation
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See the complete step-by-step guide in **[DEPLOYMENT-VPS.md](./DEPLOYMENT-VPS.md)** for:
+- One-command **Docker Compose + PostgreSQL 16 + Caddy Automatic HTTPS** deployment
+- Bare-metal **Node 24 + PM2** deployment
+- Automated daily PostgreSQL + `/public/uploads` backups
+- Full **`x-api-key` REST API** examples (`POST`, `PUT` upsert, `PATCH` by slug, `DELETE` by slug, and Sharp WebP media upload) for n8n & external automation scripts.
