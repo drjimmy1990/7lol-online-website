@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { NavBar } from "@/components/ui/navbar";
 import { CommandMenu, type CommandItem } from "@/components/ui/command-menu";
+import { AtelierMorphNavbar } from "@/components/showcases/atelier/atelier-morph-navbar";
 import { useLanguage } from "@/components/providers/app-providers";
 import { GUIDES_CATALOG, NAV_ITEMS, SOLUTIONS_CATALOG } from "@/data/site-content";
 import { POST_CATEGORY_LABELS, type PostCategory } from "@/lib/cms/types";
@@ -47,7 +48,29 @@ export function SiteHeader() {
     () => false,
   );
 
+  const isHomeOrAtelier =
+    pathname === "/" ||
+    pathname === "/en" ||
+    pathname === "/showcases/atelier" ||
+    pathname === "/en/showcases/atelier";
+
+  const isLegacyChromeRoute =
+    pathname.startsWith("/admin") ||
+    pathname === "/showcases" ||
+    pathname === "/en/showcases" ||
+    pathname.startsWith("/showcases/master") ||
+    pathname.startsWith("/en/showcases/master") ||
+    pathname.startsWith("/showcases/architect") ||
+    pathname.startsWith("/en/showcases/architect") ||
+    pathname.startsWith("/showcases/cinema") ||
+    pathname.startsWith("/en/showcases/cinema") ||
+    pathname.startsWith("/showcases/lab") ||
+    pathname.startsWith("/en/showcases/lab");
+
+  const useUnifiedInnerNav = !isHomeOrAtelier && !isLegacyChromeRoute;
+
   React.useEffect(() => {
+    if (!isLegacyChromeRoute) return;
     let active = true;
     fetch("/api/public/catalog")
       .then((res) => (res.ok ? res.json() : null))
@@ -62,7 +85,7 @@ export function SiteHeader() {
     return () => {
       active = false;
     };
-  }, [pathname]);
+  }, [pathname, isLegacyChromeRoute]);
 
   const isDark = mounted && resolvedTheme === "dark";
 
@@ -191,6 +214,14 @@ export function SiteHeader() {
         : pathname.startsWith("/solutions/")
           ? "/solutions"
           : pathname;
+
+  if (isHomeOrAtelier) {
+    return null;
+  }
+
+  if (useUnifiedInnerNav) {
+    return <AtelierMorphNavbar variant="inner" />;
+  }
 
   return (
     <NavBar

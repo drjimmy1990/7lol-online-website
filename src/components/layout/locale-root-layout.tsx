@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans_Arabic, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Cairo,
+  IBM_Plex_Sans_Arabic,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/ui/footer";
@@ -8,6 +13,12 @@ import type { LocaleCode } from "@/lib/i18n/types";
 import { GOOGLE_SITE_VERIFICATION, SITE_URL, absoluteUrl } from "@/lib/seo/config";
 import { buildGlobalJsonLd } from "@/lib/seo/json-ld";
 import "@/app/globals.css";
+
+const cairo = Cairo({
+  variable: "--font-cairo",
+  subsets: ["arabic", "latin"],
+  weight: ["600", "700", "800"],
+});
 
 const ibmArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-ibm-arabic",
@@ -18,7 +29,7 @@ const ibmArabic = IBM_Plex_Sans_Arabic({
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
@@ -90,7 +101,7 @@ export function LocaleRootLayout({
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${ibmArabic.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${cairo.variable} ${ibmArabic.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <JsonLd data={buildGlobalJsonLd(locale)} />

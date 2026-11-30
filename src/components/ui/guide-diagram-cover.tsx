@@ -40,7 +40,7 @@ export function GuideDiagramCover({
             <path d="M104 84 H136" stroke="var(--primary)" strokeWidth="1.8" />
             <rect x="136" y="45" width="90" height="78" rx="8" fill="var(--primary)" />
             <text x="181" y="79" textAnchor="middle" fontSize="10" fontWeight="700" fill="#ffffff" fontFamily="var(--font-mono)">AI ROUTER</text>
-            <text x="181" y="97" textAnchor="middle" fontSize="8" fill="#dbeafe" fontFamily="var(--font-mono)">Tool-Calling</text>
+            <text x="181" y="97" textAnchor="middle" fontSize="8" fill="#FFEDD5" fontFamily="var(--font-mono)">Tool-Calling</text>
             <path d="M226 84 H258" stroke="var(--primary)" strokeWidth="1.8" />
             <rect x="258" y="55" width="84" height="58" rx="8" fill="var(--card)" stroke="var(--border)" strokeWidth="1.4" />
             <text x="300" y="79" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--foreground)" fontFamily="var(--font-mono)">POS / CRM</text>
@@ -73,7 +73,7 @@ export function GuideDiagramCover({
             <path d="M102 42 H142 V85 H158 M102 128 H142 V85" fill="none" stroke="var(--primary)" strokeWidth="1.6" />
             <rect x="158" y="56" width="84" height="58" rx="8" fill="var(--primary)" />
             <text x="200" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="#ffffff" fontFamily="var(--font-mono)">ATOMIC API</text>
-            <text x="200" y="97" textAnchor="middle" fontSize="7.5" fill="#dbeafe" fontFamily="var(--font-mono)">Idempotent</text>
+            <text x="200" y="97" textAnchor="middle" fontSize="7.5" fill="#FFEDD5" fontFamily="var(--font-mono)">Idempotent</text>
             <path d="M242 85 H268" stroke="var(--primary)" strokeWidth="1.6" />
             <rect x="268" y="56" width="70" height="58" rx="8" fill="var(--card)" stroke="var(--border)" strokeWidth="1.4" />
             <text x="303" y="89" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--foreground)" fontFamily="var(--font-mono)">POSTGRES</text>
@@ -89,7 +89,7 @@ export function GuideDiagramCover({
             <path d="M100 54 H134 V84 H150 M100 114 H134 V84" fill="none" stroke="var(--primary)" strokeWidth="1.6" />
             <rect x="150" y="54" width="82" height="60" rx="8" fill="var(--primary)" />
             <text x="191" y="81" textAnchor="middle" fontSize="9" fontWeight="700" fill="#ffffff" fontFamily="var(--font-mono)">RRF FUSION</text>
-            <text x="191" y="96" textAnchor="middle" fontSize="7.5" fill="#dbeafe" fontFamily="var(--font-mono)">Grounded</text>
+            <text x="191" y="96" textAnchor="middle" fontSize="7.5" fill="#FFEDD5" fontFamily="var(--font-mono)">Grounded</text>
             <path d="M232 84 H256" stroke="var(--primary)" strokeWidth="1.6" />
             <rect x="256" y="54" width="86" height="60" rx="8" fill="var(--card)" stroke="var(--border)" strokeWidth="1.4" />
             <text x="299" y="81" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--foreground)" fontFamily="var(--font-mono)">VERIFIED</text>
@@ -107,7 +107,7 @@ export function GuideDiagramCover({
             <path d="M124 85 H158" stroke="var(--primary)" strokeWidth="1.8" />
             <rect x="158" y="48" width="80" height="74" rx="8" fill="var(--primary)" />
             <text x="198" y="82" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="#ffffff" fontFamily="var(--font-mono)">RLS GUARD</text>
-            <text x="198" y="98" textAnchor="middle" fontSize="7.5" fill="#dbeafe" fontFamily="var(--font-mono)">Server-Side</text>
+            <text x="198" y="98" textAnchor="middle" fontSize="7.5" fill="#FFEDD5" fontFamily="var(--font-mono)">Server-Side</text>
             <path d="M238 85 H266" stroke="var(--primary)" strokeWidth="1.8" />
             <rect x="266" y="48" width="68" height="74" rx="8" fill="var(--card)" stroke="var(--border)" strokeWidth="1.4" />
             <text x="300" y="82" textAnchor="middle" fontSize="9" fontWeight="700" fill="var(--foreground)" fontFamily="var(--font-mono)">AUDIT</text>
@@ -151,7 +151,7 @@ export function GuideDiagramCover({
                   y="97"
                   textAnchor="middle"
                   fontSize="7.5"
-                  fill={node.accent ? "#dbeafe" : "var(--muted-foreground)"}
+                  fill={node.accent ? "#FFEDD5" : "var(--muted-foreground)"}
                   fontFamily="var(--font-mono)"
                 >
                   {node.sub}

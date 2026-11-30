@@ -46,3 +46,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local code intelligence index
+/.gitnexus/
+
+# local agent workspace scratch files
+/.claude/
+/CLAUDE.md

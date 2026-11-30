@@ -2,9 +2,10 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Layers, Maximize2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Film, Layers, Maximize2, Pause, Play } from "lucide-react";
 import { useLanguage } from "@/components/providers/app-providers";
 import { ImageLightbox } from "@/components/guides/markdown-renderer";
+import { getSolutionDemoMedia } from "@/lib/hyperframes-media";
 import { localeHref } from "@/lib/seo/config";
 import type { CmsSolution } from "@/lib/cms/types";
 
@@ -17,6 +18,21 @@ export function SolutionDetailView({
 }) {
   const { locale, dir } = useLanguage();
   const [lightbox, setLightbox] = React.useState<{ src: string; alt: string } | null>(null);
+  const demoMedia = getSolutionDemoMedia(solution.slug);
+  const demoVideoRef = React.useRef<HTMLVideoElement>(null);
+  const [demoPlaying, setDemoPlaying] = React.useState(true);
+
+  const toggleDemoPlayback = () => {
+    const vid = demoVideoRef.current;
+    if (!vid) return;
+    if (vid.paused) {
+      void vid.play();
+      setDemoPlaying(true);
+    } else {
+      vid.pause();
+      setDemoPlaying(false);
+    }
+  };
 
   const title = locale === "ar" ? solution.titleAr : solution.titleEn;
   const badge = locale === "ar" ? solution.badgeAr : solution.badgeEn;
@@ -59,6 +75,43 @@ export function SolutionDetailView({
 
               <p className="text-base leading-relaxed text-muted-foreground">{summary}</p>
             </header>
+
+            {demoMedia && (
+              <div className="overflow-hidden rounded-2xl border border-border bg-[#0D0E12] shadow-lg">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-2 font-mono font-semibold text-zinc-200">
+                    <Film className="size-3.5 text-[#FF7A2F]" />
+                    <span>
+                      {locale === "ar"
+                        ? "عرض حيّ لآلية عمل النظام · HYPERFRAMES"
+                        : "LIVE SYSTEM WORKFLOW DEMO · HYPERFRAMES"}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={toggleDemoPlayback}
+                    aria-label={demoPlaying ? "Pause demo" : "Play demo"}
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/8 px-3 py-1 font-mono text-[11px] font-semibold text-zinc-200 transition-colors hover:border-[#FF7A2F] hover:text-white"
+                  >
+                    {demoPlaying ? <Pause className="size-3" /> : <Play className="size-3 fill-current" />}
+                    <span>{demoPlaying ? (locale === "ar" ? "إيقاف" : "Pause") : locale === "ar" ? "تشغيل" : "Play"}</span>
+                  </button>
+                </div>
+                <div className="aspect-video w-full bg-[#090B10]">
+                  <video
+                    ref={demoVideoRef}
+                    src={demoMedia.videoUrl}
+                    poster={demoMedia.posterUrl}
+                    autoPlay
+                    loop
+                    muted
+                    playsInline
+                    preload="metadata"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              </div>
+            )}
 
             {solution.coverImageUrl && (
               <div className="overflow-hidden rounded-2xl border border-border bg-card">

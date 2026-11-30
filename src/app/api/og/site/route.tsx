@@ -12,7 +12,7 @@ export async function GET() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: "#F8FAFC",
+          backgroundColor: "#F8F7F3",
           padding: "48px",
           fontFamily: "sans-serif",
         }}
@@ -25,7 +25,7 @@ export async function GET() {
             width: "100%",
             height: "100%",
             backgroundColor: "#FFFFFF",
-            border: "2px solid #CBD5E1",
+            border: "2px solid #D9D6D0",
             borderRadius: "20px",
             padding: "56px",
           }}
@@ -37,7 +37,7 @@ export async function GET() {
                   width: "48px",
                   height: "48px",
                   borderRadius: "10px",
-                  backgroundColor: "#2563EB",
+                  backgroundColor: "#E86115",
                   color: "#FFFFFF",
                   display: "flex",
                   alignItems: "center",
@@ -49,19 +49,19 @@ export async function GET() {
                 7
               </div>
               <div style={{ display: "flex", flexDirection: "column" }}>
-                <span style={{ fontSize: "26px", fontWeight: 700, color: "#0F172A" }}>
+                <span style={{ fontSize: "26px", fontWeight: 700, color: "#171717" }}>
                   7lol.online
                 </span>
-                <span style={{ fontSize: "14px", color: "#64748B", letterSpacing: "2px" }}>
+                <span style={{ fontSize: "14px", color: "#6B6862", letterSpacing: "2px" }}>
                   SOFTWARE &amp; AI ENGINEERING STUDIO
                 </span>
               </div>
             </div>
             <div
               style={{
-                border: "1.5px solid #2563EB",
-                backgroundColor: "#EFF6FF",
-                color: "#2563EB",
+                border: "1.5px solid #E86115",
+                backgroundColor: "#FFF4EC",
+                color: "#E86115",
                 borderRadius: "999px",
                 padding: "8px 18px",
                 fontSize: "14px",
@@ -77,13 +77,13 @@ export async function GET() {
               style={{
                 fontSize: "52px",
                 fontWeight: 700,
-                color: "#0F172A",
+                color: "#171717",
                 lineHeight: 1.15,
               }}
             >
               Websites, Mobile Apps, Custom Systems &amp; Production AI Bots.
             </div>
-            <div style={{ fontSize: "22px", color: "#475569", lineHeight: 1.4 }}>
+            <div style={{ fontSize: "22px", color: "#6B6862", lineHeight: 1.4 }}>
               Clean bilingual architecture built for real daily operations — plus deep engineering
               guides.
             </div>
@@ -94,7 +94,7 @@ export async function GET() {
               display: "flex",
               flexWrap: "wrap",
               gap: "12px",
-              borderTop: "1.5px solid #E2E8F0",
+              borderTop: "1.5px solid #E5E2DC",
               paddingTop: "24px",
             }}
           >
@@ -102,9 +102,9 @@ export async function GET() {
               <div
                 key={pillar}
                 style={{
-                  border: "1.5px solid #CBD5E1",
-                  backgroundColor: "#F8FAFC",
-                  color: "#0F172A",
+                  border: "1.5px solid #D9D6D0",
+                  backgroundColor: "#F8F7F3",
+                  color: "#171717",
                   borderRadius: "8px",
                   padding: "8px 16px",
                   fontSize: "16px",

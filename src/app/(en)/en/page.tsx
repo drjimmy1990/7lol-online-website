@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { listPosts } from "@/lib/cms/repository";
-import { HomeView } from "@/components/home/home-view";
+import { AtelierShowcase } from "@/components/showcases/atelier-showcase";
 import { buildPageMetadata } from "@/lib/seo/config";
 
 export const revalidate = 300;
@@ -14,7 +13,6 @@ export const metadata: Metadata = buildPageMetadata({
   absoluteTitle: true,
 });
 
-export default async function HomePageEn() {
-  const posts = await listPosts();
-  return <HomeView latestPosts={posts.slice(0, 3)} />;
+export default function HomePageEn() {
+  return <AtelierShowcase mode="production" />;
 }
