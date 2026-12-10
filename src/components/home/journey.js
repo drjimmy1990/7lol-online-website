@@ -1,0 +1,519 @@
+/* Homepage scroll journey: chaos -> work -> lab -> start.
+ * Ported from the approved prototype (scroll-journey-v2.html). The markup comes from
+ * home-markup.ts and is rendered on the server; this file only animates it.
+ * initJourney() returns a teardown that kills every trigger, loop, listener and GL context.
+ */
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { PROJECTS, createField } from '@/lib/visuals/constellations';
+import { ArcLight } from '@/lib/visuals/arclight';
+
+gsap.registerPlugin(ScrollTrigger);
+
+/** next/font renames families; canvas and font loading need the real name. */
+const cssFamily = (v, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback);
+
+export function initJourney(data) {
+let dead = false, ctx = null, arc = null, dealRaf = 0, rT = 0;
+const cleanups = [];
+const on = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); cleanups.push(() => el.removeEventListener(type, fn, opts)); };
+const FD = cssFamily('--font-alexandria', 'Alexandria'), FH = cssFamily('--font-aref-ruqaa', '"Aref Ruqaa"');
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]rm=1/.test(location.search);
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+/* =========================================================
+   ACT 1 — the deck of real-life chaos
+   lane: o orders · p payments · b bookings · x noise (dissolves)
+   ========================================================= */
+const DECK = [
+ {t:'wa',l:'o',m:1,c:'ممكن ٢ كشري وسط وواحد كبير؟',r:['#1041','كشري ×3','150 ج','في المطبخ']},
+ {t:'wa',l:'o',m:1,c:'الأوردر بتاعي فين؟؟ بقالي ساعة',r:['#1038','تتبّع طلب','—','مع المندوب']},
+ {t:'voice',l:'o',m:0,c:'٠:٤٧',r:['#1042','رسالة صوتية → نص','220 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'عايز نفس طلب امبارح بالظبط',r:['#1043','تكرار طلب','210 ج','اتأكد']},
+ {t:'call',l:'o',m:1,c:'مكالمة فائتة',n:'×٣',r:['#1044','مكالمة → طلب','180 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'عندكم راوتر يغطي دورين؟',r:['#1045','ترشيح منتج','3 اختيارات','اترد']},
+ {t:'wa',l:'o',m:1,c:'العنوان: ٩ ش ٢٣٣ المعادي',r:['#1046','توصيل','30 ج','المعادي']},
+ {t:'note',l:'o',m:0,c:'طلب الحاج محمود — ماتنساش!!',r:['#1047','طلب يدوي','340 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'فيه عرض لو أخدت كمية؟',r:['#1048','عرض كمية','−10٪','اتبعت']},
+ {t:'wa',l:'o',m:1,c:'كنسل الأوردر لو سمحت',r:['#1039','إلغاء طلب','—','اترد']},
+ {t:'wa',l:'o',m:0,c:'٣ بيتزا مارجريتا للمكتب',r:['#1049','بيتزا ×3','270 ج','في المطبخ']},
+ {t:'wa',l:'o',m:0,c:'ابعتلي المنيو',r:['#1050','المنيو','—','اتبعت لوحده']},
+ {t:'rcpt',l:'p',m:1,c:'500.14',k:'فودافون كاش',r:['#P-771','تحويل محفظة','500.14 ج','اتطابق']},
+ {t:'wa',l:'p',m:0,c:'حوّلتلك، شوف كده',r:['#P-772','تأكيد تحويل','—','بيتراجع']},
+ {t:'rcpt',l:'p',m:1,c:'1,250.00',k:'إنستاباي',r:['#P-773','إنستاباي','1,250 ج','اتطابق']},
+ {t:'cell',l:'p',m:0,ref:'D17',c:'مدفوع؟؟',r:['#INV-220','فاتورة','860 ج','مدفوعة']},
+ {t:'wa',l:'p',m:1,c:'الفلوس وصلت ولا لأ؟',r:['#P-774','استعلام دفع','—','وصلت']},
+ {t:'rcpt',l:'p',m:0,c:'3,400.00',k:'تحويل بنكي',r:['#P-775','تحويل بنكي','3,400 ج','اتطابق']},
+ {t:'wa',l:'b',m:1,c:'فيه معاد بكرة الساعة ٥؟',r:['#B-310','حجز','الخميس 5:00','اتأكد']},
+ {t:'call',l:'b',m:1,c:'مكالمة فائتة — العيادة',n:'',r:['#B-311','كشف','السبت 11:00','اترد لوحده']},
+ {t:'wa',l:'b',m:1,c:'عايزة أحجز صبغة وقص',r:['#B-312','صالون','السبت 2:30','اتأكد']},
+ {t:'note',l:'b',m:0,c:'معاد الدكتور ٧ ولا ٨؟',r:['#B-313','متابعة','7:00 م','اتأكد']},
+ {t:'wa',l:'b',m:0,c:'ينفع أأجّل الميعاد؟',r:['#B-314','تأجيل','الأحد 4:00','اتنقل']},
+ {t:'wa',l:'b',m:1,c:'محتاج أحجز استشارة في عقد إيجار',r:['#B-317','استشارة قانونية','الاتنين 1:00','اتأكد']},
+ {t:'wa',l:'b',m:0,c:'فيه مكان لـ ٤ أفراد النهارده؟',r:['#B-315','ترابيزة','4 أفراد · 9م','اتحجزت']},
+ {t:'wa',l:'b',m:0,c:'عايز أحجز كشف أطفال',r:['#B-316','كشف أطفال','الأحد 11:00','اتأكد']},
+ {t:'cell',l:'x',m:1,ref:'B14',c:'#REF!'},
+ {t:'file',l:'x',m:1,c:'حسابات_نهائي_٢_الأخير.xlsx'},
+ {t:'wa',l:'x',m:0,c:'؟؟؟'},
+ {t:'note',l:'x',m:1,c:'مين مسؤول عن الشيت ده؟'},
+ {t:'wa',l:'x',m:1,c:'السيستم واقع تاني 😩'},
+ {t:'call',l:'x',m:0,c:'٤ مكالمات فائتة',n:''},
+ {t:'cell',l:'x',m:0,ref:'F02',c:'#N/A'},
+ {t:'wa',l:'x',m:1,c:'حد يرد يا جماعة 🙏'},
+ {t:'file',l:'x',m:0,c:'النسخة_الأخيرة_بجد.xlsx'},
+ {t:'cell',l:'x',m:0,ref:'H9',c:'=SUM(B2:B99)'},
+ {t:'wa',l:'x',m:0,c:'الرد اتأخر ليه؟'}
+];
+const LANES = [{k:'o',name:'الطلبات',sub:'واتساب · ماسنجر · مكالمات'},{k:'p',name:'المدفوعات',sub:'محافظ · إنستاباي · بنوك'},{k:'b',name:'الحجوزات',sub:'صالون · عيادة · استشارات'}];
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (s) => String(s).replace(/\d/g, d => AR[d]);
+
+const pile = $('#pile'), stage = $('#stage'), wires = $('#wires');
+const isMobile = () => innerWidth < 760;
+let frags = [], laneEls = [], wirePaths = [], packets = [];
+let G = {}; // geometry
+
+function chaosFace(d, r) {
+  const h = (Math.floor(r() * 3) + 9), mi = Math.floor(r() * 50) + 10;
+  const time = arNum(h + ':' + mi) + ' م';
+  switch (d.t) {
+    case 'wa': return `<div class="f-wa"><p style="margin:0">${d.c}</p><time>${time}</time></div>`;
+    case 'voice': { let bars = ''; for (let i = 0; i < 26; i++) bars += `<i style="height:${4 + Math.round(Math.abs(Math.sin(i * 1.7) * 16) + r() * 4)}px"></i>`; return `<div class="f-voice"><span class="pl"></span><span class="wv">${bars}</span><small>${d.c}</small></div>`; }
+    case 'call': return `<div class="f-call"><i>↙</i><b>${d.c}</b><span>${d.n || ''}</span></div>`;
+    case 'cell': return `<div class="f-cell"><span class="ref">${d.ref}</span><span class="v ${d.c.startsWith('#') ? 'err' : ''}" dir="ltr">${d.c}</span></div>`;
+    case 'file': return `<div class="f-file"><i>XLSX</i><span>${d.c}</span></div>`;
+    case 'note': return `<div class="f-note">${d.c}</div>`;
+    case 'rcpt': return `<div class="f-rcpt"><div class="k"><span>${d.k}</span><b>تم التحويل</b></div><div class="a">${d.c}<small>EGP</small></div></div>`;
+  }
+}
+function recFace(d) { return d.r ? `<div class="face rec"><span class="rid">${d.r[0]}</span><span class="rt">${d.r[1]}</span><span class="rv">${d.r[2]}</span><span class="rs">${d.r[3]}</span></div>` : ''; }
+
+function buildDeck() {
+  pile.innerHTML = ''; frags = [];
+  const mob = isMobile(), r = rng(7);
+  const deck = DECK.filter(d => !mob || d.m);
+  deck.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'frag t-' + d.t;
+    el.innerHTML = `<div class="face chaos">${chaosFace(d, r)}</div>${recFace(d)}`;
+    pile.appendChild(el);
+    frags.push({ d, el, chaos: el.firstElementChild, rec: el.querySelector('.rec'), rs: el.querySelector('.rs'), rot: (r() - .5) * 20 + (r() < .15 ? (r() - .5) * 16 : 0), sc: .86 + r() * .36, rx: r(), ry: r(), dealt: false });
+  });
+  // lane headers
+  stage.querySelectorAll('.lane-h').forEach(e => e.remove());
+  laneEls = LANES.map(L => { const e = document.createElement('div'); e.className = 'lane-h'; e.innerHTML = `<span><b>${L.name}</b><small>${L.sub}</small></span><span class="c">0</span>`; stage.insertBefore(e, $('#scrim')); return e; });
+}
+
+function layoutDeck() {
+  const W = stage.clientWidth, H = stage.clientHeight, mob = W < 760, wide = W >= 1100;
+  const hdr = mob ? 62 : 72;
+  G = { W, H, mob, wide };
+  const byLane = { o: [], p: [], b: [], x: [] };
+  frags.forEach(f => byLane[f.d.l].push(f));
+  if (!mob) {
+    const side = wide ? 200 : 32, gap = wide ? 22 : 16;
+    const avail = W - side * 2 - (wide ? 120 : 0);
+    const laneW = Math.min(320, (avail - gap * 2) / 3);
+    const total = laneW * 3 + gap * 2;
+    const right = W / 2 + total / 2;
+    const busTop = hdr + 108, headY = busTop + 34, rowsTop = headY + 50;
+    const rowsBottom = H - (wide ? 118 : 70);
+    const maxRows = Math.max(byLane.o.length, byLane.p.length, byLane.b.length);
+    const pitch = Math.min(46, (rowsBottom - rowsTop) / maxRows);
+    const rowH = Math.max(24, pitch - 6);
+    G.lane = LANES.map((L, i) => ({ x: right - (i + 1) * laneW - i * gap, w: laneW }));
+    G.headY = headY; G.rowsTop = rowsTop; G.pitch = pitch; G.rowH = rowH; G.busTop = busTop;
+    G.rowsBottom = rowsTop + maxRows * pitch;
+    LANES.forEach((L, i) => byLane[L.k].forEach((f, row) => { f.fx = G.lane[i].x; f.fy = rowsTop + row * pitch; f.fw = laneW; f.fh = rowH; f.rank = row * 3 + i; }));
+    laneEls.forEach((e, i) => Object.assign(e.style, { left: G.lane[i].x + 'px', top: headY + 'px', width: laneW + 'px' }));
+  } else {
+    const x = 16, w = W - 32, rowH = 27, pitch = 31; let y = hdr + 92;
+    G.lane = [];
+    LANES.forEach((L, i) => {
+      laneEls[i].style.cssText += `;left:${x}px;top:${y}px;width:${w}px`;
+      G.lane.push({ x, w, y });
+      y += 38;
+      byLane[L.k].forEach((f, row) => { f.fx = x; f.fy = y + row * pitch; f.fw = w; f.fh = rowH; f.rank = row * 3 + i; });
+      y += byLane[L.k].length * pitch + 12;
+    });
+  }
+  // chaos positions (random over the stage, z = arrival order)
+  const mx = mob ? 20 : 60, top = mob ? 80 : 96;
+  frags.forEach(f => {
+    f.cx = mx + f.rx * (W - mx * 2); f.cy = top + f.ry * (H - top - (mob ? 90 : 70));
+    if (f.d.l === 'x') { f.fw = mob ? 160 : 220; f.fh = 40; f.fx = f.cx - f.fw / 2; f.fy = f.cy - f.fh / 2; }
+    Object.assign(f.el.style, { left: f.fx + 'px', top: f.fy + 'px', width: f.fw + 'px', height: f.fh + 'px' });
+    f.dx = f.cx - (f.fx + f.fw / 2); f.dy = f.cy - (f.fy + f.fh / 2);
+  });
+  // ranks -> windows
+  const sorted = frags.filter(f => f.d.l !== 'x').sort((a, b) => a.rank - b.rank);
+  sorted.forEach((f, k) => { f.a = .08 + (k / Math.max(1, sorted.length - 1)) * .32; f.b = f.a + .13; f.k = k; });
+  const noise = frags.filter(f => f.d.l === 'x');
+  noise.forEach((f, k) => { f.a = .05 + (k / Math.max(1, noise.length - 1)) * .2; f.b = f.a + .12; });
+  G.sortedCount = sorted.length;
+  layoutWires();
+  renderChaos(chaosP);
+}
+
+function layoutWires() {
+  wires.innerHTML = ''; wirePaths = []; packets = [];
+  const src = $('#nodeSrc'), out = $('#nodeOut');
+  if (G.mob || !G.wide) { src.style.display = out.style.display = 'none'; return; }
+  src.style.display = out.style.display = '';
+  const W = G.W, sx = W - 32 - 168, sy = G.busTop - 40;
+  Object.assign(src.style, { left: sx + 'px', top: sy + 'px' });
+  const outY = G.rowsBottom + 26;
+  Object.assign(out.style, { left: '32px', top: (outY - 30) + 'px' });
+  const ns = 'http://www.w3.org/2000/svg', R = 14;
+  wires.setAttribute('viewBox', `0 0 ${W} ${G.H}`);
+  const busY = G.busTop, srcX = sx, outR = 32 + 168;
+  const mk = (d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); wires.appendChild(p); wirePaths.push(p); return p; };
+  G.lane.forEach(L => {
+    const cx = L.x + L.w / 2;
+    mk(`M ${srcX} ${busY} H ${cx + R} Q ${cx} ${busY} ${cx} ${busY + R} V ${G.headY - 4}`);
+  });
+  G.lane.forEach(L => {
+    const cx = L.x + L.w / 2, y0 = G.rowsBottom + 2, yb = G.rowsBottom + 26;
+    mk(`M ${cx} ${y0} V ${yb - R} Q ${cx} ${yb} ${cx - R} ${yb} H ${outR}`);
+  });
+  wirePaths.forEach((p, i) => { for (let j = 0; j < 2; j++) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('r', '3.2'); wires.appendChild(c); packets.push({ c, p, len: p.getTotalLength(), off: (j * .5 + i * .17) % 1 }); } });
+}
+
+/* dealing (cumulative emergence: no entrance animation, z = arrival) */
+let dealt = 0, z = 0, unanswered = 0, nextAt = 0, frozen = null, dealOrder = [];
+const cnt = $('#cnt'), cntL = $('#cntL');
+function deal(n = 1) {
+  if (dealOrder.length !== frags.length) shuffleDeal(); // the deck was rebuilt (resize across the mobile breakpoint)
+  for (let i = 0; i < n && dealt < frags.length; i++) {
+    const f = frags[dealOrder[dealt++]]; if (!f) continue; f.dealt = true; f.el.classList.add('on'); f.el.style.zIndex = ++z;
+    unanswered += 2 + Math.floor(Math.random() * 6);
+  }
+}
+function shuffleDeal() {
+  dealOrder = frags.map((_, i) => i); const r = rng(31); for (let i = dealOrder.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [dealOrder[i], dealOrder[j]] = [dealOrder[j], dealOrder[i]]; }
+}
+function startDeal() {
+  shuffleDeal();
+  if (REDUCED) { deal(frags.length); unanswered = 147; cnt.textContent = '0147'; return; }
+  deal(6);
+  let idleAt = 0;
+  const TICK = 150;
+  const loop = (now) => {
+    if (chaosP < .002) {
+      if (dealt < frags.length) { if (now >= nextAt) { deal(1); const sk = Math.random() < .34 ? (Math.random() < .3 ? 3 : 2) : 1; nextAt = now + TICK * sk; } }
+      else if (now >= idleAt) { unanswered += 1 + Math.floor(Math.random() * 2); idleAt = now + 700 + Math.random() * 900; }
+      cnt.textContent = String(unanswered).padStart(4, '0');
+    }
+    if (!dead) dealRaf = requestAnimationFrame(loop);
+  };
+  dealRaf = requestAnimationFrame(loop);
+}
+
+/* the scroll-scrubbed sort: one linear timeline, an easing per element */
+let chaosP = 0;
+const hero = $('#hero'), scrim = $('#scrim'), cue = $('#cue'), cap1 = $('#cap1'), cap2 = $('#cap2'), finale = $('#finale'), nodeSrc = $('#nodeSrc'), nodeOut = $('#nodeOut');
+function renderChaos(p) {
+  if (!frags.length || G.W === undefined) return;
+  if (p > .002 && dealt < frags.length) deal(frags.length);
+  if (p > .002 && frozen === null) frozen = unanswered;
+  if (p <= .002) frozen = null;
+  // hero out
+  const ho = ss(0, .09, p);
+  hero.style.opacity = 1 - ho; hero.style.transform = `translateY(calc(-52% - ${ho * 70}px))`;
+  scrim.style.opacity = 1 - ss(.02, .12, p);
+  cue.style.opacity = 1 - ss(0, .04, p);
+  // fragments
+  let landed = 0; const landedLane = [0, 0, 0];
+  frags.forEach(f => {
+    const t = ease(clamp((p - f.a) / (f.b - f.a)));
+    if (f.d.l === 'x') {
+      const fall = t;
+      f.el.style.transform = `translate(${0}px, ${fall * G.H * .28}px) rotate(${f.rot + fall * 25}deg) scale(${f.sc * (1 - fall * .35)})`;
+      f.el.style.opacity = 1 - fall; f.el.style.filter = fall > .01 ? `blur(${fall * 6}px)` : '';
+      return;
+    }
+    const lift = Math.sin(t * Math.PI) * (G.mob ? 30 : 60);
+    f.el.style.transform = `translate(${f.dx * (1 - t)}px, ${f.dy * (1 - t) - lift}px) rotate(${f.rot * (1 - t)}deg) scale(${lerp(f.sc, 1, t)})`;
+    f.chaos.style.opacity = 1 - ss(.5, .82, t);
+    f.rec.style.opacity = ss(.55, .92, t);
+    if (t > .9) { landed++; landedLane[LANES.findIndex(L => L.k === f.d.l)]++; }
+    // live: statuses confirm in sequence
+    const ok = p > .70 + (f.k / G.sortedCount) * .14;
+    f.rs.classList.toggle('ok', ok);
+    f.el.style.zIndex = t > 0 ? 100 + f.k : '';
+  });
+  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.85, .9, p) * .97); e.lastElementChild.textContent = landedLane[i]; });
+  // counter answers itself
+  if (frozen !== null) {
+    const left = Math.round(frozen * (1 - landed / G.sortedCount));
+    cnt.textContent = String(left).padStart(4, '0');
+    cnt.classList.toggle('zero', left === 0);
+    cntL.textContent = left === 0 ? 'كل الرسايل اترد عليها ✓' : 'رسالة مستنية رد';
+  } else { cnt.classList.remove('zero'); cntL.textContent = 'رسالة مستنية رد'; }
+  $('#counter').style.opacity = 1 - ss(.55, .6, p);
+  // captions
+  cap1.style.opacity = ss(.1, .16, p) * (1 - ss(.46, .52, p));
+  cap2.style.opacity = ss(.54, .6, p) * (1 - ss(.84, .88, p));
+  // wires + nodes
+  const wp = ss(.52, .68, p);
+  wirePaths.forEach((w, i) => { const local = clamp(wp * 1.6 - (i % 3) * .2 - (i >= 3 ? .35 : 0)); w.style.strokeDashoffset = 1 - local; });
+  nodeSrc.style.opacity = ss(.5, .56, p) * (1 - ss(.85, .9, p) * .97);
+  nodeOut.style.opacity = ss(.62, .68, p) * (1 - ss(.85, .9, p) * .97);
+  G.packets = p > .66 && p < .95 && !REDUCED;
+  // finale
+  const fo = ss(.895, .955, p); // starts once the lanes are gone: one after the other, never on top of each other
+  pile.style.opacity = 1 - fo * .96; wires.style.opacity = 1 - fo * .96;
+  stage.style.transform = '';
+  finale.style.opacity = fo; finale.firstElementChild.style.transform = `translateY(${(1 - fo) * 40}px)`;
+  finale.firstElementChild.style.opacity = 1; $('.chapter').style.opacity = ''; // renderWork fades these on the way out
+}
+function tickPackets(now) {
+  if (G.packets && packets.length) {
+    packets.forEach(k => { const u = ((now * .00018) + k.off) % 1; const pt = k.p.getPointAtLength(u * k.len); k.c.setAttribute('cx', pt.x); k.c.setAttribute('cy', pt.y); k.c.style.opacity = Math.sin(u * Math.PI); });
+  } else packets.forEach(k => k.c.style.opacity = 0);
+}
+
+/* =========================================================
+   ACT 2 — the work: real code graphs, anonymous by design
+   ========================================================= */
+const CATS = { bots: 'بوتات', sites: 'مواقع', systems: 'سيستمات على المقاس', ai: 'ذكاء اصطناعي' };
+const WORK = [{ intro: true }].concat(data.work.map((p) => ({
+  key: p.slug, client: p.hasClient, cat: p.category, sec: p.sector, title: p.title,
+  prob: p.problem, built: p.built, fact: p.fact, st: p.statusLabel, page: p.hasPage ? '/work/' + p.slug : null,
+})), [{ outro: true }]);
+let field = null, shapes = [], workS = 0, workActive = false, mobN = false;
+const panelsEl = $('#panels'), ticksEl = $('#ticks'), readN = $('#readN'), readL = $('#readL');
+const U = WORK.length - 1 + .5; // scroll units
+
+function buildPanels() {
+  panelsEl.innerHTML = WORK.map((w, j) => {
+    if (w.intro) return `<div class="panel intro"><div class="ix">02 — الشغل</div><h2>الأسامي مستخبية.<br><em>الشغل لأ.</em></h2><p>بوتات ومواقع وسيستمات وذكاء اصطناعي، لعملا في مصر والسعودية والإمارات. مش هنكتب أسامي حد، بس كل مشروع ليه صفحة بتشرح هو بيعمل إيه بالظبط، ومعاها خريطة الكود بتاعه.</p></div>`;
+    if (w.outro) return `<div class="panel outro"><h2 class="cats">${Object.values(CATS).map((v) => `<span>${v}</span>`).join(' <i>·</i> ')}</h2><p>وكلهم بيقولوا نفس الكلمة.</p></div>`;
+    return `<div class="panel"><div class="ix cat">${CATS[w.cat]}</div><div class="tags"><span class="sec">${w.sec}</span>${w.st ? `<span class="st">${w.st}</span>` : ''}</div><h3>${w.title}</h3><dl><div><dt>المشكلة</dt><dd>${w.prob}</dd></div><div><dt>اللي بنيناه</dt><dd>${w.built}</dd></div></dl>${w.page ? `<a class="go" href="${w.page}">شوف المشروع <span aria-hidden="true">←</span></a>` : ''}${w.client ? `<div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>` : ''}</div>`;
+  }).join('');
+  ticksEl.innerHTML = WORK.slice(1, -1).map((w, i) => `<li><button data-j="${i + 1}" aria-label="${w.title}"><i></i>${String(i + 1).padStart(2, '0')}</button></li>`).join('');
+  ticksEl.querySelectorAll('button').forEach(b => on(b, 'click', () => { const j = +b.dataset.j; const st = workST; if (!st) return; const y = st.start + ((j + .25) / U) * (st.end - st.start); lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y); }));
+}
+
+function shapeParams(j) {
+  const mob = G.mob;
+  if (j === 0) return { offX: mob ? 0 : -.28, offY: mob ? .36 : 0, scale: mob ? .56 : .74, px: mob ? 1.4 : 2.2 };
+  if (j === WORK.length - 1) return { offX: 0, offY: mob ? .3 : .14, scale: mob ? .55 : .82, px: mob ? 1.3 : 1.7 };
+  const big = !!WORK[j] && WORK[j].key === 'legal-tech';
+  return { offX: mob ? 0 : -.3, offY: mob ? .4 : 0, scale: (mob ? .5 : .84) * (big ? 1.1 : 1), px: (mob ? .62 : 1) * (big ? 2.2 : 2.3) };
+}
+
+function initField() {
+  const cv = $('#field');
+  mobN = innerWidth < 760;
+  const N = mobN ? 7000 : 16000;
+  field = createField(cv, { maxPoints: N, px: 1.6 });
+  if (!field) { cv.style.display = 'none'; return; }
+  shapes.push(field.addDust(mobN ? 900 : 2400));
+  const P = PROJECTS;
+  WORK.slice(1, -1).forEach(w => shapes.push(field.addProject(P.findIndex(p => p.key === w.key))));
+  shapes.push(field.addWord('حلول', `900 380px ${FD}`));
+  field.setPair(0, 1);
+}
+let lastSeg = -1, lastPanelState = '';
+function renderWork(now) {
+  if (!field) return;
+  const s = clamp(workS, 0, U);
+  const j = Math.min(Math.floor(s), WORK.length - 2), f = s - j;
+  let mix = ss(.5, 1, f);
+  if (REDUCED) mix = f < .75 ? 0 : 1;
+  if (s >= WORK.length - 1) mix = 1;
+  field.setPair(j, j + 1);
+  const A = shapeParams(j), B = shapeParams(j + 1), st = field.state;
+  st.mix = mix; st.offX = lerp(A.offX, B.offX, mix); st.offY = lerp(A.offY, B.offY, mix); st.scale = lerp(A.scale, B.scale, mix); st.px = lerp(A.px, B.px, mix);
+  const drift = REDUCED ? 0 : now * .00011;
+  let ry = .5 + s * .55 + drift, rx = -.42 + Math.sin(s * .9) * .1;
+  const wk = ss(WORK.length - 1.5, WORK.length - 1, s);
+  const tgt = Math.round(ry / (Math.PI * 2)) * Math.PI * 2;
+  st.rotY = lerp(ry, tgt, wk); st.rotX = lerp(rx, 0, wk);
+  field.draw(now);
+  // panels
+  panelsEl.querySelectorAll('.panel').forEach((el, k) => {
+    const o = (k === 0 ? 1 : ss(k - .2, k - .03, s)) * (k === WORK.length - 1 ? 1 : 1 - ss(k + .5, k + .62, s));
+    el.style.opacity = o;
+    el.style.visibility = o < .01 ? 'hidden' : 'visible';
+    const lift = (1 - o) * 18;
+    if (!el.classList.contains('outro')) el.style.marginTop = (k > 0 && s < k ? lift : -lift * .5) + 'px';
+  });
+  panelsEl.style.setProperty('--bg', 1 - ss(WORK.length - 1.45, WORK.length - 1.1, s));
+  // readout: the project's headline fact (swaps while the dots are mid-morph)
+  const cur = mix > .5 ? j + 1 : j, fw = WORK[cur], fa = fw && fw.fact;
+  if (fa && readN.dataset.k !== fw.key) { readN.textContent = fa[0]; readL.textContent = fa[1]; readN.dataset.k = fw.key; }
+  const swap = REDUCED ? 1 : ss(0, .35, Math.abs(mix - .5) * 2);
+  $('.readout').style.opacity = (fa ? 1 : 0) * swap * ss(.15, .4, s) * (1 - ss(WORK.length - 1.45, WORK.length - 1.2, s));
+  // cue: visible while the section slides in, gone once the intro settles
+  const yy = lenis ? lenis.scroll : scrollY, enter = workST ? clamp((yy - (workST.start - innerHeight)) / innerHeight) : 1;
+  $('#workCue').style.opacity = ss(.12, .45, enter) * (1 - ss(.03, .14, s));
+  // the finale line fades before it reaches the header, and the chapter tag steps aside while the first panel slides in
+  $('#finale').firstElementChild.style.opacity = (1 - ss(.03, .24, enter)).toFixed(3);
+  $('.chapter').style.opacity = (1 - ss(.04, .16, enter) * (1 - ss(.9, 1, enter))).toFixed(3);
+  // ticks
+  const active = Math.round(s - .25);
+  ticksEl.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i + 1 === active));
+  ticksEl.style.opacity = ss(.3, .6, s) * (1 - ss(WORK.length - 1.6, WORK.length - 1.2, s));
+}
+
+/* =========================================================
+   ACT 3 — lab: posts slide by; each one runs a small experiment as it passes.
+   Scenes are keyed by category, so a new post from the dashboard gets one too.
+   ========================================================= */
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LAB = data.lab.map((a) => ({ ...a, title: esc(a.title), label: esc(a.label), href: esc(a.href) }));
+const LAB_YT = data.labVideo ? { ...data.labVideo, title: esc(data.labVideo.title), sub: esc(data.labVideo.sub), href: data.labVideo.href ? esc(data.labVideo.href) : null } : null;
+const arN = (n) => String(n).replace(/\d/g, d => AR[d]);
+const SCENES = {
+  bots: {
+    html: () => `<div class="sc sc-bots"><div class="msg">عايز <mark>٢</mark> <mark>كشري</mark> <mark>وسط</mark> وواحد <mark>كبير</mark> على <mark>المعادي</mark><small>٩:١٣ م</small></div><i class="ar"></i><div class="tk"><div class="hd">#1041 · أوردر جديد</div><div class="r"><span>الصنف</span><b>كشري × ٣</b></div><div class="r"><span>التوصيل</span><b>المعادي</b></div><div class="r ok"><span>الحالة</span><b>في المطبخ ✓</b></div></div></div>`,
+    run(el, p) {
+      el.querySelectorAll('mark').forEach((m, k) => m.classList.toggle('on', p > .08 + k * .07));
+      el.querySelector('.ar').style.transform = `scaleY(${ss(.42, .52, p)})`;
+      el.querySelector('.tk').style.opacity = ss(.48, .56, p);
+      el.querySelectorAll('.r').forEach((r, k) => { const o = ss(.55 + k * .1, .65 + k * .1, p); r.style.opacity = o; r.style.transform = `translateY(${(1 - o) * 5}px)`; });
+    }
+  },
+  systems: {
+    html: () => { const v = ['1,250', '980', '#REF!', '2,410', '—', '640', '#N/A', '1,120', '75', '3,300', '410', '2,015', '88', '#REF!', '930', '—', '1,760', '505', '1,090', '260'];
+      return `<div class="sc sc-sys"><div class="grid">${v.map(x => `<i${x[0] === '#' ? ' class="bad"' : ''}>${x}</i>`).join('')}</div><span class="tag">حسابات_نهائي_٢_الأخير.xlsx</span><div class="dash"><div class="bars">${[.35, .5, .42, .66, .58, .8, .92].map(h => `<i data-h="${h}"></i>`).join('')}</div><div class="kpi"><b>▲ 18%</b><span>الأسبوع ده</span></div></div></div>`; },
+    run(el, p) {
+      el.querySelectorAll('.grid i').forEach((c, k) => { const d = (k % 5) * .025 + Math.floor(k / 5) * .02, o = 1 - ss(.26 + d, .4 + d, p); c.style.opacity = o; c.style.transform = `translateY(${(1 - o) * 14}px) rotate(${(1 - o) * ((k % 3) - 1) * 8}deg)`; });
+      el.querySelector('.tag').style.opacity = 1 - ss(.25, .38, p);
+      el.querySelector('.dash').style.opacity = ss(.42, .55, p);
+      el.querySelectorAll('.bars i').forEach((b, k) => { b.style.transform = `scaleY(${(ss(.5 + k * .035, .72 + k * .03, p) * b.dataset.h).toFixed(3)})`; });
+      el.querySelector('.kpi').style.opacity = ss(.8, .92, p);
+    }
+  },
+  web: {
+    html: () => `<div class="sc sc-web"><svg aria-hidden="true"></svg><div class="dev d1"><span>الموقع</span><b>12</b></div><div class="dev d2"><span>التطبيق</span><b>12</b></div><div class="dev d3"><span>الكاشير</span><b>12</b></div><div class="db"><i></i>قاعدة بيانات واحدة</div><i class="pk"></i><i class="pk"></i><i class="pk"></i><span class="lbl">المخزون · كشري كبير</span></div>`,
+    run(el, p) {
+      const W = el.clientWidth, H = el.clientHeight; if (!W) return;
+      const c = (q) => { const e = el.querySelector(q); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; };
+      const D = c('.db'), A = c('.d1'), B = c('.d2'), K = c('.d3');
+      const svg = el.querySelector('svg'); if (svg.dataset.w != W) { svg.dataset.w = W; svg.innerHTML = [A, B, K].map(([x, y]) => `<line x1="${D[0]}" y1="${D[1]}" x2="${x}" y2="${y}"/>`).join(''); }
+      const sold = p > .22, synced = p > .66, pk = el.querySelectorAll('.pk');
+      el.querySelector('.d3 b').textContent = sold ? 11 : 12;
+      el.querySelector('.d1 b').textContent = synced ? 11 : 12; el.querySelector('.d2 b').textContent = synced ? 11 : 12;
+      el.querySelector('.d3').classList.toggle('hit', p > .16 && p < .4);
+      el.querySelector('.db').classList.toggle('hit', p > .4 && p < .62);
+      el.querySelector('.d1').classList.toggle('hit', p > .64 && p < .86); el.querySelector('.d2').classList.toggle('hit', p > .64 && p < .86);
+      const go = (dot, from, to, t) => { dot.style.opacity = t > 0 && t < 1 ? 1 : 0; dot.style.transform = `translate(${lerp(from[0], to[0], t)}px,${lerp(from[1], to[1], t)}px)`; };
+      const t1 = clamp((p - .26) / .16), t2 = clamp((p - .48) / .18);
+      go(pk[0], K, D, t1); go(pk[1], D, A, t2); go(pk[2], D, B, t2);
+    }
+  },
+  ai: {
+    html: () => `<div class="sc sc-ai"><div class="q">ينفع أرجّع منتج اتفتح؟</div><div class="docs"><i>سياسة ٣.١</i><i>سياسة ٣.٢</i><i>شروط الشحن</i><i>الضمان</i><i>أسئلة شائعة</i></div><div class="ans"><span class="lbl">الإجابة</span><span class="typ"></span><i class="cite">سياسة ٣.٢</i></div></div>`,
+    run(el, p) {
+      const hit = [1, 2]; el.querySelectorAll('.docs i').forEach((d, k) => { const scan = p > .14 + k * .05 && p < .3 + k * .05; d.classList.toggle('on', scan || (hit.includes(k) && p > .42)); });
+      const words = 'أيوه، خلال ١٤ يوم لو المنتج سليم وفي علبته، ومصاريف الشحن على العميل.'.split(' ');
+      const n = Math.round(ss(.5, .86, p) * words.length), typ = el.querySelector('.typ');
+      if (typ.dataset.n != n) { typ.dataset.n = n; typ.textContent = words.slice(0, n).join(' '); }
+      el.querySelector('.cite').classList.toggle('on', p > .88);
+    }
+  },
+  yt: {
+    html: (y) => `<div class="sc sc-yt"><div class="frame">${y.thumb ? `<img src="${y.thumb}" alt="">` : ''}<span class="ep">الخطوة <b>١</b> من ${arN(y.chapters.length)}</span><b class="now">${y.chapters[0]}</b><span class="play" aria-hidden="true"></span><div class="tl" style="--n:${y.chapters.length}">${y.chapters.map(c => `<span>${c}</span>`).join('')}</div></div>${y.soon ? '<span class="soon">قريباً</span>' : ''}</div>`,
+    run(el, p, y) {
+      const n = y.chapters.length, f = clamp(p) * n, idx = Math.min(n - 1, Math.floor(f));
+      el.querySelectorAll('.tl span').forEach((s, k) => { s.style.setProperty('--f', clamp(f - k).toFixed(3)); s.classList.toggle('on', k <= idx); });
+      const now = el.querySelector('.now'); if (now.dataset.i != idx) { now.dataset.i = idx; now.textContent = y.chapters[idx]; el.querySelector('.ep b').textContent = arN(idx + 1); }
+    }
+  }
+};
+let labCards = [], labST = null;
+function buildLab() {
+  const items = LAB.map(a => ({ ...a, kind: SCENES[a.cat] ? a.cat : 'ai' })).concat(LAB_YT ? [{ ...LAB_YT, kind: 'yt' }] : []);
+  const tr = $('#labTrack');
+  tr.innerHTML = items.map(a => a.kind === 'yt'
+    ? `<${a.href ? `a href="${a.href}"` : 'div'} class="lab-card yt"><div class="vis">${SCENES.yt.html(a)}</div><div class="meta"><span class="cat">يوتيوب</span><span class="fmt">${a.soon ? 'قريباً' : 'حلقات'}</span></div><h4>${a.title}</h4><p class="sub">${a.sub}</p></${a.href ? 'a' : 'div'}>`
+    : `<a class="lab-card" href="${a.href}"><div class="vis">${SCENES[a.kind].html(a)}</div><div class="meta"><span class="cat">${a.label}</span><span class="fmt">${a.fmt} · ${a.mins} دقايق</span></div><h4>${a.title}</h4><span class="rd">اقرا <span aria-hidden="true">←</span></span></a>`).join('');
+  labCards = [...tr.children].map((el, i) => ({ el, item: items[i], sc: el.querySelector('.sc') }));
+  $('#labT').textContent = String(labCards.length).padStart(2, '0');
+}
+function renderLab(P) {
+  const n = labCards.length; if (!n) return;
+  if (REDUCED) { labCards.forEach(c => SCENES[c.item.kind].run(c.sc, 1, c.item)); return; }
+  const f = -.5 + clamp(P) * n, vp = $('#labVp'), tr = $('#labTrack'); // f = which card is in front
+  const max = Math.max(0, tr.offsetWidth - vp.clientWidth * .95); // RTL: the track overflows to the left; slide it right
+  tr.style.transform = `translateX(${(clamp(f / Math.max(1, n - 1)) * max).toFixed(1)}px)`;
+  labCards.forEach((c, i) => { SCENES[c.item.kind].run(c.sc, clamp(f - i + .8), c.item); c.el.classList.toggle('cur', Math.abs(f - i) < .5); });
+  $('#labI').textContent = String(clamp(Math.floor(f + .5), 0, n - 1) + 1).padStart(2, '0');
+  $('#labBar').style.setProperty('--lp', clamp(P).toFixed(3));
+}
+
+/* =========================================================
+   wiring: Lenis + ScrollTrigger on one clock
+   ========================================================= */
+let lenis = null, workST = null;
+if (!REDUCED) {
+  lenis = new Lenis({ lerp: .085, smoothWheel: true });
+  window.lenis = lenis;
+  lenis.on('scroll', ScrollTrigger.update);
+  const lenisTick = (t) => lenis.raf(t * 1000);
+  gsap.ticker.add(lenisTick); cleanups.push(() => gsap.ticker.remove(lenisTick));
+  gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { e.preventDefault(); const t = $(a.dataset.go); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView(); }));
+
+const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'المعمل'], ['04', 'ابدأ']];
+function setChapter(i) { $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1]; }
+
+function boot() {
+  buildDeck(); layoutDeck(); startDeal();
+  buildPanels(); initField(); buildLab();
+  ScrollTrigger.create({ trigger: '#act-chaos', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1,
+    onUpdate: (self) => { chaosP = REDUCED ? (self.progress < .35 ? 0 : self.progress < .8 ? .8 : 1) : self.progress; renderChaos(chaosP); },
+    onToggle: (self) => self.isActive && setChapter(0) });
+  workST = ScrollTrigger.create({ trigger: '#act-work', start: 'top top', end: () => '+=' + Math.round(innerHeight * .62 * U), pin: true, anticipatePin: 1,
+    onUpdate: (self) => { workS = self.progress * U; },
+    onToggle: (self) => { if (self.isActive) setChapter(1); } });
+  if (REDUCED) { $('#act-lab').classList.add('static'); ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) }); }
+  else labST = ScrollTrigger.create({ trigger: '#act-lab', start: 'top top', end: () => '+=' + Math.round(innerHeight * .72 * labCards.length), pin: true, anticipatePin: 1,
+    onUpdate: (self) => renderLab(self.progress), onToggle: (self) => self.isActive && setChapter(2), onRefresh: (self) => renderLab(self.progress) });
+  ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(3) });
+  ScrollTrigger.create({ trigger: '#act-lab', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; } });
+  // single clock for canvas + packets
+  const clockTick = () => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); };
+  gsap.ticker.add(clockTick); cleanups.push(() => gsap.ticker.remove(clockTick));
+  // finale field: the project's own ArcLight
+  const arcRoot = $('#act-start');
+  arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
+  if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
+  on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); ScrollTrigger.refresh(); }, 150); });
+  ScrollTrigger.refresh();
+  renderChaos(0); workActive = true; renderWork(performance.now()); workActive = false; renderLab(0);
+  const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+  // pins are measured now, so the target's offset is final; the browser's own jump came before the pin spacers
+  if (target) { if (lenis) lenis.scrollTo(target, { immediate: true, force: true }); else target.scrollIntoView(); ScrollTrigger.update(); }
+  window.__journey = { renderChaos, renderWork, renderLab, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
+
+}
+
+Promise.all([document.fonts.load(`900 120px ${FD}`, 'حلول'), document.fonts.load(`400 20px ${FH}`, 'مين'), document.fonts.ready])
+  .then(start, start);
+function start() { if (!dead) ctx = gsap.context(boot); }
+
+return function destroy() {
+  dead = true;
+  cancelAnimationFrame(dealRaf); clearTimeout(rT);
+  cleanups.splice(0).reverse().forEach((f) => f());
+  if (ctx) ctx.revert();
+  if (lenis) lenis.destroy();
+  if (field) field.destroy();
+  if (arc) arc.destroy();
+  if (window.lenis === lenis) delete window.lenis;
+  delete window.__journey;
+};
+}

@@ -13,32 +13,32 @@ export function NotFoundView({ locale }: { locale: LocaleCode }) {
           HTTP 404
         </span>
         <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-          {isAr ? "الصفحة غير موجودة" : "Page Not Found"}
+          {isAr ? "الصفحة دي مش موجودة" : "Page Not Found"}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {isAr
-            ? "الرابط الذي فتحته قد يكون تغيّر أو غير متاح حالياً. يمكنك العودة للرئيسية أو استعراض الشروحات والحلول."
+            ? "الرابط ده ممكن يكون اتغيّر أو اتشال. ارجع للرئيسية، أو شوف شغلنا والمعمل."
             : "The URL you requested may have moved or no longer exists. Jump back to our main engineering hubs below."}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-          <Link
+          <a
             href={localeHref("/", locale)}
             className="inline-flex h-10 items-center rounded-lg bg-primary px-5 text-xs font-semibold text-primary-foreground hover:bg-primary/90"
           >
-            {isAr ? "الصفحة الرئيسية" : "Go Home"}
-          </Link>
+            {isAr ? "الرئيسية" : "Go Home"}
+          </a>
           <Link
             href={localeHref("/lab", locale)}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
             {isAr ? "المعمل" : "Lab"}
           </Link>
-          <Link
+          <a
             href={"/#act-work"}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
             {isAr ? "شوف شغلنا" : "Our work"}
-          </Link>
+          </a>
         </div>
       </div>
     </section>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Search } from "lucide-react";
 import { useLanguage } from "@/components/providers/app-providers";
 import { GuideDiagramCover } from "@/components/ui/guide-diagram-cover";
+import { displayCoverUrl } from "@/lib/cms/cover";
 import { POST_CATEGORY_LABELS, type CmsPost } from "@/lib/cms/types";
 import { formatCmsDate } from "@/lib/cms/format";
 import { localeHref } from "@/lib/seo/config";
@@ -106,7 +107,7 @@ export function GuidesListingSection({
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div
               role="tablist"
-              aria-label="Guide categories"
+              aria-label="أقسام المعمل"
               className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted p-1"
             >
               {categories.map((cat) => {
@@ -140,7 +141,7 @@ export function GuidesListingSection({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={locale === "ar" ? "ابحث في الشروحات..." : "Search guides..."}
+                placeholder={locale === "ar" ? "ابحث في المعمل…" : "Search guides..."}
                 className="h-9 w-full rounded-lg border border-border bg-card ps-9 pe-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary"
               />
             </div>
@@ -166,11 +167,11 @@ export function GuidesListingSection({
                   className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-colors hover:border-foreground/30"
                 >
                   <Link href={guideUrl} className="block overflow-hidden">
-                    {post.coverImageUrl ? (
+                    {displayCoverUrl(post.coverImageUrl) ? (
                       <div className="aspect-[1200/630] w-full overflow-hidden border-b border-border bg-surface-subtle">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
-                          src={post.coverImageUrl}
+                          src={displayCoverUrl(post.coverImageUrl) ?? undefined}
                           alt={title}
                           width={1200}
                           height={630}

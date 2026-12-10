@@ -132,12 +132,12 @@ export function LegalDocumentView({
         </div>
 
         <div className="flex flex-wrap gap-3 pt-2">
-          <Link
+          <a
             href={localeHref("/", locale)}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
             {isAr ? "العودة للرئيسية" : "Back to Home"}
-          </Link>
+          </a>
           <Link
             href={localeHref("/start", locale)}
             className="inline-flex h-10 items-center rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground hover:bg-primary/90"

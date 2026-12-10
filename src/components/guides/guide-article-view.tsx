@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Maximize2, PlayCircle } from "lucide-react";
 import { useLanguage } from "@/components/providers/app-providers";
 import { GuideDiagramCover } from "@/components/ui/guide-diagram-cover";
+import { displayCoverUrl } from "@/lib/cms/cover";
 import { ImageLightbox, MarkdownRenderer } from "@/components/guides/markdown-renderer";
 import {
   POST_CATEGORY_LABELS,
@@ -84,7 +85,7 @@ export function GuideArticleView({
   return (
     <section dir={dir} className="w-full bg-background py-12 text-foreground sm:py-16">
       <div className="mx-auto max-w-6xl px-6">
-        <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs text-muted-foreground">
+        <nav aria-label="مسار الصفحة" className="mb-8 flex items-center gap-2 text-xs text-muted-foreground">
           <a href="/" className="hover:text-foreground">
             {locale === "ar" ? "الرئيسية" : "Home"}
           </a>
@@ -131,7 +132,7 @@ export function GuideArticleView({
 
             {/* Cover Image or Architectural Diagram Cover */}
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              {article.coverImageUrl ? (
+              {displayCoverUrl(article.coverImageUrl) ? (
                 <button
                   type="button"
                   onClick={() => setCoverLightboxOpen(true)}
@@ -139,7 +140,7 @@ export function GuideArticleView({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={article.coverImageUrl}
+                    src={displayCoverUrl(article.coverImageUrl) ?? undefined}
                     alt={title}
                     width={1200}
                     height={630}
@@ -238,12 +239,12 @@ export function GuideArticleView({
                   : "We architect websites, mobile apps, custom business systems, and production AI bots — documenting what actually works."}
               </p>
               <div className="flex gap-2">
-                <Link
+                <a
                   href={"/#act-work"}
                   className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   {locale === "ar" ? "شغلنا" : "Our work"}
-                </Link>
+                </a>
                 <Link
                   href={localeHref("/about", locale)}
                   className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
@@ -301,9 +302,9 @@ export function GuideArticleView({
         </div>
       </div>
 
-      {coverLightboxOpen && article.coverImageUrl && (
+      {coverLightboxOpen && displayCoverUrl(article.coverImageUrl) && (
         <ImageLightbox
-          src={article.coverImageUrl}
+          src={displayCoverUrl(article.coverImageUrl) ?? ""}
           alt={title}
           onClose={() => setCoverLightboxOpen(false)}
         />

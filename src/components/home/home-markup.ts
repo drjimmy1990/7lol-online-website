@@ -1,0 +1,91 @@
+/**
+ * Homepage markup, ported from the approved prototype (scroll-journey-v2.html).
+ * Rendered on the server as one HTML block: journey.js pins and animates these nodes,
+ * so React must not own them.
+ */
+export function homeMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
+  return `
+<div class="progress"><i id="prog"></i></div>
+
+<header class="hdr">
+  <a class="brand" href="/" data-go="#act-chaos">
+    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
+    <span>حلول أونلاين</span>
+  </a>
+  <nav class="nav">
+    <a href="#act-work" data-go="#act-work">الشغل</a>
+    <a href="#act-lab" data-go="#act-lab">المعمل</a>
+    <a href="/about">عننا</a>
+    <a href="#act-start" data-go="#act-start">تواصل</a>
+  </nav>
+  <div class="hdr-cta">
+    <a class="pill" href="#act-start" data-go="#act-start">ابدأ مشروعك</a>
+  </div>
+</header>
+
+<div class="chapter" aria-hidden="true"><b id="chN">01</b><span id="chT">الفوضى</span></div>
+
+<!-- ACT 1 -->
+<section class="act-chaos" id="act-chaos" aria-label="الفوضى دي ليها حل">
+  <div class="stage" id="stage">
+    <div class="pile" id="pile"></div>
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="node" id="nodeSrc"><i class="dot"></i><b>بوت حلول</b><small>بيفهم اللهجة · شغال ٢٤ ساعة</small><div class="chips"><span>واتساب</span><span>ماسنجر</span><span>مكالمات</span><span>تحويلات</span></div></div>
+    <div class="node" id="nodeOut"><b>لوحة التشغيل</b><small>المطبخ · الحسابات · التقارير</small><div class="chips"><span>لحظي</span><span>من الموبايل</span></div></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="hero" id="hero">
+      <p class="eyebrow">حلول أونلاين — بوتات · مواقع · سيستمات · ذكاء اصطناعي</p>
+      <h1><span>الفوضى دي</span><span>ليها <em>حل.</em></span></h1>
+      <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
+    </div>
+    <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
+    <div class="cue" id="cue"><span>اسحب لتحت — وشوفها بتترتب</span><i></i></div>
+    <p class="cap" id="cap1">رسالة، مكالمة، تحويل، شيت… <em>كل حاجة بتروح مكانها</em> — ومن غير ما حد يلمس موبايل.</p>
+    <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> بوت بيفهم اللهجة <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
+    <div class="finale" id="finale"><h2><span>ده مثال واحد.</span><span>تعالى شوف <em>الباقي.</em></span></h2></div>
+  </div>
+</section>
+
+<!-- ACT 2 -->
+<section class="act-work" id="act-work" aria-label="الشغل">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="work-cue" id="workCue" aria-hidden="true"><span class="k">02 — الشغل</span><b>كمّل نزول… <em>الشغل جاي.</em></b><i class="rail"><i></i></i></div>
+  <div class="work-ui">
+    <div class="legend"><span><i class="c"></i>تجمّع = جزء من المشروع</span><span><i class="l"></i>خط = أجزاء بتشتغل مع بعض</span><span><i class="d"></i>متقطّع = أجزاء قريبة من بعض</span></div>
+    <div class="panels" id="panels"></div>
+    <div class="readout"><b id="readN">0</b><span id="readL"></span></div>
+    <ol class="ticks" id="ticks"></ol>
+  </div>
+</section>
+
+<!-- ACT 3 -->
+<section class="act-lab" id="act-lab" aria-label="المعمل">
+  <div class="lab-stage">
+    <div class="lab-head">
+      <div class="k">03 — المعمل</div>
+      <h2>المعمل.</h2>
+      <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي. مقالات وفيديوهات لأصحاب البيزنس وللمطورين.</p>
+      <div class="lab-nav"><div class="lab-count" aria-hidden="true"><b id="labI">01</b><i id="labBar"></i><span id="labT">05</span></div><a class="lab-all" href="/lab">كل المقالات <span aria-hidden="true">←</span></a></div>
+    </div>
+    <div class="lab-vp" id="labVp"><div class="lab-track" id="labTrack"></div></div>
+  </div>
+</section>
+
+<!-- ACT 4 -->
+<section class="act-start" id="act-start" aria-label="ابدأ">
+  <div class="arc-fallback"></div>
+  <canvas id="arc" aria-hidden="true"></canvas>
+  <div class="start-ui">
+    <div class="k">04 — ابدأ</div>
+    <h2><span>عندك فوضى؟</span><span>ابعتهالنا<em>.</em></span></h2>
+    <p>احكيلنا شغلك ماشي إزاي النهارده — من أول رسالة العميل لحد ما الفلوس توصل. وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
+    <div class="btns"><a class="btn p" href="/start">ابدأ مشروعك <span class="ar">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>
+  </div>
+</section>
+
+<footer>
+  <div>© ${year} حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+  <nav><a href="#act-work" data-go="#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
+</footer>
+`;
+}
