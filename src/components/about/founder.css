@@ -3,7 +3,7 @@
 .fd-hero .fd-ui{display:grid;align-items:center;width:min(720px,46vw)}
 .fd-hero .fd-ui>*,.fd-caps>*{grid-area:1/1}
 .fd-caps{display:grid;align-items:center}
-.fd-hero h1{font-size:clamp(58px,8.4vw,156px);margin-bottom:14px}
+.fd-hero h1{font-size:clamp(58px,min(8.4vw,calc(27svh - 80px)),156px);margin-bottom:14px} /* the height term keeps the intro clear of the chat button on short screens */
 .fd-role{font-family:var(--fd);font-weight:700;font-size:clamp(19px,1.8vw,28px);line-height:1.5;color:var(--bone);margin:0 0 14px}
 .fd-cap{display:block;opacity:0;visibility:hidden;max-width:30em}
 .fd-cap .k{display:block;margin-bottom:12px}

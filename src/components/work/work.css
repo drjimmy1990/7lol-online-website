@@ -186,6 +186,17 @@ footer nav a:hover{color:var(--bone)}
   .w-hero-ui{width:auto}
   .w-next{grid-template-columns:1fr}
 }
+/* short desktop screens (laptops at 1366x768 or 1280x720 with the browser bars): the steps and the cards must clear the bottom and the chat button */
+@media (min-width: 761px) and (max-height: 760px){
+  .scene-head{top:calc(var(--hdr) + 2svh)}
+  .scene-head h2{margin-bottom:14px}
+  .steps{gap:10px}
+  .w-scene:not(.static) .steps li:not(.on) small{display:none}
+  .w-does.anim{padding-top:calc(var(--hdr) + 2svh)}
+  .w-does.anim>h2{font-size:clamp(26px,min(3.4vw,5svh),58px)}
+  .w-does.anim .feat{padding:20px 24px}
+  .w-does.anim .feat .ic{font-size:clamp(44px,8svh,96px)}
+}
 @media (max-width: 760px){
   :root{--hdr:62px}
   body{font-size:16px}
