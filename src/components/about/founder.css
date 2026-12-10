@@ -46,6 +46,8 @@
 /* 6 */
 .fd-cta .big{margin-bottom:36px}
 @media (max-width: 760px){
+  /* the portrait holds the top of the screen, the words its bottom, clear of the ask button */
+  .w-hero.fd-hero{align-items:flex-end}
   .fd-hero .fd-ui{width:auto;align-items:end;padding-bottom:84px}
   .fd-hero h1{font-size:clamp(48px,15vw,76px)}
   .fd-role{font-size:18px}
@@ -64,6 +66,23 @@
   .fd-row{gap:10px}
   .fd-row li{padding:10px 16px;font-size:14px;gap:10px;border-radius:14px}
   .fd-row li svg,.fd-row li .mono{width:22px;height:22px}
+}
+/* short phones: the hero holds exactly one screen, with smaller type so every caption fits */
+@media (max-width: 760px){
+  .w-hero.fd-hero:not(.static){height:100svh}
+  .fd-hero .fd-ui{padding-top:calc(var(--hdr) + 8px)}
+}
+@media (max-width: 760px) and (max-height: 640px){
+  .fd-hero h1{font-size:44px;margin-bottom:8px}
+  .fd-role{font-size:16px;margin-bottom:8px}
+  .fd-hero .lede{font-size:14px;margin-bottom:0}
+  .fd-cap .k{margin-bottom:6px}
+  .fd-cap h2{font-size:26px;margin-bottom:10px}
+  .fd-cap h3{font-size:24px;margin-bottom:8px}
+  .fd-cap p{font-size:14px}
+  .fd-meta{margin-bottom:10px}
+  .fd-end .btns{margin-top:16px}
+  .fd-hero .fd-ui{padding-bottom:76px}
 }
 /* still version: the portrait with the intro, then the work as a list */
 .fd-hero.static{display:block;min-height:0}
