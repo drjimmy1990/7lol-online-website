@@ -1,25 +1,11 @@
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
-import { nextHTML } from "./work-shell";
+import { headerHTML, nextHTML } from "./work-shell";
 
 /** legal-tech page markup, ported from the approved prototype (work-legal.html); rendered on the server. */
 export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   return `
-<div class="progress" aria-hidden="true"><i id="prog"></i></div>
-<header class="hdr">
-  <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
-    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
-    <span>حلول أونلاين</span>
-  </a>
-  <nav class="nav">
-    <a class="on" href="/#act-work">الشغل</a>
-    <a href="/#act-stack">العدّة</a>
-    <a href="/lab">المعمل</a>
-    <a href="/about">عننا</a>
-    <a href="/#act-start">تواصل</a>
-  </nav>
-  <div class="hdr-cta"><a class="pill" href="/start">ابدأ مشروعك</a></div>
-</header>
+${headerHTML("work")}
 
 <main>
 <!-- 1. hero -->

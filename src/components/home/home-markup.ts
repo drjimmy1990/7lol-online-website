@@ -4,6 +4,7 @@
  * so React must not own them.
  */
 import { LAYERS, TOOL_COUNT } from "./stack-layers";
+import { siteHeaderHTML } from "../site-nav";
 
 /** «العدّة» as plain text: the board is drawn by script and hidden from screen readers, so this list carries it. */
 const stackList = () =>
@@ -14,22 +15,7 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
   return `
 <div class="progress"><i id="prog"></i></div>
 
-<header class="hdr">
-  <a class="brand" href="/" data-go="#act-chaos" aria-label="حلول أونلاين — الرئيسية">
-    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
-    <span>حلول أونلاين</span>
-  </a>
-  <nav class="nav">
-    <a href="#act-work" data-go="#act-work">الشغل</a>
-    <a href="#act-stack" data-go="#act-stack">العدّة</a>
-    <a href="#act-lab" data-go="#act-lab">المعمل</a>
-    <a href="/about">عننا</a>
-    <a href="#act-start" data-go="#act-start">تواصل</a>
-  </nav>
-  <div class="hdr-cta">
-    <a class="pill" href="#act-start" data-go="#act-start">ابدأ مشروعك</a>
-  </div>
-</header>
+${siteHeaderHTML("home")}
 
 <div class="chapter" aria-hidden="true"><b id="chN">01</b><span id="chT">الفوضى</span></div>
 

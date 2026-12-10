@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import "../site-menu.css";
 
 type PageModule = { setup: (W: unknown, ScrollTrigger: unknown) => () => void; FONT_TEXT: string };
 

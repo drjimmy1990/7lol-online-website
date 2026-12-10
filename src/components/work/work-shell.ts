@@ -1,6 +1,7 @@
 import { FEATURED_PROJECTS, PROJECT_PAGE_SLUGS, projectPath } from "@/data/projects";
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
+import { siteHeaderHTML } from "../site-nav";
 
 /**
  * The frame every project page shares (header, hero, problem, the signature scene's shell, «بيعمل إيه»,
@@ -19,22 +20,8 @@ export const EYEBROW: Record<string, string> = {
 
 /** The site header; `on` marks the page the reader is on. */
 export function headerHTML(on: "work" | "about" = "work"): string {
-  const cur = (k: string) => (k === on ? ' class="on" aria-current="page"' : "");
   return `<div class="progress" aria-hidden="true"><i id="prog"></i></div>
-<header class="hdr">
-  <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
-    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
-    <span>حلول أونلاين</span>
-  </a>
-  <nav class="nav">
-    <a${cur("work")} href="/#act-work">الشغل</a>
-    <a href="/#act-stack">العدّة</a>
-    <a href="/lab">المعمل</a>
-    <a${cur("about")} href="/about">عننا</a>
-    <a href="/#act-start">تواصل</a>
-  </nav>
-  <div class="hdr-cta"><a class="pill" href="/start">ابدأ مشروعك</a></div>
-</header>`;
+${siteHeaderHTML(on)}`;
 }
 
 export function footerHTML(year: number): string {

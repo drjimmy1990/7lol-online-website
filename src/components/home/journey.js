@@ -10,6 +10,7 @@ import { PROJECTS, createField } from '@/lib/visuals/constellations';
 import { ArcLight } from '@/lib/visuals/arclight';
 import { panelsHTML, workItems } from './work-panels';
 import { T as STACK_T } from './stack-layers';
+import { goTo, initMenu } from '../site-menu';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -532,27 +533,43 @@ if (!REDUCED) {
   gsap.ticker.add(lenisTick); cleanups.push(() => gsap.ticker.remove(lenisTick));
   gsap.ticker.lagSmoothing(0);
 }
-document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { e.preventDefault(); const t = $(a.dataset.go); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView(); }));
+document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, ScrollTrigger, duration: 1.6 }); }));
+cleanups.push(initMenu({ on, lenis }));
 
 const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'المعمل'], ['05', 'ابدأ']];
-function setChapter(i) { $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1]; }
+// the header marks the act on screen; the first act has no link of its own
+const SEC = [null, 'act-work', 'act-stack', 'act-lab', 'act-start'];
+let chap = -1;
+function setChapter(i) {
+  if (i === chap) return; chap = i;
+  $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1];
+  document.querySelectorAll('[data-sec]').forEach(a => a.classList.toggle('on', a.dataset.sec === SEC[i]));
+}
+// the act is read from where the page is, not from which trigger fired last: on a fast jump a pin can
+// switch on early (anticipatePin) and the act it belongs to would win after the page stops
+const acts = [];
+function syncChapter() {
+  const y = lenis ? lenis.scroll : scrollY; let i = 0;
+  acts.forEach((st, k) => { if (st && y >= st.start - 1) i = k; });
+  setChapter(i);
+}
 
 function boot() {
   buildDeck(); layoutDeck(); startDeal();
   buildPanels(); initField(); buildLab();
-  ScrollTrigger.create({ trigger: '#act-chaos', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1,
+  acts[0] = ScrollTrigger.create({ trigger: '#act-chaos', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1,
     onUpdate: (self) => { chaosP = REDUCED ? (self.progress < .35 ? 0 : self.progress < .8 ? .8 : 1) : self.progress; renderChaos(chaosP); },
-    onToggle: (self) => self.isActive && setChapter(0) });
+    onToggle: syncChapter });
   workST = ScrollTrigger.create({ trigger: '#act-work', start: 'top top', end: () => '+=' + Math.round(innerHeight * .62 * U), pin: true, anticipatePin: 1,
     onUpdate: (self) => { workS = self.progress * U; },
-    onToggle: (self) => { if (self.isActive) setChapter(1); } });
-  if (REDUCED) { $('#act-stack').classList.add('static'); ScrollTrigger.create({ trigger: '#act-stack', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) }); }
+    onToggle: syncChapter });
+  if (REDUCED) { $('#act-stack').classList.add('static'); acts[2] = ScrollTrigger.create({ trigger: '#act-stack', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter }); }
   else stackST = ScrollTrigger.create({ trigger: '#act-stack', start: 'top top', end: () => '+=' + Math.round(STACK_T.END * Math.max(200, innerHeight * .27)), pin: true, anticipatePin: 1,
-    onUpdate: (self) => { stackP = self.progress; if (board) board.render(stackP); }, onToggle: (self) => self.isActive && setChapter(2),
+    onUpdate: (self) => { stackP = self.progress; if (board) board.render(stackP); }, onToggle: syncChapter,
     onRefresh: (self) => { stackP = self.progress; if (board) { board.resize(); board.render(stackP); } } });
-  if (REDUCED) { $('#act-lab').classList.add('static'); ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(3) }); }
+  if (REDUCED) { $('#act-lab').classList.add('static'); acts[3] = ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter }); }
   else labST = ScrollTrigger.create({ trigger: '#act-lab', start: 'top top', end: () => '+=' + Math.round(innerHeight * .72 * labCards.length), pin: true, anticipatePin: 1,
-    onUpdate: (self) => renderLab(self.progress), onToggle: (self) => self.isActive && setChapter(3), onRefresh: (self) => renderLab(self.progress) });
+    onUpdate: (self) => renderLab(self.progress), onToggle: syncChapter, onRefresh: (self) => renderLab(self.progress) });
   if (!REDUCED) {
     const rise = [...document.querySelectorAll('.lab-head > *')];
     ScrollTrigger.create({ trigger: '#act-lab', start: 'top bottom', end: 'top top', onUpdate: (self) => {
@@ -561,9 +578,10 @@ function boot() {
       labCards.forEach((c, k) => { const o = ss(.3 + k * .07, .85 + k * .05, q); c.el.style.setProperty('--in', ((1 - o) * 80).toFixed(1) + 'px'); });
     } });
   }
-  ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(4) });
+  acts[4] = ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: syncChapter });
+  acts[1] = workST; if (stackST) acts[2] = stackST; if (labST) acts[3] = labST;
   ScrollTrigger.create({ trigger: '#act-stack', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
-  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; } });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; syncChapter(); } });
   // single clock for canvas + packets
   const clockTick = () => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); };
   gsap.ticker.add(clockTick); cleanups.push(() => gsap.ticker.remove(clockTick));
@@ -579,6 +597,7 @@ function boot() {
   // Lenis still has the page height from before the pins; without resize() it stops short of anything below the first act.
   // offset 2: land just inside the act, so its trigger counts as entered and the chapter tag updates
   if (target) { if (lenis) { lenis.resize(); lenis.scrollTo(target, { immediate: true, force: true, offset: 2 }); } else target.scrollIntoView(); ScrollTrigger.update(); }
+  syncChapter();
   loadBoard();
   window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, STACK_T, get stackST() { return stackST; }, get board() { return board; }, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
 

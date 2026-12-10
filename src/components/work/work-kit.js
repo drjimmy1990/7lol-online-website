@@ -6,6 +6,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS, createField } from '@/lib/visuals/constellations';
+import { goTo, initMenu } from '../site-menu';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -140,18 +141,28 @@ function toolsScene() {
   const cards = new Map([...sec.querySelectorAll('.tl')].map(c => [+c.dataset.k, c]));
   const segs = plates.map((pl, k) => ({ pl, k, glow: pl.querySelector('.glow'), chips: [...pl.querySelectorAll('.chip')], card: cards.get(k) })).filter(s => s.chips.length);
   cleanups.push(() => { sec.classList.remove('anim'); gsap.set([rig, ...plates, ...sec.querySelectorAll('.chip, .glow, .tl')], { clearProps: 'transform,opacity' }); });
-  const S0 = .1, S1 = .86, SEG = (S1 - S0) / segs.length;
+  const S0 = .1, S1 = .86, SEG = (S1 - S0) / segs.length, box = sec.querySelector('.tl-3d');
+  // how far apart the plates can open, and how much the rig shrinks, so the whole stack fits its box
+  let gapMax = 62, fit = 1;
+  const measure = () => {
+    const mob = isMob(), H = box.clientHeight * .9, lift = mob ? 18 : 26, n = plates.length - 1, sx = Math.sin(56 * Math.PI / 180);
+    const w = rig.offsetWidth, h = rig.offsetHeight, plate = (w * Math.sin(42 * Math.PI / 180) + h * Math.cos(42 * Math.PI / 180)) * Math.cos(56 * Math.PI / 180);
+    gapMax = clamp((H - plate - lift) / (n * sx), mob ? 34 : 40, mob ? 58 : 70);
+    fit = Math.min(1, H / (n * gapMax * sx + plate + lift));
+  };
   const render = (p) => {
-    const mob = isMob(), open = ss(0, S0, p) * (1 - ss(S1 + .03, 1, p));
-    const gap = lerp(mob ? 10 : 14, mob ? 40 : 62, open);
-    rig.style.transform = `rotateX(${(58 - 5 * p).toFixed(2)}deg) rotateZ(${(-46 + 12 * p).toFixed(2)}deg)`;
+    const mob = isMob(), open = ss(0, S0, p); // opens and stays open: every layer keeps its tools in sight
+    const gap = lerp(mob ? 10 : 14, gapMax, open), rx = 58 - 5 * p;
+    // the plates rise toward the viewer, so the rig sits lower by half the stack's height to stay centred
+    const lift = (plates.length - 1) * gap * Math.sin(rx * Math.PI / 180) / 2;
+    rig.style.transform = `translateY(${(lift * fit).toFixed(1)}px) scale(${fit.toFixed(3)}) rotateX(${rx.toFixed(2)}deg) rotateZ(${(-46 + 12 * p).toFixed(2)}deg)`;
     plates.forEach((pl, k) => { pl.style.transform = `translateZ(${(k * gap).toFixed(1)}px)`; });
     let landed = 0;
     segs.forEach((s, i) => {
       const a = S0 + i * SEG, t = clamp((p - a) / SEG), last = i === segs.length - 1;
       // the outgoing layer's card is gone before the next one comes in, so the two never overlap
       const inn = ss(a - .004, a + .026, p), act = inn * (last ? 1 - ss(S1, S1 + .04, p) : 1 - ss(a + SEG - .034, a + SEG - .004, p));
-      s.pl.style.transform = `translateZ(${(s.k * gap + act * (mob ? 14 : 26)).toFixed(1)}px)`;
+      s.pl.style.transform = `translateZ(${(s.k * gap + act * (mob ? 18 : 26)).toFixed(1)}px)`;
       s.glow.style.opacity = Math.max(act, inn * .3 + ss(S1 + .03, 1, p) * .7).toFixed(3);
       s.chips.forEach((c, j) => {
         const d = ss(.06 + j * .17, .36 + j * .17, t);
@@ -162,9 +173,9 @@ function toolsScene() {
     });
     if (cnt.textContent !== String(landed)) cnt.textContent = landed;
   };
-  render(0);
+  measure(); render(0);
   ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(innerHeight * 2.6), pin: true, anticipatePin: 1,
-    onUpdate: (s) => render(s.progress), onRefresh: (s) => render(s.progress) });
+    onUpdate: (s) => render(s.progress), onRefresh: (s) => { measure(); render(s.progress); } });
 }
 
 /* the sections every project page shares after its signature scene, pinned in page order */
@@ -180,7 +191,8 @@ function steps(list, p, edges) {
 function chrome() {
   ScrollTrigger.create({ trigger: '.w-hero', start: 'bottom ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (s) => $('.hdr').classList.toggle('solid', s.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { $('#prog').style.transform = `scaleX(${s.progress})`; } });
-  document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); lenis ? lenis.scrollTo(t, { duration: 1.4 }) : t.scrollIntoView(); }));
+  document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, ScrollTrigger, duration: 1.4 }); }));
+  cleanups.push(initMenu({ on, lenis }));
   on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => ScrollTrigger.refresh(), 150); });
 }
 

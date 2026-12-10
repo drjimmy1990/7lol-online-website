@@ -1,0 +1,50 @@
+/**
+ * The header's links, shared by the homepage (jumps inside the page) and every other page (links back to it).
+ * Wide screens show them in the header; phones and tablets get the same list in a menu sheet (site-menu.js).
+ */
+export type NavWhere = "home" | "work" | "about";
+
+const ITEMS = [
+  { k: "work", label: "الشغل", id: "act-work" },
+  { k: "stack", label: "العدّة", id: "act-stack" },
+  { k: "lab", label: "المعمل", id: "act-lab" },
+  { k: "about", label: "عننا", href: "/about" },
+  { k: "start", label: "تواصل", id: "act-start" },
+] as const;
+
+function attrs(i: (typeof ITEMS)[number], where: NavWhere): string {
+  const home = where === "home";
+  const id = "id" in i ? i.id : null;
+  const href = id ? (home ? `#${id}` : `/#${id}`) : (i as { href: string }).href;
+  const go = home && id ? ` data-go="#${id}" data-sec="${id}"` : "";
+  const cur = i.k === where ? ' class="on" aria-current="page"' : "";
+  return `href="${href}"${go}${cur}`;
+}
+
+const cta = (where: NavWhere) => (where === "home" ? `href="#act-start" data-go="#act-start"` : `href="/start"`);
+
+/** The header: brand, the links (wide screens), the call to action and the menu button (phones and tablets). */
+export function siteHeaderHTML(where: NavWhere): string {
+  const home = where === "home";
+  return `<header class="hdr">
+  <a class="brand" href="/"${home ? ' data-go="#act-chaos"' : ""} aria-label="حلول أونلاين — الرئيسية">
+    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
+    <span>حلول أونلاين</span>
+  </a>
+  <nav class="nav" aria-label="الأقسام">
+    ${ITEMS.map((i) => `<a ${attrs(i, where)}>${i.label}</a>`).join("\n    ")}
+  </nav>
+  <div class="hdr-cta">
+    <a class="pill" ${cta(where)}>ابدأ مشروعك</a>
+    <button class="mbtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><i></i><i></i></button>
+  </div>
+</header>
+<div class="mnav" id="mnav" inert>
+  <nav aria-label="القائمة">
+    <ol>
+      ${ITEMS.map((i, n) => `<li style="--i:${n}"><a ${attrs(i, where)}><b>${String(n + 1).padStart(2, "0")}</b><span>${i.label}</span><i aria-hidden="true">←</i></a></li>`).join("\n      ")}
+    </ol>
+  </nav>
+  <a class="pill mnav-cta" style="--i:${ITEMS.length}" ${cta(where)}>ابدأ مشروعك <span aria-hidden="true">←</span></a>
+</div>`;
+}

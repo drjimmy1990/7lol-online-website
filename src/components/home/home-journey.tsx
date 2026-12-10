@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import type { Project } from "@/data/projects";
 import type { LabCard, LAB_SITE_MAP } from "@/lib/lab";
 import "./home.css";
+import "../site-menu.css";
 
 export interface JourneyData {
   work: Project[];

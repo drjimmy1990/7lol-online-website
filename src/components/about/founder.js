@@ -2,6 +2,7 @@
  * one project at a time, then the word for the next one. */
 import gsap from 'gsap';
 import { PROJECTS, createField } from '@/lib/visuals/constellations';
+import { squarePortrait } from './square-portrait';
 
 export function setup(W, ScrollTrigger) {
 const { $, REDUCED, clamp, lerp, ss, isMob, FD } = W;
@@ -19,7 +20,12 @@ function portraitShape(img, N) {
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, M = w * h;
-  const lum = (i) => (.2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2]) / 255;
+  const raw = (i) => (.2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2]) / 255;
+  // stretch the light over the photo's own range, so the face reads whatever the exposure
+  const seen = []; for (let i = 0; i < M; i += 3) if (d[i * 4 + 3] > 128) seen.push(raw(i));
+  seen.sort((a, b) => a - b);
+  const lo = seen[Math.floor(seen.length * .04)] || 0, hi = seen[Math.floor(seen.length * .97)] || 1;
+  const lum = (i) => clamp((raw(i) - lo) / (hi - lo || 1));
   const cdf = new Float32Array(M); let acc = 0;
   for (let i = 0; i < M; i++) {
     const px = (i % w) / w - .5, py = Math.floor(i / w) / h - .5, vig = clamp(1.3 - Math.hypot(px * 1.1, py) * 1.6);
@@ -101,20 +107,20 @@ function boot() {
   else {
     render(0);
     pinST = W.pinScene('#scene', NSEG + 1, render);
-    // «إزاي بشتغل»: each card settles back as the next one slides over it
-    const cards = gsap.utils.toArray('.fd-card');
-    cards.slice(0, -1).forEach((c, k) => gsap.to(c, { scale: .92, filter: 'brightness(.4)', ease: 'none',
-      scrollTrigger: { trigger: cards[k + 1], start: 'top bottom', end: 'top 35%', scrub: true } }));
+    // «إزاي بشتغل»: a card settles back only while the next one slides over it: from the moment the next
+    // card's top reaches this card's bottom edge, to the moment it sticks in place
+    const cards = gsap.utils.toArray('.fd-card'), stick = (el) => parseFloat(getComputedStyle(el).top) || 0;
+    cards.slice(0, -1).forEach((c, k) => gsap.to(c, { scale: .94, filter: 'brightness(.45)', ease: 'none',
+      scrollTrigger: { trigger: cards[k + 1], start: () => `top ${Math.round(stick(c) + c.offsetHeight)}px`, end: () => `top ${Math.round(stick(cards[k + 1]))}px`, scrub: true, invalidateOnRefresh: true } }));
     // «العدّة»: the two rows of logos slide past each other while the section crosses the screen
     gsap.utils.toArray('.fd-row').forEach((r, k) => gsap.fromTo(r, { xPercent: k ? 20 : 0 }, { xPercent: k ? 0 : 20, ease: 'none',
       scrollTrigger: { trigger: '.fd-kit', start: 'top bottom', end: 'bottom top', scrub: true } }));
-    const ph = $('.fd-photo img');
-    if (ph) gsap.fromTo(ph, { yPercent: -5 }, { yPercent: 5, ease: 'none', scrollTrigger: { trigger: '.fd-photo', start: 'top bottom', end: 'bottom top', scrub: true } });
   }
+  const fig = $('.fd-photo'), unSq = fig ? squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) : null;
   gsap.ticker.add(frame);
   W.on(window, 'resize', () => render(p));
   ScrollTrigger.refresh();
-  return () => { gsap.ticker.remove(frame); if (f) f.destroy(); f = null; };
+  return () => { gsap.ticker.remove(frame); if (unSq) unSq(); if (f) f.destroy(); f = null; };
 }
 return boot;
 }
