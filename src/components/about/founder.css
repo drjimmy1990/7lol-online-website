@@ -1,0 +1,74 @@
+/* /about: the founder's page. Built on the project pages' styles (work.css). */
+/* 1. the portrait, then the work */
+.fd-hero .fd-ui{display:grid;align-items:center;width:min(720px,46vw)}
+.fd-hero .fd-ui>*,.fd-caps>*{grid-area:1/1}
+.fd-caps{display:grid;align-items:center}
+.fd-hero h1{font-size:clamp(58px,8.4vw,156px);margin-bottom:14px}
+.fd-role{font-family:var(--fd);font-weight:700;font-size:clamp(19px,1.8vw,28px);line-height:1.5;color:var(--bone);margin:0 0 14px}
+.fd-cap{display:block;opacity:0;visibility:hidden;max-width:30em}
+.fd-cap .k{display:block;margin-bottom:12px}
+.fd-cap h2{font-family:var(--ft);font-weight:700;font-synthesis-weight:none;text-wrap:balance;font-size:clamp(34px,4vw,70px);line-height:1.25;margin:0 0 16px}
+.fd-cap h3{font-family:var(--ft);font-weight:700;font-synthesis-weight:none;text-wrap:balance;font-size:clamp(32px,3.6vw,62px);line-height:1.3;margin:0 0 16px}
+.fd-cap h2 em{font-style:normal;color:var(--ember)}
+.fd-cap p{font-size:clamp(16px,1.3vw,20px);line-height:1.7;color:#ddd3c7;margin:0;max-width:28em}
+.fd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;font-size:14.5px;color:var(--ash);margin-bottom:22px}
+.fd-meta b{font-family:var(--fm);font-weight:500;font-size:19px;color:var(--bone);font-variant-numeric:tabular-nums;unicode-bidi:isolate}
+.fd-go{display:inline-flex;align-items:center;gap:8px;font-family:var(--fd);font-weight:700;font-size:15.5px;color:var(--ember2);border-bottom:1px solid rgba(255,138,76,.4);padding-bottom:3px;transition:color .2s,border-color .2s}
+.fd-go:hover,a.fd-cap:hover .fd-go{color:var(--bone);border-color:var(--bone)}
+.fd-end .btns{margin-top:26px}
+.fd-total{position:absolute;z-index:2;bottom:30px;inset-inline-end:clamp(20px,4vw,64px);display:flex;align-items:baseline;gap:12px;font-size:13.5px;color:var(--ash);opacity:0;pointer-events:none}
+.fd-total b{font-family:var(--fm);font-weight:500;font-size:clamp(28px,2.8vw,44px);line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+/* 2. who */
+.fd-me{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.85fr);gap:clamp(30px,6vw,110px);align-items:center}
+.fd-lines p{font-size:clamp(18px,1.55vw,24px);line-height:1.8;color:#e1d8cc;margin:0 0 18px;max-width:30em}
+.fd-lines p:first-child{font-family:var(--fd);font-weight:700;color:var(--bone)}
+.fd-photo{position:relative;margin:0;justify-self:end;width:100%;max-width:440px;aspect-ratio:600/760;border-radius:28px;overflow:hidden;border:1px solid var(--line2);background:radial-gradient(ellipse 80% 60% at 40% 25%,#3a2416,#0b0907 72%)}
+.fd-photo img{position:absolute;inset:-6% 0;width:100%;height:112%;object-fit:cover;filter:grayscale(1) contrast(1.06)}
+.fd-photo::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(255,90,31,0) 35%,rgba(255,90,31,.55));mix-blend-mode:color;pointer-events:none}
+.fd-photo::after{content:"";position:absolute;inset:0;z-index:1;background-image:radial-gradient(rgba(11,9,7,.55) 1px,transparent 1.6px);background-size:5px 5px;pointer-events:none}
+.fd-photo figcaption{position:absolute;z-index:2;inset-inline:0;bottom:0;padding:40px 22px 18px;background:linear-gradient(transparent,rgba(11,9,7,.92));display:grid;line-height:1.5}
+.fd-photo figcaption b{font-family:var(--fd);font-weight:800;font-size:19px}
+.fd-photo figcaption span{font-size:13.5px;color:var(--ash)}
+/* 4. how I work: cards that stack as you scroll */
+.fd-stack{display:grid;gap:6svh;margin-top:46px;padding-bottom:4svh}
+.fd-card{position:sticky;top:calc(var(--hdr) + 5svh + var(--i) * 18px);min-height:min(44svh,400px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(22px,4vw,64px);align-items:center;padding:clamp(26px,4vw,60px);border:1px solid var(--line2);border-radius:28px;background:linear-gradient(160deg,#19120d,#0d0a08 70%);transform-origin:50% 0;box-shadow:0 -30px 80px -40px #000}
+.fd-card .n{font-family:var(--fm);font-size:clamp(72px,10vw,176px);line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,90,31,.75)}
+.fd-card h3{font-family:var(--ft);font-weight:700;font-synthesis-weight:none;font-size:clamp(28px,3vw,52px);line-height:1.3;margin:0 0 14px}
+.fd-card p{font-size:clamp(16px,1.35vw,21px);line-height:1.75;color:#d6ccc0;margin:0;max-width:32em}
+/* 5. the toolbox: two rows of logos sliding past each other */
+.fd-kit h2{max-width:20em}
+.fd-strip{margin:46px calc(-1 * var(--pad)) 40px;overflow:hidden;display:grid;gap:14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+.fd-row{display:flex;gap:14px;width:max-content;margin:0;padding:0;list-style:none;will-change:transform}
+.fd-row li{display:flex;align-items:center;gap:12px;padding:14px 22px;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#15100c,#0e0b08);font-family:var(--fm);font-size:16px;color:var(--bone);white-space:nowrap;direction:ltr}
+.fd-row li svg{width:26px;height:26px;flex:none}
+.fd-row li .mono{width:26px;height:26px;flex:none;display:grid;place-items:center;border-radius:6px;font-style:normal;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--ink);background:var(--c)}
+.fd-strip .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+/* 6 */
+.fd-cta .big{margin-bottom:36px}
+@media (max-width: 760px){
+  .fd-hero .fd-ui{width:auto;align-items:end;padding-bottom:84px}
+  .fd-hero h1{font-size:clamp(48px,15vw,76px)}
+  .fd-role{font-size:18px}
+  .fd-cap h2{font-size:clamp(28px,8vw,40px)}
+  .fd-cap h3{font-size:clamp(26px,7.6vw,38px);margin-bottom:10px}
+  .fd-cap p{font-size:15px}
+  .fd-meta{margin-bottom:14px;font-size:13px}
+  .fd-meta b{font-size:16px}
+  .fd-total{top:calc(var(--hdr) + 12px);bottom:auto;inset-inline-end:18px}
+  .fd-total b{font-size:24px}
+  .fd-me{grid-template-columns:1fr}
+  .fd-photo{justify-self:stretch;max-width:none;order:-1}
+  .fd-card{grid-template-columns:1fr;gap:4px;min-height:0;top:calc(var(--hdr) + 3svh + var(--i) * 12px);border-radius:22px}
+  .fd-card .n{font-size:64px}
+  .fd-strip{gap:10px;margin-block:34px 30px}
+  .fd-row{gap:10px}
+  .fd-row li{padding:10px 16px;font-size:14px;gap:10px;border-radius:14px}
+  .fd-row li svg,.fd-row li .mono{width:22px;height:22px}
+}
+/* still version: the portrait with the intro, then the work as a list */
+.fd-hero.static{display:block;min-height:0}
+.fd-hero.static canvas{height:100svh;bottom:auto}
+.fd-hero.static .fd-ui{display:block;min-height:100svh;padding-bottom:6svh}
+.fd-hero.static .fd-caps{display:block}
+.fd-hero.static .fd-cap{opacity:1!important;visibility:visible!important;transform:none!important;margin-top:40px}
+.fd-hero.static .fd-total{display:none}
