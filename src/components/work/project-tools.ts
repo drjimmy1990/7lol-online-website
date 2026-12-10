@@ -11,12 +11,12 @@ type LayerUse = { tools: string[]; use: string };
 
 const PROJECT_TOOLS: Record<string, LayerUse[]> = {
   "legal-tech": [
-    { tools: ["Nginx", "PM2", "GitHub Actions"], use: "على سيرفر خاص، وأي تعديل بيعدّي على فحص واختبارات قبل ما يتنشر." },
+    { tools: ["Nginx", "PM2", "GitHub Actions"], use: "على سيرفر خاص، وأي تعديل بيعدّي على فحص واختبارات أوتوماتيك." },
     { tools: ["PostgreSQL", "Supabase", "pgvector"], use: "المكتبة كلها وجراف الروابط بين نصوصها، والبحث بالمعنى." },
     { tools: ["Node.js", "TypeScript", "Zod"], use: "القضايا والجلسات والفواتير والدفع أونلاين، وصلاحيات كل مكتب وكل فرع." },
-    { tools: ["Gemini", "Claude", "MCP"], use: "Gemini هو الأساسي، والمنصة تقدر تشتغل بـ Claude. ومع MCP تقدر تسأل المكتبة من محادثة Claude نفسها." },
+    { tools: ["Gemini", "Claude", "MCP"], use: "Gemini هو الأساسي، والمنصة تقدر تشتغل بـ Claude. وفيه خادم MCP بيوصّل المكتبة بـ Claude." },
     { tools: ["n8n", "WhatsApp"], use: "أدوات المساعد شغالة كمسارات n8n، والرسايل بتوصل على الواتساب." },
-    { tools: ["Next.js", "React", "Tailwind", "Motion"], use: "+400 صفحة للمكاتب والمحامين والعملا." },
+    { tools: ["Next.js", "React", "Tailwind", "Motion"], use: "واجهة عربية للمكاتب والمحامين والعملا، على الكمبيوتر والموبايل." },
   ],
   "salon-os": [
     { tools: ["Nginx", "PM2"], use: "الموقع واللوحة شغالين على سيرفر واحد." },
