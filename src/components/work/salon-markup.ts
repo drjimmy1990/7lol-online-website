@@ -1,4 +1,5 @@
 import { codeMapHTML } from "./code-map";
+import { toolsHTML } from "./project-tools";
 
 /** salon-os page markup, ported from the approved prototype (work-salon.html); rendered on the server. */
 export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
@@ -91,8 +92,8 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
     <div><b data-count="49">49</b><span>API</span></div>
     <div><b data-count="24">24</b><span>جدول في قاعدة البيانات</span></div>
   </div>
-  <div class="chips rv"><span>دفع بالريال عبر Paymob</span><span>n8n</span><span>نموذج ذكاء اصطناعي للمحادثة</span><span>ونموذج تاني بيفهم الفويس</span></div>
   <p class="hood-note rv">الأرقام دي من الكود اللي اتكتب بس، من غير التستات والتوثيق والمكتبات الخارجية.</p>
+  ${toolsHTML("salon-os")}
 </section>
 
 <!-- 6. next -->

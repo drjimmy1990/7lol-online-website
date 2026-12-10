@@ -1,4 +1,5 @@
 import { codeMapHTML } from "./code-map";
+import { toolsHTML } from "./project-tools";
 
 /** legal-tech page markup, ported from the approved prototype (work-legal.html); rendered on the server. */
 export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
@@ -88,8 +89,8 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
     <div><b data-count="475">475</b><span>API</span></div>
     <div><b data-count="250" data-pre="+">+250</b><span>جدول في قاعدة البيانات</span></div>
   </div>
-  <div class="chips rv"><span>بحث بالمعنى</span><span>جراف روابط بين النصوص</span><span>Postgres و pgvector</span><span>Gemini، وتقدر تشتغل بـ Claude</span><span>دفع أونلاين</span></div>
   <p class="hood-note rv">الأرقام دي من الكود اللي اتكتب بس، من غير التستات والتوثيق وملفات المكتبة نفسها.</p>
+  ${toolsHTML("legal-tech")}
 </section>
 
 <!-- 6. next -->
