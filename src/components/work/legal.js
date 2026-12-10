@@ -113,6 +113,7 @@ function boot() {
   W.chrome(); W.heroField('legal-tech'); W.heroIn(); W.reveals();
   size(); render(0);
   W.pinScene('#scene', 3.4, render);
+  W.extras();
   W.on(window, 'resize', () => { size(); render(lastP < 0 ? 0 : lastP); });
   ScrollTrigger.refresh();
 }

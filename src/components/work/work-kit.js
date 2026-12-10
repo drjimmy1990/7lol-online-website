@@ -78,7 +78,8 @@ function reveals() {
   });
   if (REDUCED) return;
   gsap.utils.toArray('.rv').forEach(el => gsap.from(el, { opacity: 0, y: 26, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
-  gsap.utils.toArray('.rv-list').forEach(list => gsap.from(list.children, { opacity: 0, y: 22, duration: .8, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: list, start: 'top 84%' } }));
+  // the feature track and the tools stack animate their own cards
+  gsap.utils.toArray('.rv-list').filter(l => !l.closest('.w-does, .w-tools')).forEach(list => gsap.from(list.children, { opacity: 0, y: 22, duration: .8, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: list, start: 'top 84%' } }));
 }
 
 /* the signature scene: pinned, driven by scroll progress (0..1) */
@@ -90,6 +91,85 @@ function pinScene(sel, vh, onP) {
   return ScrollTrigger.create({ trigger: el, start: 'top top', end: () => '+=' + Math.round(innerHeight * vh), pin: true, anticipatePin: 1,
     onUpdate: (s) => run(s.progress), onRefresh: (s) => run(s.progress) });
 }
+/* «بيعمل إيه»: the feature cards ride a pinned track sideways; the card in the middle wakes up and lists what it does */
+function doesTrack() {
+  const sec = $('.w-does'), track = sec && sec.querySelector('.feat-grid');
+  if (!track || REDUCED) return;
+  sec.classList.add('anim');
+  const cards = [...track.children], n = cards.length;
+  const items = cards.map(c => [...c.querySelectorAll('li, p')]);
+  const rail = document.createElement('div'); rail.className = 'does-rail'; rail.setAttribute('aria-hidden', 'true'); rail.innerHTML = '<i></i>';
+  const ghost = document.createElement('span'); ghost.className = 'does-ghost'; ghost.setAttribute('aria-hidden', 'true');
+  ghost.textContent = (sec.querySelector('h2') || {}).textContent || '';
+  track.prepend(rail); sec.prepend(ghost);
+  const fill = rail.firstChild;
+  cleanups.push(() => { rail.remove(); ghost.remove(); sec.classList.remove('anim'); gsap.set([track, ...cards, ...items.flat()], { clearProps: 'transform,opacity' }); });
+  let dist = 0;
+  const measure = () => {
+    if (n < 2) return;
+    const a = cards[0], b = cards[n - 1]; // right to left: the first card sits on the right
+    dist = Math.abs(a.offsetLeft - b.offsetLeft);
+    rail.style.left = (Math.min(a.offsetLeft, b.offsetLeft) + b.offsetWidth / 2) + 'px'; rail.style.width = dist + 'px';
+  };
+  const render = (p) => {
+    track.style.transform = `translate3d(${(p * dist).toFixed(1)}px,0,0)`;
+    const pos = p * (n - 1);
+    cards.forEach((c, i) => {
+      const f = clamp(1 - Math.abs(pos - i));
+      c.style.transform = `scale(${(.86 + .14 * f).toFixed(3)})`;
+      c.style.opacity = (.32 + .68 * f).toFixed(3);
+      c.classList.toggle('on', f > .5);
+      const rev = clamp((pos - i + .6) / .55), m = items[i].length;
+      items[i].forEach((el, j) => { const t = clamp(rev * (m + 1) - j); el.style.opacity = t.toFixed(3); el.style.transform = `translateX(${((1 - t) * 16).toFixed(1)}px)`; });
+    });
+    fill.style.transform = `scaleX(${p.toFixed(4)})`;
+    ghost.style.transform = `translateX(${(p * 14).toFixed(2)}vw)`;
+  };
+  measure(); render(0);
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(innerHeight * .6 * n), pin: true, anticipatePin: 1,
+    onUpdate: (s) => render(s.progress), onRefresh: (s) => { measure(); render(s.progress); } });
+}
+
+/* the tools: the project's stack opens up, and layer by layer its tools drop into their sockets */
+function toolsScene() {
+  const sec = $('.w-tools');
+  if (!sec || REDUCED) return;
+  sec.classList.add('anim');
+  const rig = sec.querySelector('.tl-rig'), cnt = sec.querySelector('.tl-count b');
+  const plates = [...sec.querySelectorAll('.tl-plate')];
+  const cards = new Map([...sec.querySelectorAll('.tl')].map(c => [+c.dataset.k, c]));
+  const segs = plates.map((pl, k) => ({ pl, k, glow: pl.querySelector('.glow'), chips: [...pl.querySelectorAll('.chip')], card: cards.get(k) })).filter(s => s.chips.length);
+  cleanups.push(() => { sec.classList.remove('anim'); gsap.set([rig, ...plates, ...sec.querySelectorAll('.chip, .glow, .tl')], { clearProps: 'transform,opacity' }); });
+  const S0 = .1, S1 = .86, SEG = (S1 - S0) / segs.length;
+  const render = (p) => {
+    const mob = isMob(), open = ss(0, S0, p) * (1 - ss(S1 + .03, 1, p));
+    const gap = lerp(mob ? 10 : 14, mob ? 40 : 62, open);
+    rig.style.transform = `rotateX(${(58 - 5 * p).toFixed(2)}deg) rotateZ(${(-46 + 12 * p).toFixed(2)}deg)`;
+    plates.forEach((pl, k) => { pl.style.transform = `translateZ(${(k * gap).toFixed(1)}px)`; });
+    let landed = 0;
+    segs.forEach((s, i) => {
+      const a = S0 + i * SEG, t = clamp((p - a) / SEG), last = i === segs.length - 1;
+      // the outgoing layer's card is gone before the next one comes in, so the two never overlap
+      const inn = ss(a - .004, a + .026, p), act = inn * (last ? 1 - ss(S1, S1 + .04, p) : 1 - ss(a + SEG - .034, a + SEG - .004, p));
+      s.pl.style.transform = `translateZ(${(s.k * gap + act * (mob ? 14 : 26)).toFixed(1)}px)`;
+      s.glow.style.opacity = Math.max(act, inn * .3 + ss(S1 + .03, 1, p) * .7).toFixed(3);
+      s.chips.forEach((c, j) => {
+        const d = ss(.06 + j * .17, .36 + j * .17, t);
+        c.style.transform = `translateZ(${((1 - d) * 170).toFixed(1)}px)`; c.style.opacity = d.toFixed(3);
+        if (d > .6) landed++;
+      });
+      if (s.card) { const v = last ? inn : act; s.card.style.opacity = v.toFixed(3); s.card.style.transform = `translateY(${((1 - v) * 12).toFixed(1)}px)`; s.card.style.visibility = v > .01 ? 'visible' : 'hidden'; }
+    });
+    if (cnt.textContent !== String(landed)) cnt.textContent = landed;
+  };
+  render(0);
+  ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(innerHeight * 2.6), pin: true, anticipatePin: 1,
+    onUpdate: (s) => render(s.progress), onRefresh: (s) => render(s.progress) });
+}
+
+/* the sections every project page shares after its signature scene, pinned in page order */
+function extras() { doesTrack(); toolsScene(); }
+
 /* step list beside the scene: which step is on, which are done */
 function steps(list, p, edges) {
   const lis = list.querySelectorAll('li'); let cur = 0;
@@ -104,7 +184,7 @@ function chrome() {
   on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => ScrollTrigger.refresh(), 150); });
 }
 
-return { $, REDUCED, clamp, lerp, ss, ar, isMob, heroField, heroIn, reveals, pinScene, steps, chrome, on, FD, FB, get lenis() { return lenis; },
+return { $, REDUCED, clamp, lerp, ss, ar, isMob, heroField, heroIn, reveals, pinScene, extras, steps, chrome, on, FD, FB, get lenis() { return lenis; },
   destroy() { clearTimeout(rT); cleanups.splice(0).reverse().forEach((f) => f()); if (lenis) lenis.destroy(); if (window.lenis === lenis) delete window.lenis; } };
 }
 

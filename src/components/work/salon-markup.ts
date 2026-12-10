@@ -1,5 +1,6 @@
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
+import { nextHTML } from "./work-shell";
 
 /** salon-os page markup, ported from the approved prototype (work-salon.html); rendered on the server. */
 export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
@@ -71,7 +72,7 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
 </section>
 
 <!-- 4. what it does -->
-<section class="w-sec" aria-label="بيعمل إيه">
+<section class="w-sec w-does" aria-label="بيعمل إيه">
   <div class="k rv">بيعمل إيه</div>
   <h2 class="rv">موقع ومساعد ولوحة، <em>على جدول واحد.</em></h2>
   <div class="feat-grid rv-list">
@@ -93,14 +94,13 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
     <div><b data-count="24">24</b><span>جدول في قاعدة البيانات</span></div>
   </div>
   <p class="hood-note rv">الأرقام دي من الكود اللي اتكتب بس، من غير التستات والتوثيق والمكتبات الخارجية.</p>
-  ${toolsHTML("salon-os")}
 </section>
 
-<!-- 6. next -->
-<section class="w-sec w-next" aria-label="المشروع اللي بعده">
-  <a class="next-link rv" href="/work/legal-tech"><small>المشروع اللي بعده</small><b>منصة قانونية بتفهم الأنظمة&nbsp;←</b><span>سيستمات على المقاس · ذكاء اصطناعي — السعودية</span></a>
-  <div class="btns rv"><a class="btn p" href="/start">ابدأ مشروعك <span aria-hidden="true">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>
-</section>
+<!-- 6. the tools, from «العدّة» -->
+${toolsHTML("salon-os")}
+
+<!-- 7. next -->
+${nextHTML("salon-os", whatsappHref)}
 </main>
 
 <footer>

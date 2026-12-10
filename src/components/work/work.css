@@ -90,6 +90,9 @@ a{color:inherit;text-decoration:none}
 .w-scene.static .scene-head{position:relative;inset:auto;top:auto;bottom:auto;width:auto;max-width:640px}
 .w-scene.static .scene-tag{position:relative;inset:auto;justify-self:start}
 .w-scene.static .steps li{opacity:1}
+/* the stage the newer pages draw their scene in: left of the steps, or above them on phones */
+.sc-stage{position:absolute;z-index:3;top:calc(var(--hdr) + 4svh);bottom:7svh;left:4vw;width:min(780px,58vw)}
+.w-scene.static .sc-stage{position:relative;inset:auto;width:auto;max-width:780px;height:78svh}
 
 /* ---------- what it does ---------- */
 .feat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:44px}
@@ -103,17 +106,34 @@ a{color:inherit;text-decoration:none}
 .feat p{margin:0;font-size:15px;color:#d6ccc0;line-height:1.7}
 
 /* ---------- under the hood ---------- */
-.hood-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,40px);margin:44px 0 22px}
+.hood-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,40px);margin:44px 0 34px}
 .hood-nums div{border-top:1px solid var(--line2);padding-top:18px}
 .hood-nums b{display:block;font-family:var(--fm);font-weight:500;font-size:clamp(42px,5.2vw,88px);line-height:1;direction:ltr;text-align:right}
 .hood-nums span{display:block;margin-top:10px;font-size:14.5px;color:var(--ash)}
 .hood-note{font-size:13px;color:var(--dim);margin:0;max-width:46em}
 
+/* ---------- «بيعمل إيه» on a pinned track: the kit adds .anim (no motion: the grid above) ---------- */
+.w-does.anim{height:100svh;overflow:hidden;padding:calc(var(--hdr) + 5svh) 0 0;display:flex;flex-direction:column}
+.w-does.anim>.k,.w-does.anim>h2{position:relative;z-index:2;padding-inline:var(--pad)}
+.w-does.anim>h2{font-size:clamp(30px,3.4vw,58px);margin-bottom:0}
+.w-does.anim .feat-grid{--cw:min(540px,80vw);position:relative;z-index:1;display:flex;align-items:stretch;gap:clamp(18px,2.4vw,34px);margin:auto 0;padding:48px calc((100vw - var(--cw)) / 2) 0;will-change:transform}
+.w-does.anim .feat{flex:0 0 var(--cw);position:relative;padding:26px 28px 26px;min-height:min(44svh,370px);transform-origin:50% 40%;transition:border-color .35s,background-color .35s}
+.w-does.anim .feat.on{border-color:rgba(255,90,31,.6);background:linear-gradient(180deg,#1b140f,#0e0b08)}
+.w-does.anim .feat::before{content:"";position:absolute;top:-33px;left:50%;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--ink);border:1.5px solid var(--line2);transition:background .3s,border-color .3s,box-shadow .3s}
+.w-does.anim .feat.on::before{background:var(--ember);border-color:var(--ember);box-shadow:0 0 14px 3px rgba(255,90,31,.55)}
+.w-does.anim .feat .ic{width:auto;height:auto;border:0;border-radius:0;display:block;font-family:var(--fd);font-weight:800;font-size:clamp(58px,6vw,96px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(255,90,31,.6);margin:0 0 8px;transition:color .35s}
+.w-does.anim .feat.on .ic{color:rgba(255,90,31,.14)}
+.w-does.anim .feat h3{font-size:clamp(22px,2vw,28px);margin-bottom:14px}
+.w-does.anim .feat li,.w-does.anim .feat p{font-size:16px}
+.does-rail{position:absolute;top:19px;height:1px;background:var(--line2);pointer-events:none}
+.does-rail i{position:absolute;inset:0;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
+.does-ghost{position:absolute;z-index:0;bottom:-.16em;right:-3vw;font-family:var(--ft);font-weight:700;font-size:clamp(110px,20vw,340px);line-height:1.2;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(244,236,226,.07);pointer-events:none}
+
 /* ---------- the project's tools, from «العدّة» on the homepage ---------- */
-.tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;margin:56px 0 18px;padding-top:22px;border-top:1px solid var(--line2)}
+.tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 .tl-head a{font-size:14.5px;color:var(--ash);transition:color .2s}
 .tl-head a:hover{color:var(--bone)}
-.tl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:34px}
 .tl{border:1px solid var(--line2);border-radius:16px;padding:18px 18px 16px;background:linear-gradient(180deg,#14100c,#0e0b08)}
 .tl-h{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
 .tl-h .num{font-size:12px;color:var(--ember)}
@@ -124,6 +144,24 @@ a{color:inherit;text-decoration:none}
 .tl li svg{width:16px;height:16px;flex:none}
 .tl li .mono{width:16px;height:16px;flex:none;display:grid;place-items:center;border-radius:4px;font-style:normal;font-size:8.5px;font-weight:600;color:var(--ink);background:var(--c)}
 .tl p{margin:0;font-size:14.5px;line-height:1.75;color:#d6ccc0}
+.tl-3d,.tl-count{display:none}
+/* animated: a pinned stage, the stack being built on one side, the layer it is on beside it */
+.w-tools.anim{height:100svh;overflow:hidden;padding:calc(var(--hdr) + 3svh) var(--pad) 4svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:clamp(20px,4vw,70px)}
+.w-tools.anim h2{font-size:clamp(28px,3vw,50px);margin:10px 0 0}
+.w-tools.anim .tl-grid{grid-template-columns:minmax(0,1fr);margin-top:26px}
+.w-tools.anim .tl{grid-area:1/1;opacity:0;visibility:hidden;background:linear-gradient(180deg,#1a130e,#0e0b08);border-color:rgba(255,90,31,.4)}
+.w-tools.anim .tl-count{display:flex;align-items:baseline;gap:10px;margin-top:20px;font-family:var(--fm);font-size:14px;color:var(--ash)}
+.w-tools.anim .tl-count b{font-weight:500;font-size:clamp(34px,3.4vw,54px);line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+.w-tools.anim .tl-3d{display:grid;place-items:center;height:100%;min-height:0;perspective:1700px}
+.tl-rig{--pw:300px;--ph:210px;position:relative;width:var(--pw);height:var(--ph);transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-46deg)}
+.tl-plate{position:absolute;inset:0;transform-style:preserve-3d;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;padding:30px 18px 16px;border:1px solid var(--line2);border-radius:16px;background:rgba(22,17,13,.9);box-shadow:5px 5px 0 rgba(255,90,31,.08)}
+.tl-plate .glow{position:absolute;inset:-1px;border-radius:16px;border:1px solid rgba(255,90,31,.85);background:radial-gradient(ellipse at 50% 55%,rgba(255,90,31,.16),transparent 72%);box-shadow:0 0 36px rgba(255,90,31,.28);opacity:0;pointer-events:none}
+.tl-plate .lbl{position:absolute;top:9px;inset-inline-start:14px;font-family:var(--fm);font-size:10px;letter-spacing:.06em;color:var(--dim);direction:ltr}
+.tl-plate .cell{position:relative;transform-style:preserve-3d}
+.tl-plate .sock{position:absolute;inset:0;border:1px dashed rgba(244,236,226,.13);border-radius:10px}
+.tl-plate .chip{position:absolute;inset:0;display:grid;place-items:center;border-radius:10px;border:1px solid color-mix(in srgb,var(--c) 60%,transparent);background:color-mix(in srgb,var(--c) 15%,#0b0907);box-shadow:0 0 18px color-mix(in srgb,var(--c) 32%,transparent);opacity:0}
+.tl-plate .chip svg{width:46%;height:46%}
+.tl-plate .chip .mono{width:44%;height:44%;display:grid;place-items:center;border-radius:5px;font-style:normal;font-family:var(--fm);font-size:11px;font-weight:600;color:var(--ink);background:var(--c)}
 
 /* ---------- next ---------- */
 .w-next{display:grid;grid-template-columns:1fr auto;gap:40px;align-items:end}
@@ -168,13 +206,48 @@ footer nav a:hover{color:var(--bone)}
   .w-sec{padding:11svh 20px}
   .scene-head{inset-inline:16px;width:auto;top:auto;bottom:16px;padding:12px 14px;border:1px solid var(--line2);border-radius:16px;background:rgba(11,9,7,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   .scene-head .k,.scene-head h2{display:none}
+  /* the ask button sits in the bottom corner on phones: the step text keeps clear of it */
+  .scene-head .steps{padding-inline-end:52px}
+  /* scenes with a stage: the stage and the step box share the screen as a column; the box keeps the height
+     of its longest step (the steps share one grid cell) so the stage doesn't jump between steps */
+  .w-scene:not(.static):has(.sc-stage){display:flex;flex-direction:column;gap:12px;padding:calc(var(--hdr) + 8px) 12px 16px}
+  .w-scene:not(.static) .sc-stage{position:relative;inset:auto;width:auto;flex:1;min-height:0}
+  .w-scene:not(.static):has(.sc-stage) .scene-head{position:relative;inset:auto;flex:none}
+  .w-scene:not(.static):has(.sc-stage) .steps li{display:grid;grid-area:1/1;visibility:hidden}
+  .w-scene:not(.static):has(.sc-stage) .steps li.on{visibility:visible}
   .scene-tag{display:none}
   .steps li{display:none}
   .steps li.on{display:grid;opacity:1}
   .steps li span{font-size:15px}
   .steps li small{font-size:12.5px}
   .hood-nums{grid-template-columns:1fr;gap:18px}
+  .w-does.anim{padding-top:calc(var(--hdr) + 3svh)}
+  .w-does.anim>h2{font-size:clamp(26px,7.4vw,36px)}
+  .w-does.anim .feat-grid{--cw:82vw;gap:14px;padding-top:42px}
+  .w-does.anim .feat{min-height:0;padding:20px 20px 22px}
+  .w-does.anim .feat .ic{font-size:54px}
+  .w-does.anim .feat li,.w-does.anim .feat p{font-size:15px}
+  .does-ghost{font-size:34vw;bottom:auto;top:calc(var(--hdr) + 18svh)}
+  .w-tools.anim{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;align-items:stretch;gap:6px;padding:calc(var(--hdr) + 1svh) 16px calc(72px + env(safe-area-inset-bottom,0px))}
+  .w-tools.anim .tl-3d{order:-1}
+  .w-tools.anim h2{font-size:22px;margin-top:6px}
+  .w-tools.anim .tl-grid{margin-top:12px}
+  .w-tools.anim .tl{padding:14px 14px 12px}
+  .w-tools.anim .tl ul{margin-bottom:10px}
+  .w-tools.anim .tl p{font-size:13.5px;line-height:1.65}
+  .w-tools.anim .tl-count{position:absolute;top:calc(var(--hdr) + 10px);inset-inline-end:16px;margin:0}
+  .w-tools.anim .tl-count b{font-size:28px}
+  .tl-rig{--pw:210px;--ph:148px}
+  .tl-plate{gap:8px;padding:22px 12px 10px;border-radius:12px}
+  .tl-plate .lbl{font-size:8px;top:6px;inset-inline-start:10px}
   .w-scene.static .steps li{display:grid}
+  .sc-stage{left:12px;right:12px;width:auto;top:calc(var(--hdr) + 8px);bottom:128px}
+  .w-scene.static .sc-stage{height:82svh}
+}
+@media (max-width: 760px) and (max-height: 700px){
+  .w-tools.anim h2,.w-tools.anim .tl-head a{display:none}
+  .w-tools.anim .tl p{font-size:13px}
+  .tl-rig{--pw:184px;--ph:130px}
 }
 @media (prefers-reduced-motion: reduce){
   .hint i::after{animation:none;top:30%}

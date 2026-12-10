@@ -107,6 +107,7 @@ function boot() {
   W.chrome(); W.heroField('salon-os'); W.heroIn(); W.reveals();
   render(0);
   W.pinScene('#scene', 3.6, (p) => { lastP = p; render(p); });
+  W.extras();
   W.on(window, 'resize', () => render(lastP));
   ScrollTrigger.refresh();
 }
