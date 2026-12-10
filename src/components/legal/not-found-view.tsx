@@ -12,7 +12,7 @@ export function NotFoundView({ locale }: { locale: LocaleCode }) {
         <span className="inline-block rounded-md border border-border bg-card px-3 py-1 font-mono text-xs font-semibold text-primary">
           HTTP 404
         </span>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+        <h1 className="font-title text-3xl text-foreground sm:text-4xl">
           {isAr ? "الصفحة دي مش موجودة" : "Page Not Found"}
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">

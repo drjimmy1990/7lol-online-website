@@ -80,7 +80,7 @@ export function GuidesListingSection({
             <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
               {locale === "ar" ? "03 — المعمل" : "GUIDES & ENGINEERING EXPLAINERS"}
             </p>
-            <HeadingTag className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <HeadingTag className="font-title text-3xl text-foreground sm:text-4xl">
               {locale === "ar"
                 ? "المعمل."
                 : "Practical blueprints on systems, AI bots, and real engineering."}

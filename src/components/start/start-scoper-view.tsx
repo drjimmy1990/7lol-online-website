@@ -491,7 +491,7 @@ export function StartScoperView() {
           <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
             {locale === "ar" ? "ابدأ مشروعك مع حلول أونلاين" : "START A PROJECT WITH 7LOL.ONLINE"}
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-title text-3xl text-foreground sm:text-4xl">
             {locale === "ar" ? "حدّد فكرتك في أقل من دقيقة" : "Scope your build in under a minute"}
           </h1>
           <p className="text-sm text-muted-foreground">

@@ -116,7 +116,7 @@ export function LegalDocumentView({
           <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
             {content.kicker}
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+          <h1 className="font-title text-3xl text-foreground sm:text-4xl">
             {content.title}
           </h1>
           <p className="font-mono text-xs text-muted-foreground">{content.updated}</p>

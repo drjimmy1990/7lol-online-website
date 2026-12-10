@@ -32,7 +32,9 @@
   --ink: #0b0907; --ink2: #120e0b; --line: #2a211b;
   --ember: #ff5a1f; --ember2: #ff8a4c; --bone: #f4ece2; --ash: #a39787;
   --fd: var(--font-alexandria), system-ui, sans-serif;
-  --fm: var(--font-plex-mono), ui-monospace, monospace;
+  --fm: var(--font-plex-mono), var(--font-plex-arabic), ui-monospace, monospace;
+  --fv: var(--font-rakkas), var(--font-plex-arabic), serif;
+  --ft: var(--font-ruwudu), var(--font-plex-arabic), sans-serif;
   --hdr: 72px;
 }
 
@@ -62,7 +64,7 @@
 
   --font-sans: var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-alexandria), var(--font-plex-arabic), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: var(--font-plex-mono), var(--font-plex-arabic), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 * {
@@ -83,6 +85,17 @@ body {
 h1, h2, h3, .font-heading {
   font-family: var(--font-heading);
   text-wrap: balance;
+}
+
+/* page titles: the same face as the homepage and project titles (Ruwudu ships one weight here) */
+.font-title {
+  font-family: var(--ft);
+  font-weight: 700;
+  letter-spacing: 0;
+  word-spacing: 0.15em;
+  /* tall ascenders and deep descenders: Tailwind's text-4xl/5xl line-height of 1 makes wrapped lines touch */
+  line-height: 1.35;
+  font-synthesis-weight: none;
 }
 
 p {

@@ -64,7 +64,7 @@ export function AboutStudioView({ locale }: { locale: LocaleCode }) {
           <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
             {isAr ? "عن استوديو حلول أونلاين" : "ABOUT 7LOL.ONLINE STUDIO"}
           </p>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="font-title text-3xl text-foreground sm:text-5xl">
             {isAr
               ? "نحن استوديو هندسة برمجيات وأنظمة وذكاء اصطناعي نبني ما يعمل فعلياً."
               : "An independent software, systems, and AI engineering studio built for real operations."}
