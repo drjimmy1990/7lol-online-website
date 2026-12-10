@@ -1,21 +1,28 @@
 /**
- * The header's links, shared by the homepage (jumps inside the page) and every other page (links back to it).
+ * The header's links, shared by the homepage (jumps inside the page) and every other page (links back to it, or to the item's own page).
  * Wide screens show them in the header; phones and tablets get the same list in a menu sheet (site-menu.js).
  */
 export type NavWhere = "home" | "work" | "about";
 
-const ITEMS = [
+/** The header's items, also used by the regular pages' header (layout/site-header.tsx). `id` is the item's
+ * section on the homepage, `page` its own page: from any other page an item goes to its page when it has one. */
+export const NAV_ITEMS = [
   { k: "work", label: "الشغل", id: "act-work" },
   { k: "stack", label: "العدّة", id: "act-stack" },
-  { k: "lab", label: "المعمل", id: "act-lab" },
-  { k: "about", label: "عننا", href: "/about" },
+  { k: "lab", label: "المعمل", id: "act-lab", page: "/lab" },
+  { k: "about", label: "عننا", page: "/about" },
   { k: "start", label: "تواصل", id: "act-start" },
 ] as const;
+export type NavItem = (typeof NAV_ITEMS)[number];
+const ITEMS = NAV_ITEMS;
 
-function attrs(i: (typeof ITEMS)[number], where: NavWhere): string {
+/** Where an item goes from a page other than the homepage. */
+export const awayHref = (i: NavItem): string => ("page" in i ? i.page : `/#${i.id}`);
+
+function attrs(i: NavItem, where: NavWhere): string {
   const home = where === "home";
   const id = "id" in i ? i.id : null;
-  const href = id ? (home ? `#${id}` : `/#${id}`) : (i as { href: string }).href;
+  const href = home && id ? `#${id}` : awayHref(i);
   const go = home && id ? ` data-go="#${id}" data-sec="${id}"` : "";
   const cur = i.k === where ? ' class="on" aria-current="page"' : "";
   return `href="${href}"${go}${cur}`;

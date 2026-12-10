@@ -29,9 +29,10 @@
   color-scheme: dark;
 
   /* homepage tokens, reused by the shared header and footer */
-  --ink: #0b0907; --ink2: #120e0b; --line: #2a211b;
+  --ink: #0b0907; --ink2: #120e0b; --line: #2a211b; --line2: #3a2e25; --dim: #6b6158;
   --ember: #ff5a1f; --ember2: #ff8a4c; --bone: #f4ece2; --ash: #a39787;
   --fd: var(--font-alexandria), system-ui, sans-serif;
+  --fb: var(--font-plex-arabic), system-ui, sans-serif;
   /* "IBM Plex Mono" by name, not var(--font-plex-mono): the variable's Arial fallback would draw the Arabic (see fonts.ts) */
   --fm: "IBM Plex Mono", var(--font-plex-arabic), ui-monospace, monospace;
   --fv: var(--font-marhey), var(--font-plex-arabic), sans-serif;

@@ -23,11 +23,13 @@
   .mnav li a:hover i,.mnav li a:focus-visible i{color:var(--ember);transform:translateX(-4px)}
   .mnav li a.on{color:var(--ember2)}
   .mnav li a:focus-visible{outline:none;color:var(--ember2)}
-  .mnav .mnav-cta{margin-top:24px;padding:16px 20px;text-align:center;font-size:16px;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),background .2s}
+  .mnav .mnav-cta{display:block;margin-top:24px;padding:16px 20px;border-radius:99px;background:var(--bone);color:var(--ink);font-family:var(--fd);font-weight:600;text-align:center;font-size:16px;line-height:1.6;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),background .2s}
+  .mnav .mnav-cta:hover{background:var(--ember)}
   .mnav.open .mnav-cta{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 60ms)}
   html.menu-open{overflow:hidden}
   html.menu-open .hdr{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   html.menu-open .ask{visibility:hidden}
+  html.menu-open .site-hdr{z-index:1000}
 }
 @media (max-width: 760px){
   .hdr-cta{gap:8px}
