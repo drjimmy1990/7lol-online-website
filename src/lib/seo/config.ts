@@ -74,16 +74,8 @@ export function absoluteUrl(path: string): string {
 }
 
 export function buildAlternates(arPath: string, locale: LocaleCode): NonNullable<Metadata["alternates"]> {
-  const arUrl = absoluteUrl(localeHref(arPath, "ar"));
-  const enUrl = absoluteUrl(localeHref(arPath, "en"));
-  return {
-    canonical: locale === "en" ? enUrl : arUrl,
-    languages: {
-      ar: arUrl,
-      en: enUrl,
-      "x-default": arUrl,
-    },
-  };
+  // Arabic only for now: one canonical URL, no hreflang pairs pointing at removed /en pages.
+  return { canonical: absoluteUrl(localeHref(arPath, locale)) };
 }
 
 export function clampSeoText(text: string, maxChars: number): string {
@@ -135,7 +127,6 @@ export function buildPageMetadata({
       url,
       siteName: locale === "ar" ? "حلول أونلاين | 7lol.online" : "7lol.online",
       locale: locale === "ar" ? "ar_EG" : "en_US",
-      alternateLocale: locale === "ar" ? ["en_US"] : ["ar_EG"],
       type,
       images: [
         {

@@ -1,5 +1,5 @@
 import type { LocaleCode } from "@/lib/i18n/types";
-import type { CmsPost, CmsSolution } from "@/lib/cms/types";
+import type { CmsPost } from "@/lib/cms/types";
 import {
   CONTACT_EMAIL,
   SITE_URL,
@@ -44,7 +44,6 @@ export function extractFaqsFromMarkdown(markdown: string): FaqEntry[] {
 
 export function buildGlobalJsonLd(locale: LocaleCode) {
   const sameAs = getVerifiedSocials().map((s) => s.href);
-  const searchTarget = `${absoluteUrl(localeHref("/guides", locale))}?q={search_term_string}`;
 
   return {
     "@context": "https://schema.org",
@@ -80,14 +79,6 @@ export function buildGlobalJsonLd(locale: LocaleCode) {
         name: locale === "ar" ? "حلول أونلاين | 7lol.online" : "7lol.online",
         inLanguage: locale === "ar" ? "ar-EG" : "en-US",
         publisher: { "@id": `${SITE_URL}/#organization` },
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: searchTarget,
-          },
-          "query-input": "required name=search_term_string",
-        },
       },
     ],
   };
@@ -113,7 +104,7 @@ export function buildGuideArticleJsonLd(post: CmsPost, locale: LocaleCode) {
   const description = locale === "ar" ? post.descriptionAr : post.descriptionEn;
   const body = locale === "ar" ? post.bodyAr : post.bodyEn;
   const authorName = locale === "ar" ? post.authorAr : post.authorEn;
-  const url = absoluteUrl(localeHref(`/guides/${post.slug}`, locale));
+  const url = absoluteUrl(localeHref(`/lab/${post.slug}`, locale));
   const image = post.coverImageUrl
     ? absoluteUrl(post.coverImageUrl)
     : absoluteUrl(`/api/og/guide?slug=${encodeURIComponent(post.slug)}`);
@@ -144,8 +135,8 @@ export function buildGuideArticleJsonLd(post: CmsPost, locale: LocaleCode) {
     buildBreadcrumbJsonLd(
       [
         { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-        { name: locale === "ar" ? "الشروحات" : "Guides", path: "/guides" },
-        { name: headline, path: `/guides/${post.slug}` },
+        { name: locale === "ar" ? "المعمل" : "Lab", path: "/lab" },
+        { name: headline, path: `/lab/${post.slug}` },
       ],
       locale,
     ),
@@ -173,7 +164,7 @@ export function buildGuideArticleJsonLd(post: CmsPost, locale: LocaleCode) {
 }
 
 export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
-  const url = absoluteUrl(localeHref("/guides", locale));
+  const url = absoluteUrl(localeHref("/lab", locale));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -181,7 +172,7 @@ export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
         "@type": "CollectionPage",
         "@id": `${url}#collection`,
         url,
-        name: locale === "ar" ? "الشروحات والأدلة الهندسية" : "Engineering Guides & Blueprints",
+        name: locale === "ar" ? "المعمل: مقالات وشروحات" : "Lab: articles and guides",
         inLanguage: locale === "ar" ? "ar-EG" : "en-US",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         mainEntity: {
@@ -189,7 +180,7 @@ export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
           itemListElement: posts.map((post, idx) => ({
             "@type": "ListItem",
             position: idx + 1,
-            url: absoluteUrl(localeHref(`/guides/${post.slug}`, locale)),
+            url: absoluteUrl(localeHref(`/lab/${post.slug}`, locale)),
             name: locale === "ar" ? post.titleAr : post.titleEn,
           })),
         },
@@ -197,81 +188,7 @@ export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
       buildBreadcrumbJsonLd(
         [
           { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-          { name: locale === "ar" ? "الشروحات" : "Guides", path: "/guides" },
-        ],
-        locale,
-      ),
-    ],
-  };
-}
-
-export function buildSolutionsHubJsonLd(solutions: CmsSolution[], locale: LocaleCode) {
-  const url = absoluteUrl(localeHref("/solutions", locale));
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "CollectionPage",
-        "@id": `${url}#collection`,
-        url,
-        name: locale === "ar" ? "كتالوج الحلول والأنظمة" : "Solutions & Production Systems",
-        inLanguage: locale === "ar" ? "ar-EG" : "en-US",
-        isPartOf: { "@id": `${SITE_URL}/#website` },
-        mainEntity: {
-          "@type": "ItemList",
-          itemListElement: solutions.map((sol, idx) => ({
-            "@type": "ListItem",
-            position: idx + 1,
-            url: absoluteUrl(localeHref(`/solutions/${sol.slug}`, locale)),
-            name: locale === "ar" ? sol.titleAr : sol.titleEn,
-          })),
-        },
-      },
-      buildBreadcrumbJsonLd(
-        [
-          { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-          { name: locale === "ar" ? "الحلول والأنظمة" : "Solutions", path: "/solutions" },
-        ],
-        locale,
-      ),
-    ],
-  };
-}
-
-export function buildSolutionDetailJsonLd(solution: CmsSolution, locale: LocaleCode) {
-  const name = locale === "ar" ? solution.titleAr : solution.titleEn;
-  const description = locale === "ar" ? solution.summaryAr : solution.summaryEn;
-  const url = absoluteUrl(localeHref(`/solutions/${solution.slug}`, locale));
-  const image = solution.coverImageUrl
-    ? absoluteUrl(solution.coverImageUrl)
-    : absoluteUrl("/api/og/site");
-
-  return {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Service",
-        "@id": `${url}#service`,
-        name,
-        description,
-        url,
-        image,
-        serviceType: locale === "ar" ? solution.badgeAr : solution.badgeEn,
-        provider: { "@id": `${SITE_URL}/#organization` },
-        areaServed: [
-          { "@type": "Country", name: "Egypt" },
-          { "@type": "Place", name: "MENA" },
-        ],
-        availableChannel: {
-          "@type": "ServiceChannel",
-          serviceUrl: absoluteUrl(localeHref(`/start?track=${solution.pillar}`, locale)),
-        },
-      },
-      buildBreadcrumbJsonLd(
-        [
-          { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-          { name: locale === "ar" ? "الحلول والأنظمة" : "Solutions", path: "/solutions" },
-          { name, path: `/solutions/${solution.slug}` },
+          { name: locale === "ar" ? "المعمل" : "Lab", path: "/lab" },
         ],
         locale,
       ),

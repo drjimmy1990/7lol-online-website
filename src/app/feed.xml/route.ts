@@ -21,7 +21,7 @@ export async function GET() {
 
   const itemsXml = posts
     .map((post) => {
-      const link = absoluteUrl(`/guides/${post.slug}`);
+      const link = absoluteUrl(`/lab/${post.slug}`);
       const pubDate = new Date(post.publishedAt).toUTCString();
       const category = POST_CATEGORY_LABELS[post.category]?.en ?? post.category;
       const enclosure = post.coverImageUrl
@@ -42,8 +42,8 @@ export async function GET() {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>7lol.online — حلول أونلاين | Engineering Guides</title>
-    <link>${escapeXml(SITE_URL)}/guides</link>
+    <title>7lol.online — حلول أونلاين | المعمل</title>
+    <link>${escapeXml(SITE_URL)}/lab</link>
     <atom:link href="${escapeXml(SITE_URL)}/feed.xml" rel="self" type="application/rss+xml" />
     <description>Practical engineering playbooks on websites, mobile apps, custom business systems, WhatsApp AI bots, and RAG architectures.</description>
     <language>ar</language>

@@ -77,26 +77,26 @@ export function GuidesListingSection({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl space-y-2.5">
             <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
-              {locale === "ar" ? "مركز الشروحات والهندسة" : "GUIDES & ENGINEERING EXPLAINERS"}
+              {locale === "ar" ? "03 — المعمل" : "GUIDES & ENGINEERING EXPLAINERS"}
             </p>
             <HeadingTag className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               {locale === "ar"
-                ? "شروحات عملية لبناء الأنظمة والبوتات والتقنيات الحديثة."
+                ? "المعمل."
                 : "Practical blueprints on systems, AI bots, and real engineering."}
             </HeadingTag>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
               {locale === "ar"
-                ? "مقالات واضحة لأصحاب الأعمال وتعمّقات هندسية حقيقية بدون حشو — نشارك فيها كيف نبني الأنظمة التي تعمل فعلاً."
+                ? "بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي. مقالات لأصحاب البيزنس وللمطورين."
                 : "Clear playbooks for business owners and real architecture deep dives — sharing exactly how we build production software."}
             </p>
           </div>
 
           {limit && (
             <Link
-              href={localeHref("/guides", locale)}
+              href={localeHref("/lab", locale)}
               className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
             >
-              <span>{locale === "ar" ? "تصفح جميع الشروحات" : "View All Guides"}</span>
+              <span>{locale === "ar" ? "كل المقالات" : "View All Guides"}</span>
               <ArrowUpRight className="size-4" />
             </Link>
           )}
@@ -158,7 +158,7 @@ export function GuidesListingSection({
               const description = locale === "ar" ? post.descriptionAr : post.descriptionEn;
               const readTime = locale === "ar" ? post.readTimeAr : post.readTimeEn;
               const catLabel = POST_CATEGORY_LABELS[post.category][locale];
-              const guideUrl = localeHref(`/guides/${post.slug}`, locale);
+              const guideUrl = localeHref(`/lab/${post.slug}`, locale);
 
               return (
                 <article

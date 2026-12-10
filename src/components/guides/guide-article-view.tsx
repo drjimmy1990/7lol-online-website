@@ -85,16 +85,16 @@ export function GuideArticleView({
     <section dir={dir} className="w-full bg-background py-12 text-foreground sm:py-16">
       <div className="mx-auto max-w-6xl px-6">
         <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-xs text-muted-foreground">
-          <Link href={localeHref("/", locale)} className="hover:text-foreground">
+          <a href="/" className="hover:text-foreground">
             {locale === "ar" ? "الرئيسية" : "Home"}
-          </Link>
+          </a>
           <span>/</span>
           <Link
-            href={localeHref("/guides", locale)}
+            href={localeHref("/lab", locale)}
             className="inline-flex items-center gap-1.5 font-medium hover:text-foreground"
           >
             <ArrowLeft className="size-3.5 rtl:rotate-180" />
-            <span>{locale === "ar" ? "جميع الشروحات" : "All Guides"}</span>
+            <span>{locale === "ar" ? "المعمل" : "All Guides"}</span>
           </Link>
         </nav>
 
@@ -239,10 +239,10 @@ export function GuideArticleView({
               </p>
               <div className="flex gap-2">
                 <Link
-                  href={localeHref("/solutions", locale)}
+                  href={"/#act-work"}
                   className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
-                  {locale === "ar" ? "أنظمتنا" : "Solutions"}
+                  {locale === "ar" ? "شغلنا" : "Our work"}
                 </Link>
                 <Link
                   href={localeHref("/about", locale)}
@@ -262,7 +262,7 @@ export function GuideArticleView({
                   {related.map((item) => (
                     <li key={item.slug} className="p-3.5">
                       <Link
-                        href={localeHref(`/guides/${item.slug}`, locale)}
+                        href={localeHref(`/lab/${item.slug}`, locale)}
                         className="group flex flex-col gap-1"
                       >
                         <span className="text-xs font-semibold leading-snug text-foreground transition-colors group-hover:text-primary">

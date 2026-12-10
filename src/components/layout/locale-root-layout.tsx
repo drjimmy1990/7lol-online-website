@@ -1,10 +1,4 @@
 import type { Metadata } from "next";
-import {
-  Cairo,
-  IBM_Plex_Sans_Arabic,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/ui/footer";
@@ -12,31 +6,8 @@ import { JsonLd } from "@/components/seo/json-ld";
 import type { LocaleCode } from "@/lib/i18n/types";
 import { GOOGLE_SITE_VERIFICATION, SITE_URL, absoluteUrl } from "@/lib/seo/config";
 import { buildGlobalJsonLd } from "@/lib/seo/json-ld";
+import { fontVariables } from "@/lib/fonts";
 import "@/app/globals.css";
-
-const cairo = Cairo({
-  variable: "--font-cairo",
-  subsets: ["arabic", "latin"],
-  weight: ["600", "700", "800"],
-});
-
-const ibmArabic = IBM_Plex_Sans_Arabic({
-  variable: "--font-ibm-arabic",
-  subsets: ["arabic", "latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  variable: "--font-jetbrains-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
 
 export function buildRootMetadata(locale: LocaleCode): Metadata {
   const isAr = locale === "ar";
@@ -66,7 +37,6 @@ export function buildRootMetadata(locale: LocaleCode): Metadata {
     openGraph: {
       siteName: isAr ? "حلول أونلاين | 7lol.online" : "7lol.online",
       locale: isAr ? "ar_EG" : "en_US",
-      alternateLocale: isAr ? ["en_US"] : ["ar_EG"],
       type: "website",
       images: [
         {
@@ -101,7 +71,7 @@ export function LocaleRootLayout({
       lang={locale}
       dir={dir}
       suppressHydrationWarning
-      className={`${cairo.variable} ${ibmArabic.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${fontVariables} dark h-full antialiased`}
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <JsonLd data={buildGlobalJsonLd(locale)} />

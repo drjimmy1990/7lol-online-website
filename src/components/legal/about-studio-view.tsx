@@ -115,10 +115,10 @@ export function AboutStudioView({ locale }: { locale: LocaleCode }) {
             </p>
             <div className="flex flex-wrap gap-3">
               <Link
-                href={localeHref("/guides", locale)}
+                href={localeHref("/lab", locale)}
                 className="inline-flex h-10 items-center rounded-lg border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-accent"
               >
-                {isAr ? "اقرأ شروحاتنا الهندسية" : "Read Engineering Guides"}
+                {isAr ? "اقرا مقالات المعمل" : "Read the lab"}
               </Link>
               <Link
                 href={localeHref("/start", locale)}

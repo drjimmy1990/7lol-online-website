@@ -69,7 +69,7 @@ export function LegalDocumentView({
             sections: [
               {
                 h: "1. نطاق المعلومات والشروحات",
-                p: "جميع الشروحات الهندسية والأكواد التوضيحية المنشورة في مركز الشروحات (/guides) مقدمة لأغراض تعليمية ومعمارية مجانية. يُنصح دائماً بمراجعة متطلبات الأمان والتشغيل الخاصة بنظامك قبل النسخ المباشر للإنتاج.",
+                p: "جميع الشروحات الهندسية والأكواد التوضيحية المنشورة في المعمل (/lab) مقدمة لأغراض تعليمية ومعمارية مجانية. يُنصح دائماً بمراجعة متطلبات الأمان والتشغيل الخاصة بنظامك قبل النسخ المباشر للإنتاج.",
               },
               {
                 h: "2. اتفاقيات التطوير المخصص وملكية الكود",
@@ -92,7 +92,7 @@ export function LegalDocumentView({
             sections: [
               {
                 h: "1. Technical Guides & Code Examples",
-                p: "All tutorials, architecture blueprints, and code snippets published under /guides are provided for educational and architectural reference. Always review security, compliance, and load requirements for your own production environment.",
+                p: "All tutorials, architecture blueprints, and code snippets published under /lab are provided for educational and architectural reference. Always review security, compliance, and load requirements for your own production environment.",
               },
               {
                 h: "2. Custom Engineering Engagements & IP Ownership",

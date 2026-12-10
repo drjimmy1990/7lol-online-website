@@ -56,8 +56,9 @@ export function AppProviders({
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="light"
-      enableSystem
+      defaultTheme="dark"
+      forcedTheme="dark"
+      enableSystem={false}
       disableTransitionOnChange
     >
       <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>

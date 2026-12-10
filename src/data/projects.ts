@@ -1,0 +1,126 @@
+/**
+ * Featured projects shown on the homepage and at /work/[slug].
+ *
+ * The shape follows the planned `projects` table (see the redesign spec, §10),
+ * so the admin screen can take over this list later without changing the pages.
+ * Client names and logos are intentionally absent: they come from the CMS.
+ */
+
+export type ProjectCategory = "bots" | "sites" | "systems" | "ai";
+export type ProjectStatus = "live" | "beta" | "demo";
+
+export interface Project {
+  slug: string;
+  category: ProjectCategory;
+  /** sector · market, shown above the title */
+  sector: string;
+  title: string;
+  problem: string;
+  built: string;
+  /** the one number that sums the project up, with its caption */
+  fact: [value: string, caption: string];
+  status: ProjectStatus;
+  /** shown as a small badge when set, e.g. "قيد التطوير" */
+  statusLabel?: string;
+  /** a real client the CMS will name later */
+  hasClient: boolean;
+  /** true when /work/[slug] exists */
+  hasPage: boolean;
+}
+
+export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
+  bots: "بوتات",
+  sites: "مواقع",
+  systems: "سيستمات على المقاس",
+  ai: "ذكاء اصطناعي",
+};
+
+export const FEATURED_PROJECTS: Project[] = [
+  {
+    slug: "resto-bots",
+    category: "bots",
+    sector: "مطاعم · مصر",
+    title: "بوت أوردرات لسلسلة مطاعم",
+    problem: "وقت الذروة الرسايل والكومنتات بتبقى بالمئات، والرد اليدوي بيوقّع أوردرات.",
+    built:
+      "بوت على الماسنجر والكومنتات بيفهم المصري، حتى الفويس نوت، وبياخد الأوردر كامل. والمطبخ بيشوفه على لوحة بتنبّه بصوت وبتطبع الفاتورة.",
+    fact: ["24/7", "بيرد على الرسايل والكومنتات ويسجّل الأوردر، من غير ما حد يمسك الموبايل"],
+    status: "live",
+    hasClient: true,
+    hasPage: false,
+  },
+  {
+    slug: "salon-os",
+    category: "sites",
+    sector: "صالونات · السعودية",
+    title: "صالون بيحجز لوحده",
+    problem: "الحجوزات كانت على الواتساب والدفتر: رسايل بتتنسي، ومعاد بيتحجز مرتين.",
+    built:
+      "موقع العميلة بتحجز منه وتدفع العربون، ومساعد على الواتساب والإنستجرام بيحجز في نفس المواعيد، ولوحة واحدة للصالون بكل فروعه.",
+    fact: ["3", "طرق حجز في جدول واحد: الموقع والواتساب والإنستجرام"],
+    status: "live",
+    hasClient: true,
+    hasPage: true,
+  },
+  {
+    slug: "ai-shop",
+    category: "ai",
+    sector: "تجارة إلكترونية",
+    title: "مساعد مبيعات بيفهم العميل",
+    problem: "العميل بيسأل عن منتج ومحدش بيرد بسرعة، فبيقفل الصفحة ويشتري من حد تاني.",
+    built:
+      "مساعد على الواتساب بيفهم السؤال بالمعنى، ويرشّح من المنتجات الموجودة فعلاً، وياخد الأوردر ويبعت لينك الدفع. والفريق يقدر يدخل في أي محادثة.",
+    fact: ["+700", "منتج المساعد بيدوّر فيهم بالمعنى، مش بالكلمة"],
+    status: "live",
+    hasClient: true,
+    hasPage: false,
+  },
+  {
+    slug: "gcc-hiring",
+    category: "sites",
+    sector: "توظيف · الخليج",
+    title: "خدمة بتوصّل السي في للشركات",
+    problem: "اللي بيدوّر على شغل في الخليج بيبعت السي في لشركة شركة، ومايعرفش حد فتحه ولا لأ.",
+    built:
+      "موقع بيدفع فيه الباحث عن شغل مرة واحدة، والسي في بيوصل لأقسام التوظيف في مئات الشركات، ويتابع اللي حصل من صفحة تتبّع. وجنبه بورد وظايف بيتحدّث لوحده.",
+    fact: ["+2,700", "شركة في الدليل، في الإمارات والسعودية وقطر والكويت"],
+    status: "live",
+    hasClient: false,
+    hasPage: false,
+  },
+  {
+    slug: "cloud-call",
+    category: "systems",
+    sector: "كول سنتر · مصر والخليج",
+    title: "خط ساخن من غير رقم",
+    problem:
+      "العميل شاف الإعلان وعايز يتصل: محتاج رقم ورصيد، والخط مشغول، والمكالمة اللي بتضيع بيضيع معاها العميل.",
+    built:
+      "نموذج شغّال: زرار \"كلّمنا\" في موقعك أو تطبيقك أو إعلانك، والعميل يتصل من المتصفح بضغطة. المكالمة بترن عند الفريق كله وأول واحد فاضي يرد، ولو محدش فاضي مساعد صوتي بيرد ويحوّل لموظف لما يلزم.",
+    fact: ["1", "ضغطة من موقعك أو تطبيقك، والمكالمة ترن عند الفريق كله"],
+    status: "demo",
+    statusLabel: "قيد التطوير",
+    hasClient: false,
+    hasPage: false,
+  },
+  {
+    slug: "legal-tech",
+    category: "systems",
+    sector: "قانون · السعودية",
+    title: "منصة قانونية بتفهم الأنظمة",
+    problem: "المكاتب شغالة بين الورق والإيميل والواتساب، والبحث عن مادة واحدة في الأنظمة بياخد ساعات.",
+    built:
+      "منصة للمكاتب والمحامين والعملا فيها القضايا والجلسات والفواتير، ومكتبة أنظمة متوصّلة ببعضها، ومساعد بيجاوب ومعاه المادة اللي اعتمد عليها.",
+    fact: ["+40,000", "مادة نظامية في مكتبة المنصة، متوصّلة ببعضها"],
+    status: "live",
+    hasClient: true,
+    hasPage: true,
+  },
+];
+
+/** Slugs that have their own page, in the order the "next project" links cycle. */
+export const PROJECT_PAGE_SLUGS = FEATURED_PROJECTS.filter((p) => p.hasPage).map((p) => p.slug);
+
+export function projectPath(slug: string): string {
+  return `/work/${slug}`;
+}

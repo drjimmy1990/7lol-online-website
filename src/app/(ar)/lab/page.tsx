@@ -1,0 +1,26 @@
+import type { Metadata } from "next";
+import { GuidesListingSection } from "@/components/ui/blog-listing";
+import { JsonLd } from "@/components/seo/json-ld";
+import { listPosts } from "@/lib/cms/repository";
+import { buildPageMetadata } from "@/lib/seo/config";
+import { buildGuidesHubJsonLd } from "@/lib/seo/json-ld";
+
+export const revalidate = 300;
+
+export const metadata: Metadata = buildPageMetadata({
+  locale: "ar",
+  arPath: "/lab",
+  title: "المعمل: مقالات وشروحات",
+  description:
+    "بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: بوتات واتساب، سيستمات على المقاس، مواقع وتطبيقات، وذكاء اصطناعي في الإنتاج.",
+});
+
+export default async function LabPage() {
+  const posts = await listPosts();
+  return (
+    <>
+      <JsonLd data={buildGuidesHubJsonLd(posts, "ar")} />
+      <GuidesListingSection posts={posts} showControls headingAs="h1" />
+    </>
+  );
+}

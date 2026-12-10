@@ -962,7 +962,7 @@ curl -X PATCH https://7lol.online/api/admin/posts/ai-whatsapp-order-automation \
                 </button>
                 {post.status === "published" && (
                   <a
-                    href={`/guides/${post.slug}`}
+                    href={`/lab/${post.slug}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex size-8 items-center justify-center rounded-md border border-border bg-background text-muted-foreground hover:bg-accent hover:text-foreground"

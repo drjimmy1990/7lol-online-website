@@ -8,20 +8,18 @@ import {
   ExternalLink,
   Image as ImageIcon,
   Inbox,
-  Layers,
   Loader2,
   Lock,
   LogOut,
   RefreshCw,
 } from "lucide-react";
 import { PostsManager } from "@/components/admin/posts-manager";
-import { SolutionsManager } from "@/components/admin/solutions-manager";
 import { MediaLibrary } from "@/components/admin/media-library";
 import { LeadsInbox } from "@/components/admin/leads-inbox";
-import type { CmsLead, CmsMediaAsset, CmsPost, CmsSolution } from "@/lib/cms/types";
+import type { CmsLead, CmsMediaAsset, CmsPost } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "posts" | "solutions" | "media" | "leads";
+type AdminTab = "posts" | "media" | "leads";
 
 export function AdminDashboard({
   initialAuthenticated,
@@ -40,16 +38,14 @@ export function AdminDashboard({
   const [tab, setTab] = React.useState<AdminTab>("posts");
   const [loadingData, setLoadingData] = React.useState(false);
   const [posts, setPosts] = React.useState<CmsPost[]>([]);
-  const [solutions, setSolutions] = React.useState<CmsSolution[]>([]);
   const [media, setMedia] = React.useState<CmsMediaAsset[]>([]);
   const [leads, setLeads] = React.useState<CmsLead[]>([]);
 
   const loadAll = React.useCallback(async () => {
     setLoadingData(true);
     try {
-      const [pRes, sRes, mRes, lRes] = await Promise.all([
+      const [pRes, mRes, lRes] = await Promise.all([
         fetch("/api/admin/posts"),
-        fetch("/api/admin/solutions"),
         fetch("/api/admin/media"),
         fetch("/api/admin/leads"),
       ]);
@@ -57,19 +53,16 @@ export function AdminDashboard({
         setAuthenticated(false);
         return;
       }
-      const [pData, sData, mData, lData] = (await Promise.all([
+      const [pData, mData, lData] = (await Promise.all([
         pRes.json(),
-        sRes.json(),
         mRes.json(),
         lRes.json(),
       ])) as [
         { posts?: CmsPost[] },
-        { solutions?: CmsSolution[] },
         { media?: CmsMediaAsset[] },
         { leads?: CmsLead[] },
       ];
       setPosts(pData.posts ?? []);
-      setSolutions(sData.solutions ?? []);
       setMedia(mData.media ?? []);
       setLeads(lData.leads ?? []);
     } finally {
@@ -82,31 +75,27 @@ export function AdminDashboard({
     let active = true;
     Promise.all([
       fetch("/api/admin/posts"),
-      fetch("/api/admin/solutions"),
       fetch("/api/admin/media"),
       fetch("/api/admin/leads"),
     ])
-      .then(async ([pRes, sRes, mRes, lRes]) => {
+      .then(async ([pRes, mRes, lRes]) => {
         if (!active) return;
         if (pRes.status === 401) {
           setAuthenticated(false);
           return;
         }
-        const [pData, sData, mData, lData] = (await Promise.all([
+        const [pData, mData, lData] = (await Promise.all([
           pRes.json(),
-          sRes.json(),
           mRes.json(),
           lRes.json(),
         ])) as [
           { posts?: CmsPost[] },
-          { solutions?: CmsSolution[] },
-          { media?: CmsMediaAsset[] },
+            { media?: CmsMediaAsset[] },
           { leads?: CmsLead[] },
         ];
         if (!active) return;
         setPosts(pData.posts ?? []);
-        setSolutions(sData.solutions ?? []);
-        setMedia(mData.media ?? []);
+          setMedia(mData.media ?? []);
         setLeads(lData.leads ?? []);
       })
       .catch(() => {
@@ -144,7 +133,6 @@ export function AdminDashboard({
     await fetch("/api/admin/auth/logout", { method: "POST" });
     setAuthenticated(false);
     setPosts([]);
-    setSolutions([]);
     setMedia([]);
     setLeads([]);
   };
@@ -161,7 +149,7 @@ export function AdminDashboard({
               <div>
                 <h1 className="text-lg font-semibold text-foreground">7lol.online CMS</h1>
                 <p className="text-xs text-muted-foreground">
-                  Private studio workspace — sign in to manage guides, solutions, media, and leads.
+                  Private studio workspace — sign in to manage lab posts, media, and leads.
                 </p>
               </div>
             </div>
@@ -217,8 +205,7 @@ export function AdminDashboard({
   const newLeadsCount = leads.filter((l) => l.status === "new").length;
 
   const tabs: { id: AdminTab; label: string; count: number; icon: React.ComponentType<{ className?: string }> }[] = [
-    { id: "posts", label: "Posts & Guides", count: posts.length, icon: BookOpen },
-    { id: "solutions", label: "Solutions", count: solutions.length, icon: Layers },
+    { id: "posts", label: "Lab posts", count: posts.length, icon: BookOpen },
     { id: "media", label: "Media Library", count: media.length, icon: ImageIcon },
     { id: "leads", label: "Leads Inbox", count: newLeadsCount || leads.length, icon: Inbox },
   ];
@@ -261,7 +248,7 @@ export function AdminDashboard({
               <span>Sync</span>
             </button>
             <Link
-              href="/guides"
+              href="/lab"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground hover:bg-accent"
             >
               <span>View Site</span>
@@ -316,14 +303,6 @@ export function AdminDashboard({
               posts={posts}
               media={media}
               onPostsChange={setPosts}
-              onMediaAdded={(asset) => setMedia((prev) => [asset, ...prev])}
-            />
-          )}
-          {tab === "solutions" && (
-            <SolutionsManager
-              solutions={solutions}
-              media={media}
-              onSolutionsChange={setSolutions}
               onMediaAdded={(asset) => setMedia((prev) => [asset, ...prev])}
             />
           )}

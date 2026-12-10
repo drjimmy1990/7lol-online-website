@@ -28,16 +28,16 @@ export function NotFoundView({ locale }: { locale: LocaleCode }) {
             {isAr ? "الصفحة الرئيسية" : "Go Home"}
           </Link>
           <Link
-            href={localeHref("/guides", locale)}
+            href={localeHref("/lab", locale)}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
-            {isAr ? "الشروحات الهندسية" : "Engineering Guides"}
+            {isAr ? "المعمل" : "Lab"}
           </Link>
           <Link
-            href={localeHref("/solutions", locale)}
+            href={"/#act-work"}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
-            {isAr ? "الحلول والأنظمة" : "Solutions"}
+            {isAr ? "شوف شغلنا" : "Our work"}
           </Link>
         </div>
       </div>
