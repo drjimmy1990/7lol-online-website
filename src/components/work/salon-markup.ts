@@ -1,3 +1,5 @@
+import { codeMapHTML } from "./code-map";
+
 /** salon-os page markup, ported from the approved prototype (work-salon.html); rendered on the server. */
 export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   return `
@@ -20,15 +22,16 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
 <!-- 1. hero -->
 <section class="w-hero" aria-label="صالون بيحجز لوحده">
   <canvas id="field" aria-hidden="true"></canvas>
+  ${codeMapHTML("salon-os")}
   <div class="w-hero-ui">
     <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
-    <p class="eyebrow">مواقع · بوتات — السعودية</p>
+    <p class="eyebrow">مواقع · سيستمات — السعودية</p>
     <h1><span class="ln"><span>صالون</span></span> <span class="ln"><span><em>بيحجز لوحده.</em></span></span></h1>
     <p class="lede">موقع العميلة بتحجز منه وتدفع العربون، ومساعد على الواتساب والإنستجرام بيحجز في نفس المواعيد، ولوحة واحدة للصالون بكل فروعه.</p>
     <div class="fact"><b>3</b><span>طرق للحجز: الموقع والواتساب والإنستجرام، وكلها على جدول مواعيد واحد</span></div>
     <div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>
   </div>
-  <div class="hint" aria-hidden="true"><span>دي خريطة الكود بتاعه</span><i></i></div>
+  <div class="hint" aria-hidden="true"><i></i></div>
 </section>
 
 <!-- 2. the problem -->
@@ -99,7 +102,7 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
 </main>
 
 <footer>
-  <div>© ${year} حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
   <nav><a href="/#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>
 `;

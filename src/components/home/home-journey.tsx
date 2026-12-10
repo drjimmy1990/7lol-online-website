@@ -2,13 +2,13 @@
 
 import { useEffect } from "react";
 import type { Project } from "@/data/projects";
-import type { LabCard, LabVideoCard } from "@/lib/lab";
+import type { LabCard, LAB_SITE_MAP } from "@/lib/lab";
 import "./home.css";
 
 export interface JourneyData {
   work: Project[];
   lab: LabCard[];
-  labVideo: LabVideoCard | null;
+  labSite: typeof LAB_SITE_MAP;
 }
 
 /**

@@ -6,10 +6,10 @@ import { GOOGLE_SITE_VERIFICATION, SITE_URL, absoluteUrl } from "@/lib/seo/confi
 export function buildRootMetadata(locale: LocaleCode): Metadata {
   const isAr = locale === "ar";
   const defaultTitle = isAr
-    ? "حلول أونلاين | بناء المواقع والأنظمة وبوتات AI"
+    ? "حلول أونلاين | سيستمات ومواقع وتطبيقات وذكاء اصطناعي"
     : "7lol.online | Websites, Systems, Apps & AI Bots";
   const description = isAr
-    ? "استوديو حلول أونلاين (7lol.online): هندسة المواقع، تطبيقات الموبايل، أنظمة إدارة الأعمال المخصصة، وبوتات واتساب والذكاء الاصطناعي في مصر والشرق الأوسط."
+    ? "استوديو حلول أونلاين (7lol.online): هندسة المواقع، تطبيقات الموبايل، أنظمة إدارة الأعمال المخصصة، والذكاء الاصطناعي والأتمتة في مصر والشرق الأوسط."
     : "7lol.online engineering studio: custom websites, mobile apps, business OS/POS systems, WhatsApp AI bots, and deep-tech automation built for production.";
 
   return {
@@ -34,7 +34,7 @@ export function buildRootMetadata(locale: LocaleCode): Metadata {
       type: "website",
       images: [
         {
-          url: absoluteUrl("/api/og/site"),
+          url: absoluteUrl("/og/site.jpg"),
           width: 1200,
           height: 630,
           alt: defaultTitle,
@@ -43,7 +43,7 @@ export function buildRootMetadata(locale: LocaleCode): Metadata {
     },
     twitter: {
       card: "summary_large_image",
-      images: [absoluteUrl("/api/og/site")],
+      images: [absoluteUrl("/og/site.jpg")],
     },
     ...(GOOGLE_SITE_VERIFICATION
       ? { verification: { google: GOOGLE_SITE_VERIFICATION } }

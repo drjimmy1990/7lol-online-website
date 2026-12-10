@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getPostBySlug, listPosts } from "@/lib/cms/repository";
 import { GuideArticleView } from "@/components/guides/guide-article-view";
 import { JsonLd } from "@/components/seo/json-ld";
+import { displayCoverUrl } from "@/lib/cms/cover";
 import { buildPageMetadata } from "@/lib/seo/config";
 import { buildGuideArticleJsonLd } from "@/lib/seo/json-ld";
 
@@ -22,7 +23,8 @@ export async function generateMetadata({
     arPath: `/lab/${article.slug}`,
     title: article.titleAr,
     description: article.descriptionAr,
-    image: article.coverImageUrl || `/api/og/guide?slug=${encodeURIComponent(article.slug)}`,
+    // an uploaded cover wins; otherwise the share card drawn for the article's section
+    image: displayCoverUrl(article.coverImageUrl) || `/og/lab-${article.category}.jpg`,
     type: "article",
     publishedTime: article.publishedAt,
     modifiedTime: article.updatedAt,

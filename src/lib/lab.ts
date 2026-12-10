@@ -1,5 +1,4 @@
 import type { CmsPost, PostCategory } from "@/lib/cms/types";
-import { getVerifiedSocials } from "@/lib/seo/config";
 
 /** One lab card on the homepage. `cat` picks the small animated scene. */
 export interface LabCard {
@@ -11,22 +10,13 @@ export interface LabCard {
   title: string;
 }
 
-export interface LabVideoCard {
-  title: string;
-  sub: string;
-  href: string | null;
-  soon: boolean;
-  thumb: string | null;
-  chapters: string[];
-}
-
 const SCENE: Record<PostCategory, { cat: LabCard["cat"]; label: string }> = {
   "ai-bots": { cat: "bots", label: "الذكاء الاصطناعي والبوتات" },
   systems: { cat: "systems", label: "أنظمة إدارة الأعمال" },
   "web-mobile": { cat: "web", label: "الويب والموبايل" },
   "deep-tech": { cat: "ai", label: "هندسة الذكاء الاصطناعي" },
 };
-const SCENE_ORDER: PostCategory[] = ["ai-bots", "systems", "web-mobile", "deep-tech"];
+const SCENE_ORDER: PostCategory[] = ["systems", "web-mobile", "ai-bots", "deep-tech"];
 
 const AR_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 function readMinutes(text: string): number {
@@ -61,28 +51,6 @@ export function pickLabCards(posts: CmsPost[], max = 4): LabCard[] {
   return picked.slice(0, max).map(toCard);
 }
 
-const CHAPTERS = ["رسالة العميل", "البوت", "قاعدة البيانات", "لوحة التحكم"];
-
-/** The YouTube card: a post with a video when there is one, otherwise "coming soon". */
-export function pickLabVideo(posts: CmsPost[]): LabVideoCard {
-  const withVideo = posts.find((p) => p.videoUrl);
-  if (withVideo) {
-    return {
-      title: withVideo.titleAr,
-      sub: withVideo.descriptionAr,
-      href: `/lab/${withVideo.slug}`,
-      soon: false,
-      thumb: null,
-      chapters: CHAPTERS,
-    };
-  }
-  const channel = getVerifiedSocials().find((s) => s.name === "YouTube")?.href ?? null;
-  return {
-    title: "بنبني سيستم كامل قدامك",
-    sub: "حلقات يوتيوب من أول رسالة العميل لحد لوحة التحكم.",
-    href: channel,
-    soon: true,
-    thumb: null,
-    chapters: CHAPTERS,
-  };
-}
+/** The last lab card: this site's own code map. Counts come from the site's GitNexus index
+ *  (2026-12-10): functions, methods and interfaces; calls and imports between them; traced flows. */
+export const LAB_SITE_MAP = { parts: 418, links: 875, flows: 154 } as const;

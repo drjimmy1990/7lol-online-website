@@ -15,6 +15,7 @@ export const metadata: Metadata = buildPageMetadata({
   arPath: "/work/legal-tech",
   title: TITLE,
   description: DESCRIPTION,
+  image: "/og/work-legal-tech.jpg",
 });
 
 export default function LegalTechPage() {

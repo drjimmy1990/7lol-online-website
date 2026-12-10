@@ -287,6 +287,15 @@ function tickPackets(now) {
 const WORK = workItems(data.work);
 let field = null, shapes = [], workS = 0, workActive = false, mobN = false;
 const panelsEl = $('#panels'), ticksEl = $('#ticks'), readN = $('#readN'), readL = $('#readL');
+const cmEl = $('#codemap'), cmN = ['#cmP', '#cmF', '#cmR'].map($); let cmTw = null;
+/** The code map's three counts climb when a project lands, so the drawing reads as real code. */
+function countCode(c) {
+  const to = [c.parts, c.files, c.flows], o = { t: REDUCED ? 1 : 0 };
+  const paint = () => cmN.forEach((el, k) => { el.textContent = fmt(to[k] * o.t); });
+  if (cmTw) cmTw.kill();
+  cmTw = REDUCED ? null : gsap.to(o, { t: 1, duration: 1.2, ease: 'power2.out', onUpdate: paint });
+  paint();
+}
 const U = WORK.length - 1 + .5; // scroll units
 
 function buildPanels() {
@@ -346,6 +355,9 @@ function renderWork(now) {
   if (fa && readN.dataset.k !== fw.key) { readN.textContent = fa[0]; readL.textContent = fa[1]; readN.dataset.k = fw.key; }
   const swap = REDUCED ? 1 : ss(0, .35, Math.abs(mix - .5) * 2);
   $('.readout').style.opacity = (fa ? 1 : 0) * swap * ss(.15, .4, s) * (1 - ss(WORK.length - 1.45, WORK.length - 1.2, s));
+  const cc = fw && fw.code;
+  if (cc && cmEl.dataset.k !== fw.key) { cmEl.dataset.k = fw.key; countCode(cc); }
+  cmEl.style.opacity = (cc ? 1 : 0) * swap * ss(.15, .4, s) * (1 - ss(WORK.length - 1.45, WORK.length - 1.2, s));
   // cue: visible while the section slides in, gone once the intro settles
   const yy = lenis ? lenis.scroll : scrollY, enter = workST ? clamp((yy - (workST.start - innerHeight)) / innerHeight) : 1;
   $('#workCue').style.opacity = ss(.12, .45, enter) * (1 - ss(.03, .14, s));
@@ -364,8 +376,7 @@ function renderWork(now) {
    ========================================================= */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const LAB = data.lab.map((a) => ({ ...a, title: esc(a.title), label: esc(a.label), href: esc(a.href) }));
-const LAB_YT = data.labVideo ? { ...data.labVideo, title: esc(data.labVideo.title), sub: esc(data.labVideo.sub), href: data.labVideo.href ? esc(data.labVideo.href) : null } : null;
-const arN = (n) => String(n).replace(/\d/g, d => AR[d]);
+const LAB_SITE = data.labSite || null;
 const SCENES = {
   bots: {
     html: () => `<div class="sc sc-bots"><div class="msg">عايز <mark>٢</mark> <mark>كشري</mark> <mark>وسط</mark> وواحد <mark>كبير</mark> على <mark>المعادي</mark><small>٩:١٣ م</small></div><i class="ar"></i><div class="tk"><div class="hd">#1041 · أوردر جديد</div><div class="r"><span>الصنف</span><b>كشري × ٣</b></div><div class="r"><span>التوصيل</span><b>المعادي</b></div><div class="r ok"><span>الحالة</span><b>في المطبخ ✓</b></div></div></div>`,
@@ -415,21 +426,63 @@ const SCENES = {
       el.querySelector('.cite').classList.toggle('on', p > .88);
     }
   },
-  yt: {
-    html: (y) => `<div class="sc sc-yt"><div class="frame">${y.thumb ? `<img src="${y.thumb}" alt="">` : ''}<span class="ep">الخطوة <b>١</b> من ${arN(y.chapters.length)}</span><b class="now">${y.chapters[0]}</b><span class="play" aria-hidden="true"></span><div class="tl" style="--n:${y.chapters.length}">${y.chapters.map(c => `<span>${c}</span>`).join('')}</div></div>${y.soon ? '<span class="soon">قريباً</span>' : ''}</div>`,
-    run(el, p, y) {
-      const n = y.chapters.length, f = clamp(p) * n, idx = Math.min(n - 1, Math.floor(f));
-      el.querySelectorAll('.tl span').forEach((s, k) => { s.style.setProperty('--f', clamp(f - k).toFixed(3)); s.classList.toggle('on', k <= idx); });
-      const now = el.querySelector('.now'); if (now.dataset.i != idx) { now.dataset.i = idx; now.textContent = y.chapters[idx]; el.querySelector('.ep b').textContent = arN(idx + 1); }
+  site: {
+    html: (m) => `<div class="sc sc-site"><canvas></canvas><div class="nums"><div><b data-n="${m.parts}">0</b><span>جزء في الكود</span></div><div><b data-n="${m.links}">0</b><span>علاقة بينهم</span></div><div><b data-n="${m.flows}">0</b><span>مسار تشغيل</span></div></div></div>`,
+    run(el, p) {
+      const cv = el.querySelector('canvas'), W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const g = cv.getContext('2d'), S = siteGraph(), x0 = 18, y0 = 14, w = W - 36, h = H - 24;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      const at = (n) => [x0 + n.x * w, y0 + n.y * h];
+      // links draw in after their parts show up
+      g.lineWidth = .8;
+      S.edges.forEach(([a, b, wt], k) => {
+        const t = ss(.3 + .42 * k / S.edges.length, .38 + .42 * k / S.edges.length, p); if (!t) return;
+        const [ax, ay] = at(S.nodes[a]), [bx, by] = at(S.nodes[b]);
+        g.strokeStyle = `rgba(255,120,60,${(.16 + Math.min(wt, 6) * .05).toFixed(3)})`;
+        g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * t, ay + (by - ay) * t); g.stroke();
+      });
+      S.nodes.forEach((n, k) => {
+        const o = ss(.04 + .36 * k / S.nodes.length, .1 + .36 * k / S.nodes.length, p); if (!o) return;
+        const [x, y] = at(n);
+        n.sat.forEach(([dx, dy]) => { g.fillStyle = `rgba(255,140,80,${(.45 * o).toFixed(3)})`; g.fillRect(x + dx * o, y + dy * o, 1.3, 1.3); });
+        const r = 1.4 + Math.sqrt(n.size) * .55;
+        g.fillStyle = `rgba(255,90,31,${(.22 * o).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill();
+        g.fillStyle = n.size > 12 ? `rgba(255,236,214,${o})` : `rgba(255,150,90,${o})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+      });
+      const c = ss(.12, .86, p);
+      el.querySelectorAll('.nums b').forEach((b) => { const v = fmt(+b.dataset.n * c); if (b.textContent !== v) b.textContent = v; });
     }
   }
 };
+let siteG = null;
+function siteGraph() {
+  if (siteG) return siteG;
+  const P = PROJECTS.find((x) => x.key === 'this-site'), r = rng(4242), idx = {};
+  const nodes = P.sizes.map((size) => ({ size, x: r(), y: r(), vx: 0, vy: 0, sat: Array.from({ length: Math.min(9, size) }, () => { const a = r() * 6.283, d = 4 + r() * (5 + Math.sqrt(size) * 2.2); return [Math.cos(a) * d, Math.sin(a) * d * .8]; }) }));
+  P.ids.forEach((id, i) => { idx[id] = i; });
+  const m = new Map(), E = P.E || [[], [], []];
+  for (let i = 0; i < Math.min(E[0].length, E[1].length); i++) { const a = idx[E[0][i]], b = idx[E[1][i]]; if (a === undefined || b === undefined || a === b || a >= nodes.length || b >= nodes.length) continue; const k = a < b ? a + '_' + b : b + '_' + a; m.set(k, (m.get(k) || 0) + (+E[2][i] || 1)); }
+  const edges = [...m.entries()].map(([k, w]) => { const [a, b] = k.split('_').map(Number); return [a, b, w]; }).sort((p, q) => q[2] - p[2]).slice(0, 90);
+  for (let it = 0; it < 260; it++) {
+    const cool = 1 - it / 260;
+    for (let i = 0; i < nodes.length; i++) for (let j = i + 1; j < nodes.length; j++) { const a = nodes[i], b = nodes[j]; let dx = a.x - b.x, dy = a.y - b.y; const d2 = dx * dx + dy * dy + .0004, f = .0007 / d2; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
+    for (const [i, j, w] of edges) { const a = nodes[i], b = nodes[j], dx = b.x - a.x, dy = b.y - a.y, f = .012 * Math.min(w, 5); a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
+    for (const n of nodes) { n.vx += (.5 - n.x) * .006; n.vy += (.5 - n.y) * .006; n.x += n.vx * cool; n.y += n.vy * cool; n.vx *= .6; n.vy *= .6; }
+  }
+  // fit the middle 90% to the card, so one stray cluster can't squash the rest into a line
+  const q = (a, t) => a.slice().sort((u, v) => u - v)[Math.floor(t * (a.length - 1))];
+  const xs = nodes.map((n) => n.x), ys = nodes.map((n) => n.y), mx = q(xs, .05), Mx = q(xs, .95), my = q(ys, .05), My = q(ys, .95);
+  nodes.forEach((n) => { n.x = clamp(.06 + .88 * (n.x - mx) / (Mx - mx || 1), 0, 1); n.y = clamp(.06 + .88 * (n.y - my) / (My - my || 1), 0, 1); });
+  return (siteG = { nodes, edges });
+}
 let labCards = [], labST = null;
 function buildLab() {
-  const items = LAB.map(a => ({ ...a, kind: SCENES[a.cat] ? a.cat : 'ai' })).concat(LAB_YT ? [{ ...LAB_YT, kind: 'yt' }] : []);
+  const items = LAB.map(a => ({ ...a, kind: SCENES[a.cat] ? a.cat : 'ai' })).concat(LAB_SITE ? [{ ...LAB_SITE, kind: 'site' }] : []);
   const tr = $('#labTrack');
-  tr.innerHTML = items.map(a => a.kind === 'yt'
-    ? `<${a.href ? `a href="${a.href}"` : 'div'} class="lab-card yt"><div class="vis">${SCENES.yt.html(a)}</div><div class="meta"><span class="cat">يوتيوب</span><span class="fmt">${a.soon ? 'قريباً' : 'حلقات'}</span></div><h4>${a.title}</h4><p class="sub">${a.sub}</p></${a.href ? 'a' : 'div'}>`
+  tr.innerHTML = items.map(a => a.kind === 'site'
+    ? `<div class="lab-card wide"><div class="vis">${SCENES.site.html(a)}</div><div class="meta"><span class="cat">من جوه الكود</span><span class="fmt">الموقع ده نفسه</span></div><h4>الموقع اللي إنت فيه، من جوه.</h4><p class="sub">دي خريطة كود الموقع ده: كل نقطة مجموعة أجزاء بتشتغل سوا، وكل خط علاقة بينهم.</p></div>`
     : `<a class="lab-card" href="${a.href}"><div class="vis">${SCENES[a.kind].html(a)}</div><div class="meta"><span class="cat">${a.label}</span><span class="fmt">${a.fmt} · ${a.mins} دقايق</span></div><h4>${a.title}</h4><span class="rd">اقرا <span aria-hidden="true">←</span></span></a>`).join('');
   labCards = [...tr.children].map((el, i) => ({ el, item: items[i], sc: el.querySelector('.sc') }));
   $('#labT').textContent = String(labCards.length).padStart(2, '0');
@@ -440,7 +493,12 @@ function renderLab(P) {
   const f = -.5 + clamp(P) * n, vp = $('#labVp'), tr = $('#labTrack'); // f = which card is in front
   const max = Math.max(0, tr.offsetWidth - vp.clientWidth * .95); // RTL: the track overflows to the left; slide it right
   tr.style.transform = `translateX(${(clamp(f / Math.max(1, n - 1)) * max).toFixed(1)}px)`;
-  labCards.forEach((c, i) => { SCENES[c.item.kind].run(c.sc, clamp(f - i + .8), c.item); c.el.classList.toggle('cur', Math.abs(f - i) < .5); });
+  labCards.forEach((c, i) => {
+    const d = Math.min(1, Math.abs(clamp(f, 0, n - 1) - i)); // the first and last cards sit in focus at the ends
+    SCENES[c.item.kind].run(c.sc, clamp(f - i + .8), c.item);
+    c.el.classList.toggle('cur', d < .5);
+    c.el.style.setProperty('--fs', (1 - .07 * d).toFixed(3)); c.el.style.setProperty('--fo', (1 - .42 * d).toFixed(3));
+  });
   $('#labI').textContent = String(clamp(Math.floor(f + .5), 0, n - 1) + 1).padStart(2, '0');
   $('#labBar').style.setProperty('--lp', clamp(P).toFixed(3));
 }
@@ -474,6 +532,14 @@ function boot() {
   if (REDUCED) { $('#act-lab').classList.add('static'); ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) }); }
   else labST = ScrollTrigger.create({ trigger: '#act-lab', start: 'top top', end: () => '+=' + Math.round(innerHeight * .72 * labCards.length), pin: true, anticipatePin: 1,
     onUpdate: (self) => renderLab(self.progress), onToggle: (self) => self.isActive && setChapter(2), onRefresh: (self) => renderLab(self.progress) });
+  if (!REDUCED) {
+    const rise = [...document.querySelectorAll('.lab-head > *')];
+    ScrollTrigger.create({ trigger: '#act-lab', start: 'top bottom', end: 'top top', onUpdate: (self) => {
+      const q = self.progress;
+      rise.forEach((el, k) => { const o = ss(.25 + k * .08, .75 + k * .08, q); el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - o) * 34).toFixed(1)}px)`; });
+      labCards.forEach((c, k) => { const o = ss(.3 + k * .07, .85 + k * .05, q); c.el.style.setProperty('--in', ((1 - o) * 80).toFixed(1) + 'px'); });
+    } });
+  }
   ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(3) });
   ScrollTrigger.create({ trigger: '#act-lab', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; } });
@@ -501,6 +567,7 @@ function start() { if (!dead) ctx = gsap.context(boot); }
 return function destroy() {
   dead = true;
   cancelAnimationFrame(dealRaf); clearTimeout(rT);
+  if (cmTw) cmTw.kill();
   cleanups.splice(0).reverse().forEach((f) => f());
   if (ctx) ctx.revert();
   if (lenis) lenis.destroy();

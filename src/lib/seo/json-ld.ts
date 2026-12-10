@@ -1,4 +1,5 @@
 import type { LocaleCode } from "@/lib/i18n/types";
+import { displayCoverUrl } from "@/lib/cms/cover";
 import type { CmsPost } from "@/lib/cms/types";
 import {
   CONTACT_EMAIL,
@@ -70,7 +71,7 @@ export function buildGlobalJsonLd(locale: LocaleCode) {
         knowsLanguage: ["ar", "en"],
         description:
           locale === "ar"
-            ? "حلول أونلاين بيبني بوتات ومواقع وسيستمات على المقاس وذكاء اصطناعي، بتشيل الشغل المتكرر عن أصحاب البيزنس في مصر والسعودية والإمارات."
+            ? "حلول أونلاين بيبني سيستمات على المقاس ومواقع وتطبيقات وذكاء اصطناعي وأتمتة، بتشيل الشغل المتكرر عن أصحاب البيزنس في مصر والسعودية والإمارات."
             : "7lol.online engineering studio building websites, mobile apps, custom business systems, and production AI bots.",
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
@@ -133,9 +134,7 @@ export function buildGuideArticleJsonLd(post: CmsPost, locale: LocaleCode) {
   const body = locale === "ar" ? post.bodyAr : post.bodyEn;
   const authorName = locale === "ar" ? post.authorAr : post.authorEn;
   const url = absoluteUrl(localeHref(`/lab/${post.slug}`, locale));
-  const image = post.coverImageUrl
-    ? absoluteUrl(post.coverImageUrl)
-    : absoluteUrl(`/api/og/guide?slug=${encodeURIComponent(post.slug)}`);
+  const image = absoluteUrl(displayCoverUrl(post.coverImageUrl) || `/og/lab-${post.category}.jpg`);
   const wordCount = body.split(/\s+/).filter(Boolean).length;
   const faqs = extractFaqsFromMarkdown(body);
 

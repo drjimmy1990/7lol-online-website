@@ -15,6 +15,7 @@ export const metadata: Metadata = buildPageMetadata({
   arPath: "/work/salon-os",
   title: TITLE,
   description: DESCRIPTION,
+  image: "/og/work-salon-os.jpg",
 });
 
 export default function SalonOsPage() {

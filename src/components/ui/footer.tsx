@@ -4,7 +4,7 @@ import Link from "next/link";
 export function SiteFooter() {
   return (
     <footer className="site-ftr">
-      <div>© {new Date().getFullYear()} حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+      <div>© {new Date().getFullYear()} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
       <nav aria-label="روابط الموقع">
         <a href="/#act-work">الشغل</a>
         <Link href="/lab">المعمل</Link>

@@ -117,7 +117,7 @@ export function buildPageMetadata({
   const withSuffix = !absoluteTitle && fullTitle.length <= 52;
   const conciseDesc = clampSeoText(description, 155);
   const url = absoluteUrl(localeHref(arPath, locale));
-  const ogImage = image ? absoluteUrl(image) : absoluteUrl("/api/og/site");
+  const ogImage = image ? absoluteUrl(image) : absoluteUrl("/og/site.jpg");
 
   return {
     title: withSuffix ? fullTitle : { absolute: fullTitle },

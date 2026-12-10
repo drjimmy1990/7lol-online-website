@@ -31,18 +31,18 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
   <div class="stage" id="stage">
     <div class="pile" id="pile"></div>
     <svg class="wires" id="wires" aria-hidden="true"></svg>
-    <div class="node" id="nodeSrc"><i class="dot"></i><b>بوت حلول</b><small>بيفهم اللهجة · شغال ٢٤ ساعة</small><div class="chips"><span>واتساب</span><span>ماسنجر</span><span>مكالمات</span><span>تحويلات</span></div></div>
+    <div class="node" id="nodeSrc"><i class="dot"></i><b>سيستم حلول</b><small>بيستلم من كل مكان · شغال ٢٤ ساعة</small><div class="chips"><span>واتساب</span><span>ماسنجر</span><span>مكالمات</span><span>تحويلات</span></div></div>
     <div class="node" id="nodeOut"><b>لوحة التشغيل</b><small>المطبخ · الحسابات · التقارير</small><div class="chips"><span>لحظي</span><span>من الموبايل</span></div></div>
     <div class="scrim" id="scrim"></div>
     <div class="hero" id="hero">
-      <p class="eyebrow">حلول أونلاين — بوتات · مواقع · سيستمات · ذكاء اصطناعي</p>
+      <p class="eyebrow">حلول أونلاين — سيستمات على المقاس · مواقع وتطبيقات · ذكاء اصطناعي وأتمتة</p>
       <h1><span>الفوضى دي</span> <span>ليها <em>حل.</em></span></h1>
       <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
     </div>
     <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
     <div class="cue" id="cue"><span>اسحب لتحت — وشوفها بتترتب</span><i></i></div>
     <p class="cap" id="cap1">رسالة، مكالمة، تحويل، شيت… <em>كل حاجة بتروح مكانها</em> — ومن غير ما حد يلمس موبايل.</p>
-    <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> بوت بيفهم اللهجة <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
+    <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> السيستم فهمها <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
     <div class="finale" id="finale"><h2><span>ده مثال واحد.</span> <span>تعالى شوف <em>الباقي.</em></span></h2></div>
   </div>
 </section>
@@ -52,7 +52,7 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="work-cue" id="workCue" aria-hidden="true"><span class="k">02 — الشغل</span><b>كمّل نزول… <em>الشغل جاي.</em></b><i class="rail"><i></i></i></div>
   <div class="work-ui">
-    <div class="legend"><span><i class="c"></i>تجمّع = جزء من المشروع</span><span><i class="l"></i>خط = أجزاء بتشتغل مع بعض</span><span><i class="d"></i>متقطّع = أجزاء قريبة من بعض</span></div>
+    <div class="codemap" id="codemap"><div class="cm-k"><i></i>خريطة الكود الحقيقي للمشروع ده</div><div class="cm-n"><div><b id="cmP">0</b><span>جزء في الكود</span></div><div><b id="cmF">0</b><span>ملف</span></div><div><b id="cmR">0</b><span>مسار تشغيل</span></div></div><p class="cm-l"><span><i class="c"></i>نقطة منوّرة = أجزاء بتشتغل سوا</span><span><i class="l"></i>خط = أجزاء بتكلّم بعض</span></p></div>
     <div class="panels" id="panels">${panels}</div>
     <div class="readout"><b id="readN">0</b><span id="readL"></span></div>
     <ol class="ticks" id="ticks"></ol>
@@ -65,7 +65,7 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
     <div class="lab-head">
       <div class="k">03 — المعمل</div>
       <h2>المعمل.</h2>
-      <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي. مقالات وفيديوهات لأصحاب البيزنس وللمطورين.</p>
+      <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات، ومواقع، وذكاء اصطناعي. لأصحاب البيزنس وللمطورين.</p>
       <div class="lab-nav"><div class="lab-count" aria-hidden="true"><b id="labI">01</b><i id="labBar"></i><span id="labT">05</span></div><a class="lab-all" href="/lab">كل المقالات <span aria-hidden="true">←</span></a></div>
     </div>
     <div class="lab-vp" id="labVp"><div class="lab-track" id="labTrack"></div></div>
@@ -85,7 +85,7 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
 </section>
 
 <footer>
-  <div>© ${year} حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
   <nav><a href="#act-work" data-go="#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>
 `;

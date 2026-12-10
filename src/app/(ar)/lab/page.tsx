@@ -12,7 +12,8 @@ export const metadata: Metadata = buildPageMetadata({
   arPath: "/lab",
   title: "المعمل: مقالات وشروحات",
   description:
-    "بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: بوتات واتساب، سيستمات على المقاس، مواقع وتطبيقات، وذكاء اصطناعي في الإنتاج.",
+    "بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات على المقاس، مواقع وتطبيقات، وذكاء اصطناعي وأتمتة في الإنتاج.",
+  image: "/og/lab.jpg",
 });
 
 export default async function LabPage() {

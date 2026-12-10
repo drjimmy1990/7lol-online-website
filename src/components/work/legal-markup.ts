@@ -1,3 +1,5 @@
+import { codeMapHTML } from "./code-map";
+
 /** legal-tech page markup, ported from the approved prototype (work-legal.html); rendered on the server. */
 export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   return `
@@ -20,6 +22,7 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
 <!-- 1. hero -->
 <section class="w-hero" aria-label="منصة قانونية بتفهم الأنظمة">
   <canvas id="field" aria-hidden="true"></canvas>
+  ${codeMapHTML("legal-tech")}
   <div class="w-hero-ui">
     <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
     <p class="eyebrow">سيستمات على المقاس · ذكاء اصطناعي — السعودية</p>
@@ -28,7 +31,7 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
     <div class="fact"><b>+40,000</b><span>مادة نظامية في مكتبة المنصة، متوصّلة ببعضها</span></div>
     <div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>
   </div>
-  <div class="hint" aria-hidden="true"><span>دي خريطة الكود بتاعها</span><i></i></div>
+  <div class="hint" aria-hidden="true"><i></i></div>
 </section>
 
 <!-- 2. the problem -->
@@ -90,13 +93,13 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
 
 <!-- 6. next -->
 <section class="w-sec w-next" aria-label="المشروع اللي بعده">
-  <a class="next-link rv" href="/work/salon-os"><small>المشروع اللي بعده</small><b>صالون بيحجز لوحده&nbsp;←</b><span>مواقع · بوتات — السعودية</span></a>
+  <a class="next-link rv" href="/work/salon-os"><small>المشروع اللي بعده</small><b>صالون بيحجز لوحده&nbsp;←</b><span>مواقع · سيستمات — السعودية</span></a>
   <div class="btns rv"><a class="btn p" href="/start">ابدأ مشروعك <span aria-hidden="true">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>
 </section>
 </main>
 
 <footer>
-  <div>© ${year} حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
   <nav><a href="/#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>
 `;

@@ -19,6 +19,9 @@ export interface Project {
   built: string;
   /** the one number that sums the project up, with its caption */
   fact: [value: string, caption: string];
+  /** real code counts from the project's GitNexus index: functions, methods, classes and
+   *  interfaces (no tests, scripts or data), the files they live in, and traced execution flows */
+  code: { parts: number; files: number; flows: number };
   status: ProjectStatus;
   /** shown as a small badge when set, e.g. "قيد التطوير" */
   statusLabel?: string;
@@ -29,25 +32,26 @@ export interface Project {
 }
 
 export const CATEGORY_LABELS: Record<ProjectCategory, string> = {
-  bots: "بوتات",
-  sites: "مواقع",
   systems: "سيستمات على المقاس",
+  sites: "مواقع",
   ai: "ذكاء اصطناعي",
+  bots: "أتمتة",
 };
 
 export const FEATURED_PROJECTS: Project[] = [
   {
-    slug: "resto-bots",
-    category: "bots",
-    sector: "مطاعم · مصر",
-    title: "بوت أوردرات لسلسلة مطاعم",
-    problem: "وقت الذروة الرسايل والكومنتات بتبقى بالمئات، والرد اليدوي بيوقّع أوردرات.",
+    slug: "legal-tech",
+    category: "systems",
+    sector: "قانون · السعودية",
+    title: "منصة قانونية بتفهم الأنظمة",
+    problem: "المكاتب شغالة بين الورق والإيميل والواتساب، والبحث عن مادة واحدة في الأنظمة بياخد ساعات.",
     built:
-      "بوت على الماسنجر والكومنتات بيفهم المصري، حتى الفويس نوت، وبياخد الأوردر كامل. والمطبخ بيشوفه على لوحة بتنبّه بصوت وبتطبع الفاتورة.",
-    fact: ["24/7", "بيرد على الرسايل والكومنتات ويسجّل الأوردر، من غير ما حد يمسك الموبايل"],
+      "منصة للمكاتب والمحامين والعملا فيها القضايا والجلسات والفواتير، ومكتبة أنظمة متوصّلة ببعضها، ومساعد بيجاوب ومعاه المادة اللي اعتمد عليها.",
+    fact: ["+40,000", "مادة نظامية في مكتبة المنصة، متوصّلة ببعضها"],
+    code: { parts: 17060, files: 2878, flows: 1079 },
     status: "live",
     hasClient: true,
-    hasPage: false,
+    hasPage: true,
   },
   {
     slug: "salon-os",
@@ -58,6 +62,7 @@ export const FEATURED_PROJECTS: Project[] = [
     built:
       "موقع العميلة بتحجز منه وتدفع العربون، ومساعد على الواتساب والإنستجرام بيحجز في نفس المواعيد، ولوحة واحدة للصالون بكل فروعه.",
     fact: ["3", "طرق حجز في جدول واحد: الموقع والواتساب والإنستجرام"],
+    code: { parts: 921, files: 231, flows: 211 },
     status: "live",
     hasClient: true,
     hasPage: true,
@@ -71,6 +76,7 @@ export const FEATURED_PROJECTS: Project[] = [
     built:
       "مساعد على الواتساب بيفهم السؤال بالمعنى، ويرشّح من المنتجات الموجودة فعلاً، وياخد الأوردر ويبعت لينك الدفع. والفريق يقدر يدخل في أي محادثة.",
     fact: ["+700", "منتج المساعد بيدوّر فيهم بالمعنى، مش بالكلمة"],
+    code: { parts: 646, files: 127, flows: 114 },
     status: "live",
     hasClient: true,
     hasPage: false,
@@ -84,6 +90,7 @@ export const FEATURED_PROJECTS: Project[] = [
     built:
       "موقع بيدفع فيه الباحث عن شغل مرة واحدة، والسي في بيوصل لأقسام التوظيف في مئات الشركات، ويتابع اللي حصل من صفحة تتبّع. وجنبه بورد وظايف بيتحدّث لوحده.",
     fact: ["+2,700", "شركة في الدليل، في الإمارات والسعودية وقطر والكويت"],
+    code: { parts: 611, files: 135, flows: 134 },
     status: "live",
     hasClient: false,
     hasPage: false,
@@ -98,23 +105,25 @@ export const FEATURED_PROJECTS: Project[] = [
     built:
       "نموذج شغّال: زرار \"كلّمنا\" في موقعك أو تطبيقك أو إعلانك، والعميل يتصل من المتصفح بضغطة. المكالمة بترن عند الفريق كله وأول واحد فاضي يرد، ولو محدش فاضي مساعد صوتي بيرد ويحوّل لموظف لما يلزم.",
     fact: ["1", "ضغطة من موقعك أو تطبيقك، والمكالمة ترن عند الفريق كله"],
+    code: { parts: 172, files: 42, flows: 22 },
     status: "demo",
     statusLabel: "قيد التطوير",
     hasClient: false,
     hasPage: false,
   },
   {
-    slug: "legal-tech",
-    category: "systems",
-    sector: "قانون · السعودية",
-    title: "منصة قانونية بتفهم الأنظمة",
-    problem: "المكاتب شغالة بين الورق والإيميل والواتساب، والبحث عن مادة واحدة في الأنظمة بياخد ساعات.",
+    slug: "resto-bots",
+    category: "bots",
+    sector: "مطاعم · مصر",
+    title: "بوت أوردرات لسلسلة مطاعم",
+    problem: "وقت الذروة الرسايل والكومنتات بتبقى بالمئات، والرد اليدوي بيوقّع أوردرات.",
     built:
-      "منصة للمكاتب والمحامين والعملا فيها القضايا والجلسات والفواتير، ومكتبة أنظمة متوصّلة ببعضها، ومساعد بيجاوب ومعاه المادة اللي اعتمد عليها.",
-    fact: ["+40,000", "مادة نظامية في مكتبة المنصة، متوصّلة ببعضها"],
+      "بوت على الماسنجر والكومنتات بيفهم المصري، حتى الفويس نوت، وبياخد الأوردر كامل. والمطبخ بيشوفه على لوحة بتنبّه بصوت وبتطبع الفاتورة.",
+    fact: ["24/7", "بيرد على الرسايل والكومنتات ويسجّل الأوردر، من غير ما حد يمسك الموبايل"],
+    code: { parts: 446, files: 96, flows: 92 },
     status: "live",
     hasClient: true,
-    hasPage: true,
+    hasPage: false,
   },
 ];
 
