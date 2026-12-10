@@ -1,4 +1,4 @@
-import { Alexandria, Aref_Ruqaa, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Rakkas, Ruwudu } from "next/font/google";
+import { Alexandria, Aref_Ruqaa, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Marhey, Playpen_Sans_Arabic } from "next/font/google";
 
 /**
  * One set of faces for every page. Each font exposes a CSS variable; canvas code reads
@@ -24,17 +24,18 @@ export const fontBody = IBM_Plex_Sans_Arabic({
   display: "swap",
 });
 
-// the big colloquial lines: the hero, "ده مثال واحد", "عندك فوضى؟". One weight only.
-export const fontVoice = Rakkas({
-  variable: "--font-rakkas",
+// the voice: the big colloquial lines ("الفوضى دي ليها حل", "ده مثال واحد", "عندك فوضى؟")
+// and the homepage section headings ("الأسامي مستخبية", "المعمل.")
+export const fontVoice = Marhey({
+  variable: "--font-marhey",
   subsets: ["arabic"],
-  weight: "400",
+  weight: "700",
   display: "swap",
 });
 
-// titles: project names, section and page headings
-export const fontTitle = Ruwudu({
-  variable: "--font-ruwudu",
+// titles: project names, project page headings and every inner page's main heading
+export const fontTitle = Playpen_Sans_Arabic({
+  variable: "--font-playpen",
   subsets: ["arabic"],
   weight: "700",
   display: "swap",

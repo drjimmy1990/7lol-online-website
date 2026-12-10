@@ -34,8 +34,8 @@
   --fd: var(--font-alexandria), system-ui, sans-serif;
   /* "IBM Plex Mono" by name, not var(--font-plex-mono): the variable's Arial fallback would draw the Arabic (see fonts.ts) */
   --fm: "IBM Plex Mono", var(--font-plex-arabic), ui-monospace, monospace;
-  --fv: var(--font-rakkas), var(--font-plex-arabic), serif;
-  --ft: var(--font-ruwudu), var(--font-plex-arabic), sans-serif;
+  --fv: var(--font-marhey), var(--font-plex-arabic), sans-serif;
+  --ft: var(--font-playpen), var(--font-plex-arabic), sans-serif;
   --hdr: 72px;
 }
 
@@ -88,12 +88,11 @@ h1, h2, h3, .font-heading {
   text-wrap: balance;
 }
 
-/* page titles: the same face as the homepage and project titles (Ruwudu ships one weight here) */
+/* page titles: the same face as the project titles (one weight is loaded: 700) */
 .font-title {
   font-family: var(--ft);
   font-weight: 700;
   letter-spacing: 0;
-  word-spacing: 0.15em;
   /* tall ascenders and deep descenders: Tailwind's text-4xl/5xl line-height of 1 makes wrapped lines touch */
   line-height: 1.35;
   font-synthesis-weight: none;

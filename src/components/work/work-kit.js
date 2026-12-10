@@ -63,7 +63,7 @@ function heroIn() {
   const lines = document.querySelectorAll('.w-hero h1 .ln>span');
   const rest = document.querySelectorAll('.w-hero .back, .w-hero .eyebrow, .w-hero .lede, .w-hero .fact, .w-hero .lock');
   if (REDUCED) return;
-  gsap.from(lines, { yPercent: 135, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
+  gsap.from(lines, { yPercent: 145, duration: 1, ease: 'expo.out', stagger: .09, delay: .15 });
   gsap.from(rest, { opacity: 0, y: 16, duration: .9, ease: 'expo.out', stagger: .06, delay: .35 });
 }
 
