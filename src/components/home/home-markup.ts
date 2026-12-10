@@ -3,7 +3,8 @@
  * Rendered on the server as one HTML block: journey.js pins and animates these nodes,
  * so React must not own them.
  */
-export function homeMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
+/** `panels` is the work act's project markup (work-panels.js), so crawlers read every project. */
+export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: string | null; year: number; panels: string }): string {
   return `
 <div class="progress"><i id="prog"></i></div>
 
@@ -35,14 +36,14 @@ export function homeMarkup({ whatsappHref, year }: { whatsappHref: string | null
     <div class="scrim" id="scrim"></div>
     <div class="hero" id="hero">
       <p class="eyebrow">حلول أونلاين — بوتات · مواقع · سيستمات · ذكاء اصطناعي</p>
-      <h1><span>الفوضى دي</span><span>ليها <em>حل.</em></span></h1>
+      <h1><span>الفوضى دي</span> <span>ليها <em>حل.</em></span></h1>
       <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
     </div>
     <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
     <div class="cue" id="cue"><span>اسحب لتحت — وشوفها بتترتب</span><i></i></div>
     <p class="cap" id="cap1">رسالة، مكالمة، تحويل، شيت… <em>كل حاجة بتروح مكانها</em> — ومن غير ما حد يلمس موبايل.</p>
     <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> بوت بيفهم اللهجة <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
-    <div class="finale" id="finale"><h2><span>ده مثال واحد.</span><span>تعالى شوف <em>الباقي.</em></span></h2></div>
+    <div class="finale" id="finale"><h2><span>ده مثال واحد.</span> <span>تعالى شوف <em>الباقي.</em></span></h2></div>
   </div>
 </section>
 
@@ -52,7 +53,7 @@ export function homeMarkup({ whatsappHref, year }: { whatsappHref: string | null
   <div class="work-cue" id="workCue" aria-hidden="true"><span class="k">02 — الشغل</span><b>كمّل نزول… <em>الشغل جاي.</em></b><i class="rail"><i></i></i></div>
   <div class="work-ui">
     <div class="legend"><span><i class="c"></i>تجمّع = جزء من المشروع</span><span><i class="l"></i>خط = أجزاء بتشتغل مع بعض</span><span><i class="d"></i>متقطّع = أجزاء قريبة من بعض</span></div>
-    <div class="panels" id="panels"></div>
+    <div class="panels" id="panels">${panels}</div>
     <div class="readout"><b id="readN">0</b><span id="readL"></span></div>
     <ol class="ticks" id="ticks"></ol>
   </div>
@@ -77,7 +78,7 @@ export function homeMarkup({ whatsappHref, year }: { whatsappHref: string | null
   <canvas id="arc" aria-hidden="true"></canvas>
   <div class="start-ui">
     <div class="k">04 — ابدأ</div>
-    <h2><span>عندك فوضى؟</span><span>ابعتهالنا<em>.</em></span></h2>
+    <h2><span>عندك فوضى؟</span> <span>ابعتهالنا<em>.</em></span></h2>
     <p>احكيلنا شغلك ماشي إزاي النهارده — من أول رسالة العميل لحد ما الفلوس توصل. وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
     <div class="btns"><a class="btn p" href="/start">ابدأ مشروعك <span class="ar">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>
   </div>

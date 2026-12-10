@@ -195,11 +195,11 @@ export function GuidesListingSection({
                       </span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
+                    <h2 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
                       <Link href={guideUrl} className="transition-colors hover:text-primary">
                         {title}
                       </Link>
-                    </h3>
+                    </h2>
 
                     <p className="line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                       {description}

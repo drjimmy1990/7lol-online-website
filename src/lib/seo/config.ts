@@ -111,18 +111,21 @@ export function buildPageMetadata({
   keywords?: string[];
   absoluteTitle?: boolean;
 }): Metadata {
-  const conciseTitle = clampSeoText(title, absoluteTitle ? 60 : 52);
+  // Titles keep every word: Google trims the display by width, and an ellipsis in the tag drops
+  // keywords for nothing. Long titles skip the "| حلول أونلاين" suffix instead.
+  const fullTitle = title.replace(/\s+/g, " ").trim();
+  const withSuffix = !absoluteTitle && fullTitle.length <= 52;
   const conciseDesc = clampSeoText(description, 155);
   const url = absoluteUrl(localeHref(arPath, locale));
   const ogImage = image ? absoluteUrl(image) : absoluteUrl("/api/og/site");
 
   return {
-    title: absoluteTitle ? { absolute: conciseTitle } : conciseTitle,
+    title: withSuffix ? fullTitle : { absolute: fullTitle },
     description: conciseDesc,
     ...(keywords?.length ? { keywords } : {}),
     alternates: buildAlternates(arPath, locale),
     openGraph: {
-      title: conciseTitle,
+      title: fullTitle,
       description: conciseDesc,
       url,
       siteName: locale === "ar" ? "حلول أونلاين | 7lol.online" : "7lol.online",
@@ -133,7 +136,7 @@ export function buildPageMetadata({
           url: ogImage,
           width: 1200,
           height: 630,
-          alt: conciseTitle,
+          alt: fullTitle,
         },
       ],
       ...(type === "article"
@@ -146,7 +149,7 @@ export function buildPageMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: conciseTitle,
+      title: fullTitle,
       description: conciseDesc,
       images: [ogImage],
     },

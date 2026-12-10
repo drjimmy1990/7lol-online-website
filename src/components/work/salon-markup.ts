@@ -23,7 +23,7 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
   <div class="w-hero-ui">
     <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
     <p class="eyebrow">مواقع · بوتات — السعودية</p>
-    <h1><span class="ln"><span>صالون</span></span><span class="ln"><span><em>بيحجز لوحده.</em></span></span></h1>
+    <h1><span class="ln"><span>صالون</span></span> <span class="ln"><span><em>بيحجز لوحده.</em></span></span></h1>
     <p class="lede">موقع العميلة بتحجز منه وتدفع العربون، ومساعد على الواتساب والإنستجرام بيحجز في نفس المواعيد، ولوحة واحدة للصالون بكل فروعه.</p>
     <div class="fact"><b>3</b><span>طرق للحجز: الموقع والواتساب والإنستجرام، وكلها على جدول مواعيد واحد</span></div>
     <div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>

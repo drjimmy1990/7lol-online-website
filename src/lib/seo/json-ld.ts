@@ -63,12 +63,14 @@ export function buildGlobalJsonLd(locale: LocaleCode) {
         email: CONTACT_EMAIL,
         areaServed: [
           { "@type": "Country", name: "Egypt" },
+          { "@type": "Country", name: "Saudi Arabia" },
+          { "@type": "Country", name: "United Arab Emirates" },
           { "@type": "Place", name: "Middle East and North Africa" },
         ],
         knowsLanguage: ["ar", "en"],
         description:
           locale === "ar"
-            ? "استوديو حلول أونلاين لهندسة المواقع، تطبيقات الموبايل، أنظمة إدارة الأعمال المخصصة، وبوتات الذكاء الاصطناعي."
+            ? "حلول أونلاين بيبني بوتات ومواقع وسيستمات على المقاس وذكاء اصطناعي، بتشيل الشغل المتكرر عن أصحاب البيزنس في مصر والسعودية والإمارات."
             : "7lol.online engineering studio building websites, mobile apps, custom business systems, and production AI bots.",
         ...(sameAs.length > 0 ? { sameAs } : {}),
       },
@@ -80,6 +82,32 @@ export function buildGlobalJsonLd(locale: LocaleCode) {
         inLanguage: locale === "ar" ? "ar-EG" : "en-US",
         publisher: { "@id": `${SITE_URL}/#organization` },
       },
+    ],
+  };
+}
+
+/** A project page: the work itself (no client, no dates) and the path back to the homepage. */
+export function buildProjectPageJsonLd(project: { path: string; title: string; description: string }) {
+  const url = absoluteUrl(project.path);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${url}#work`,
+        name: project.title,
+        description: project.description,
+        url,
+        inLanguage: "ar",
+        creator: { "@id": `${SITE_URL}/#organization` },
+      },
+      buildBreadcrumbJsonLd(
+        [
+          { name: "الرئيسية", path: "/" },
+          { name: project.title, path: project.path },
+        ],
+        "ar",
+      ),
     ],
   };
 }

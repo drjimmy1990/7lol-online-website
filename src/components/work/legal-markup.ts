@@ -23,7 +23,7 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
   <div class="w-hero-ui">
     <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
     <p class="eyebrow">سيستمات على المقاس · ذكاء اصطناعي — السعودية</p>
-    <h1><span class="ln"><span>منصة قانونية</span></span><span class="ln"><span><em>بتفهم الأنظمة.</em></span></span></h1>
+    <h1><span class="ln"><span>منصة قانونية</span></span> <span class="ln"><span><em>بتفهم الأنظمة.</em></span></span></h1>
     <p class="lede">منصة للمكاتب والمحامين والشركات والأفراد: القضايا والجلسات والمستندات والفواتير في مكان واحد. ومعاها مكتبة أنظمة سعودية متوصّلة ببعضها، ومساعد بيجاوب من النص نفسه.</p>
     <div class="fact"><b>+40,000</b><span>مادة نظامية في مكتبة المنصة، متوصّلة ببعضها</span></div>
     <div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>

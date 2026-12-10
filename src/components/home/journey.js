@@ -8,6 +8,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS, createField } from '@/lib/visuals/constellations';
 import { ArcLight } from '@/lib/visuals/arclight';
+import { panelsHTML, workItems } from './work-panels';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -283,21 +284,13 @@ function tickPackets(now) {
 /* =========================================================
    ACT 2 — the work: real code graphs, anonymous by design
    ========================================================= */
-const CATS = { bots: 'بوتات', sites: 'مواقع', systems: 'سيستمات على المقاس', ai: 'ذكاء اصطناعي' };
-const WORK = [{ intro: true }].concat(data.work.map((p) => ({
-  key: p.slug, client: p.hasClient, cat: p.category, sec: p.sector, title: p.title,
-  prob: p.problem, built: p.built, fact: p.fact, st: p.statusLabel, page: p.hasPage ? '/work/' + p.slug : null,
-})), [{ outro: true }]);
+const WORK = workItems(data.work);
 let field = null, shapes = [], workS = 0, workActive = false, mobN = false;
 const panelsEl = $('#panels'), ticksEl = $('#ticks'), readN = $('#readN'), readL = $('#readL');
 const U = WORK.length - 1 + .5; // scroll units
 
 function buildPanels() {
-  panelsEl.innerHTML = WORK.map((w, j) => {
-    if (w.intro) return `<div class="panel intro"><div class="ix">02 — الشغل</div><h2>الأسامي مستخبية.<br><em>الشغل لأ.</em></h2><p>بوتات ومواقع وسيستمات وذكاء اصطناعي، لعملا في مصر والسعودية والإمارات. مش هنكتب أسامي حد، بس كل مشروع ليه صفحة بتشرح هو بيعمل إيه بالظبط، ومعاها خريطة الكود بتاعه.</p></div>`;
-    if (w.outro) return `<div class="panel outro"><h2 class="cats">${Object.values(CATS).map((v) => `<span>${v}</span>`).join(' <i>·</i> ')}</h2><p>وكلهم بيقولوا نفس الكلمة.</p></div>`;
-    return `<div class="panel"><div class="ix cat">${CATS[w.cat]}</div><div class="tags"><span class="sec">${w.sec}</span>${w.st ? `<span class="st">${w.st}</span>` : ''}</div><h3>${w.title}</h3><dl><div><dt>المشكلة</dt><dd>${w.prob}</dd></div><div><dt>اللي بنيناه</dt><dd>${w.built}</dd></div></dl>${w.page ? `<a class="go" href="${w.page}">شوف المشروع <span aria-hidden="true">←</span></a>` : ''}${w.client ? `<div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>` : ''}</div>`;
-  }).join('');
+  panelsEl.innerHTML = panelsHTML(WORK);
   ticksEl.innerHTML = WORK.slice(1, -1).map((w, i) => `<li><button data-j="${i + 1}" aria-label="${w.title}"><i></i>${String(i + 1).padStart(2, '0')}</button></li>`).join('');
   ticksEl.querySelectorAll('button').forEach(b => on(b, 'click', () => { const j = +b.dataset.j; const st = workST; if (!st) return; const y = st.start + ((j + .25) / U) * (st.end - st.start); lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y); }));
 }
@@ -497,7 +490,7 @@ function boot() {
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   // pins are measured now, so the target's offset is final; the browser's own jump came before the pin spacers
   if (target) { if (lenis) lenis.scrollTo(target, { immediate: true, force: true }); else target.scrollIntoView(); ScrollTrigger.update(); }
-  window.__journey = { renderChaos, renderWork, renderLab, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
+  window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
 
 }
 
