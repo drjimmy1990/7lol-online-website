@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { normalizeContact } from "@/lib/ask";
+import { QUESTION_MIN, normalizeContact } from "@/lib/contact-format";
 import "./ask-widget.css";
 
 type Step = "question" | "name" | "contact" | "sending" | "done" | "failed";
@@ -102,6 +102,11 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
     const a = answers.current;
 
     if (step === "question") {
+      if (value.length < QUESTION_MIN) {
+        say({ from: "us", text: "اكتب سؤالك بتفاصيل أكتر شوية." });
+        setDraft(value); // keep what they typed so they can add to it
+        return;
+      }
       a.question = value;
       say({ from: "you", text: value });
       if (a.name && a.contact) {
@@ -113,7 +118,11 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
       return;
     }
     if (step === "name") {
-      if (value.length < 2) return;
+      if (value.length < 2) {
+        say({ from: "us", text: "اكتب اسمك، حرفين على الأقل." });
+        setDraft(value); // keep what they typed so they can add to it
+        return;
+      }
       a.name = value.slice(0, 80);
       say({ from: "you", text: a.name }, { from: "us", text: `أهلاً يا ${a.name}. نرد عليك فين؟ اكتب رقم واتساب أو إيميل.` });
       setStep("contact");
