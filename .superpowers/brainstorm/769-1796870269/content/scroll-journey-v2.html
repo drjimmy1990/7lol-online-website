@@ -38,7 +38,7 @@ a{color:inherit;text-decoration:none}
 .pill:hover{background:var(--ember)}
 .progress{position:fixed;top:0;inset-inline:0;height:2px;z-index:1001;pointer-events:none}
 .progress i{display:block;height:100%;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
-.chapter{position:fixed;bottom:22px;inset-inline-start:clamp(16px,3vw,44px);z-index:1000;font-family:var(--fm);font-size:12px;color:var(--ash);letter-spacing:.06em;display:flex;gap:10px;align-items:center;pointer-events:none}
+.chapter{position:fixed;bottom:22px;inset-inline-start:clamp(16px,3vw,44px);z-index:1000;font-family:var(--fm);font-size:12px;color:var(--ash);letter-spacing:.06em;display:flex;gap:10px;align-items:center;pointer-events:none;background:rgba(11,9,7,.82);border:1px solid var(--line);border-radius:99px;padding:4px 12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)} /* UI chrome: stays readable over whatever scrolls under it */
 .chapter b{color:var(--ember);font-weight:500}
 .chapter span{display:inline-block;min-width:9ch}
 
@@ -144,6 +144,7 @@ a{color:inherit;text-decoration:none}
 .work-cue .rail i{position:absolute;left:-3px;top:0;width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 12px 2px rgba(255,90,31,.7);animation:cueDrop 1.8s cubic-bezier(.55,0,.35,1) infinite}
 @keyframes cueDrop{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(clamp(70px,12svh,120px));opacity:0}}
 @media (prefers-reduced-motion: reduce){.work-cue .rail i{animation:none;top:50%}}
+@media (min-width: 761px){.work-cue{left:auto;inset-inline-end:clamp(20px,5vw,90px);transform:none;width:min(42vw,560px)}} /* desktop: the intro panel takes the right half, so the cue sits on the left */
 .panels{position:absolute;inset:0}
 .panels::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:min(640px,47vw);background:linear-gradient(to left,rgba(11,9,7,.95) 55%,rgba(11,9,7,0));opacity:var(--bg,1)}
 .panel{position:absolute;inset-inline-start:clamp(20px,5vw,90px);top:50%;transform:translateY(-50%);width:min(500px,38vw);opacity:0}
@@ -691,7 +692,7 @@ function renderChaos(p) {
     f.rs.classList.toggle('ok', ok);
     f.el.style.zIndex = t > 0 ? 100 + f.k : '';
   });
-  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.87, .94, p) * .97); e.lastElementChild.textContent = landedLane[i]; });
+  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.85, .9, p) * .97); e.lastElementChild.textContent = landedLane[i]; });
   // counter answers itself
   if (frozen !== null) {
     const left = Math.round(frozen * (1 - landed / G.sortedCount));
@@ -706,14 +707,15 @@ function renderChaos(p) {
   // wires + nodes
   const wp = ss(.52, .68, p);
   wirePaths.forEach((w, i) => { const local = clamp(wp * 1.6 - (i % 3) * .2 - (i >= 3 ? .35 : 0)); w.style.strokeDashoffset = 1 - local; });
-  nodeSrc.style.opacity = ss(.5, .56, p) * (1 - ss(.87, .94, p) * .97);
-  nodeOut.style.opacity = ss(.62, .68, p) * (1 - ss(.87, .94, p) * .97);
+  nodeSrc.style.opacity = ss(.5, .56, p) * (1 - ss(.85, .9, p) * .97);
+  nodeOut.style.opacity = ss(.62, .68, p) * (1 - ss(.85, .9, p) * .97);
   G.packets = p > .66 && p < .95 && !REDUCED;
   // finale
-  const fo = ss(.88, .95, p);
+  const fo = ss(.895, .955, p); // starts once the lanes are gone: one after the other, never on top of each other
   pile.style.opacity = 1 - fo * .96; wires.style.opacity = 1 - fo * .96;
   stage.style.transform = '';
   finale.style.opacity = fo; finale.firstElementChild.style.transform = `translateY(${(1 - fo) * 40}px)`;
+  finale.firstElementChild.style.opacity = 1; $('.chapter').style.opacity = ''; // renderWork fades these on the way out
 }
 function tickPackets(now) {
   if (G.packets && packets.length) {
@@ -822,6 +824,9 @@ function renderWork(now) {
   // cue: visible while the section slides in, gone once the intro settles
   const yy = lenis ? lenis.scroll : scrollY, enter = workST ? clamp((yy - (workST.start - innerHeight)) / innerHeight) : 1;
   $('#workCue').style.opacity = ss(.12, .45, enter) * (1 - ss(.03, .14, s));
+  // the finale line fades before it reaches the header, and the chapter tag steps aside while the first panel slides in
+  $('#finale').firstElementChild.style.opacity = (1 - ss(.03, .24, enter)).toFixed(3);
+  $('.chapter').style.opacity = (1 - ss(.04, .16, enter) * (1 - ss(.9, 1, enter))).toFixed(3);
   // ticks
   const active = Math.round(s - .25);
   ticksEl.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i + 1 === active));

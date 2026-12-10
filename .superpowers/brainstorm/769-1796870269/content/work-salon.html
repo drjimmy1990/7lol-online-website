@@ -16,6 +16,8 @@
 .src.hot{border-color:rgba(255,90,31,.75);box-shadow:0 0 0 4px rgba(255,90,31,.09)}
 .dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
 .dot.site{background:var(--bone)} .dot.wa{background:#3ddc84} .dot.ig{background:linear-gradient(135deg,#f9a13a,#e0457b,#8a3ab9)}
+.sal-lane{height:60px;flex:none;position:relative}
+.sal-lane::before{content:"";position:absolute;inset-inline:12%;top:50%;border-top:1px dashed var(--line2)}
 .sal-board{flex:1;min-height:0;display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:18px;background:linear-gradient(180deg,#130f0b,#0d0a08);padding:12px;transition:border-color .4s,box-shadow .4s}
 .sal-board.lit{border-color:rgba(255,90,31,.55);box-shadow:0 30px 90px -50px rgba(255,90,31,.7)}
 .sal-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 4px 10px}
@@ -36,14 +38,15 @@
 .bk.paid small{color:var(--ember2)}
 .bk.clash{border-color:#ff4d4d;background:#2a1010}
 .bk.clash small{color:#ff8a8a}
-.bub{position:absolute;left:0;top:0;z-index:5;max-width:min(300px,78vw);background:#1d1612;border:1px solid var(--line2);border-radius:14px;padding:8px 13px;font-size:13.5px;line-height:1.55;opacity:0;pointer-events:none;box-shadow:0 18px 40px -20px #000}
+.bub{position:absolute;left:0;top:0;z-index:5;max-width:min(320px,86vw);background:#1d1612;border:1px solid var(--line2);border-radius:14px;padding:6px 13px;font-size:13.5px;line-height:1.5;white-space:nowrap;opacity:0;pointer-events:none;box-shadow:0 18px 40px -20px #000}
+.bub .dot{margin-inline-end:7px;vertical-align:middle}
 .bub small{display:block;font-size:11.5px;color:var(--ash)}
 .bub.out{border-color:rgba(61,220,132,.55);background:#13201a}
-.bub .who{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);margin-bottom:2px}
 .wave{display:inline-flex;gap:2px;align-items:center;height:14px;vertical-align:middle;margin-inline-end:6px}
 .wave i{width:2px;border-radius:2px;background:var(--ember2)}
 @media (max-width: 760px){
-  .sal-stage{left:12px;right:12px;width:auto;top:calc(var(--hdr) + 8px);bottom:112px;gap:10px}
+  .sal-stage{left:12px;right:12px;width:auto;top:calc(var(--hdr) + 8px);bottom:112px;gap:8px}
+  .sal-lane{height:52px}
   .src{height:36px;font-size:13px;gap:7px}
   .sal-board{padding:8px;border-radius:14px}
   .sal-bar{padding-bottom:6px}
@@ -56,7 +59,8 @@
   .bk{padding:2px 7px;border-radius:8px}
   .bk b{font-size:12.5px}
   .bk small{font-size:10px;gap:4px}
-  .bub{font-size:12.5px;padding:6px 10px}
+  .bub{font-size:12.5px;padding:5px 10px;line-height:1.45}
+  .bub small{font-size:10.5px}
 }
 .w-scene.static .sal-stage{position:relative;inset:auto;width:auto;max-width:720px;height:72svh}
 </style>
@@ -106,6 +110,7 @@
       <div class="src" data-src="wa"><i class="dot wa"></i>واتساب</div>
       <div class="src" data-src="ig"><i class="dot ig"></i>إنستجرام</div>
     </div>
+    <div class="sal-lane" id="lane" aria-hidden="true"></div>
     <div class="sal-board" id="board">
       <div class="sal-bar"><b>جدول المواعيد · بكرة</b><span id="salStat"></span></div>
       <div class="sal-grid" id="grid"></div>
@@ -116,7 +121,7 @@
     <h2>تلات طرق، جدول واحد.</h2>
     <ol class="steps" id="steps">
       <li><b>١</b><span>العميلة بتحجز من المكان اللي يريحها.<small>الموقع، أو الواتساب، أو الإنستجرام. وحتى بفويس نوت.</small></span></li>
-      <li><b>٢</b><span>كله بيقع في جدول واحد، فمفيش معاد بيتحجز مرتين.<small>ولو المعاد اتاخد، المساعد بيقترح أقرب معاد فاضي.</small></span></li>
+      <li><b>٢</b><span>كله بيقع في جدول واحد، فمفيش معاد بيتحجز مرتين.<small>ولو المعاد اتاخد، المساعد بيعرض المواعيد الفاضية.</small></span></li>
       <li><b>٣</b><span>الحجز بيستنى العربون عشر دقايق.<small>لو اتدفع الحجز بيتأكد على الواتساب، ولو لأ المعاد بيرجع متاح.</small></span></li>
       <li><b>٤</b><span>والصالون شايف كل ده من لوحة واحدة.</span></li>
     </ol>
@@ -134,7 +139,7 @@
     <div class="feat"><div class="ic">02</div><h3>المساعد</h3><ul><li>بيرد على الواتساب والإنستجرام</li><li>بيشوف المواعيد الفاضية، ويعرض الفروع والموظفات</li><li>بيحجز أو يدوّر على حجز قديم</li><li>بيفهم الفويس نوت</li></ul></div>
     <div class="feat"><div class="ic">03</div><h3>اللوحة</h3><ul><li>الجدول والحجوزات اليدوية</li><li>الطلبات</li><li>العملا، مع تصدير</li><li>الموظفات ومواعيدهم وإجازاتهم</li><li>الفروع والخدمات والعروض</li><li>تعديل صفحات الموقع</li></ul></div>
     <div class="feat"><div class="ic">04</div><h3>صندوق رسايل واحد</h3><p>كل القنوات في مكان واحد، وأي موظفة تقدر توقف البوت مع عميلة وتكمل هي.</p></div>
-    <div class="feat"><div class="ic">05</div><h3>تأكيد على الواتساب</h3><p>أول ما الحجز يتم، العميلة بتوصلها رسالة فيها المعاد والفرع.</p></div>
+    <div class="feat"><div class="ic">05</div><h3>تأكيد على الواتساب</h3><p>أول ما الحجز يتم، العميلة بتوصلها رسالة فيها الخدمة والموظفة والمعاد وكود الحجز، واللي اتدفع واللي باقي.</p></div>
   </div>
 </section>
 
@@ -153,7 +158,7 @@
 
 <!-- 6. next -->
 <section class="w-sec w-next" aria-label="المشروع اللي بعده">
-  <a class="next-link rv" href="/files/work-legal.html"><small>المشروع اللي بعده</small><b>منصة قانونية بتفهم الأنظمة ←</b><span>سيستمات على المقاس · ذكاء اصطناعي — السعودية</span></a>
+  <a class="next-link rv" href="/files/work-legal.html"><small>المشروع اللي بعده</small><b>منصة قانونية بتفهم الأنظمة&nbsp;←</b><span>سيستمات على المقاس · ذكاء اصطناعي — السعودية</span></a>
   <div class="btns rv"><a class="btn p" href="/files/scroll-journey-v2.html#act-start">ابدأ مشروعك <span aria-hidden="true">←</span></a><a class="btn g" href="#wa">كلّمنا واتساب</a></div>
 </section>
 </main>
@@ -179,7 +184,7 @@
     { src: 'site', svc: 'صبغة', c: 0, r: 2, fly: [.07, .13] },
     { src: 'wa', svc: 'قص', c: 1, r: 1, fly: [.15, .21] },
     { src: 'ig', svc: 'سشوار', c: 2, r: 4, fly: [.22, .28] },
-    { src: 'wa', svc: 'صبغة', c: 0, r: 2, fly: [.33, .38], clash: [.38, .45], to: 3, move: [.46, .51] },
+    { src: 'wa', svc: 'صبغة', c: 0, r: 2, fly: [.33, .38], clash: [.38, .45], to: 3, move: [.47, .515] },
     { src: 'site', svc: 'مساج', c: 1, r: 0, fly: [.56, .61], pend: [.61, .68, 600, 452] },
     { src: 'site', svc: 'قص', c: 2, r: 2, fly: null, pend: [.56, .7, 130, 0], gone: [.7, .74] }
   ];
@@ -187,11 +192,12 @@
   const BUB = [
     { src: 'site', at: [.015, .1], html: 'حجز من الموقع<small>صبغة · سارة · ٥:٠٠ م</small>' },
     { src: 'wa', at: [.1, .18], html: WAVE + 'فويس نوت ٠:٠٧<small>"عايزة أقص بكرة الساعة ٤ ونص"</small>' },
-    { src: 'ig', at: [.18, .26], html: 'فيه معاد سشوار بكرة الساعة ٦؟' },
-    { src: 'wa', at: [.29, .37], html: 'عايزة صبغة مع سارة الساعة ٥' },
-    { src: 'wa', at: [.4, .48], out: true, html: 'الساعة ٥ اتحجزت. ينفع ٥:٣٠ مع سارة؟<small>المساعد</small>' },
+    { src: 'ig', at: [.18, .26], html: 'فيه معاد سشوار بكرة الساعة ٦؟<small>رسالة على إنستجرام</small>' },
+    { src: 'wa', at: [.29, .37], html: 'عايزة صبغة مع سارة الساعة ٥<small>رسالة على واتساب</small>' },
+    { src: 'wa', at: [.385, .445], out: true, html: 'الساعة ٥ اتحجزت. المتاح مع سارة: ٤:٣٠ · ٥:٣٠ · ٦:٠٠<small>رد المساعد</small>' },
+    { src: 'wa', at: [.445, .51], html: 'خلّيها ٥:٣٠<small>رسالة على واتساب</small>' },
     { src: 'site', at: [.52, .6], html: 'حجز من الموقع<small>مساج · نورة · ٤:٠٠ م · عربون</small>' },
-    { src: 'wa', at: [.69, .78], out: true, html: 'اتأكد حجزك ✓<small>مساج، بكرة ٤:٠٠ م — الفرع الرئيسي</small>' }
+    { src: 'wa', at: [.69, .78], out: true, html: 'اتأكد حجزك ✓ كود الحجز وصلك<small>مساج مع نورة · بكرة ٤:٠٠ م · العربون اتدفع</small>' }
   ];
 
   const stage = $('#stage'), grid = $('#grid');
@@ -208,7 +214,7 @@
   });
   BUB.forEach(u => {
     u.el = document.createElement('div'); u.el.className = 'bub' + (u.out ? ' out' : '');
-    u.el.innerHTML = `<span class="who"><i class="dot ${u.src}"></i>${u.out ? 'رد على ' + SRC[u.src] : SRC[u.src]}</span>${u.html}`;
+    u.el.innerHTML = `<i class="dot ${u.src}"></i>${u.html}`;
     stage.appendChild(u.el);
   });
   const srcEl = {}; stage.querySelectorAll('.src').forEach(e => { srcEl[e.dataset.src] = e; });
@@ -226,7 +232,8 @@
       u.el.style.opacity = o.toFixed(3); if (o > .05) hot[u.src] = 1;
       if (o <= 0) return;
       const s = box(srcEl[u.src]), w = u.el.offsetWidth, x = clamp(s.x + s.w / 2 - w / 2, 0, SW - w);
-      u.el.style.transform = `translate(${x.toFixed(1)}px,${(s.y + s.h + 10 + (1 - o) * 8).toFixed(1)}px)`;
+      const ln = box($('#lane')), y = ln.y + (ln.h - u.el.offsetHeight) / 2 + (1 - o) * 6; // bubbles live in their own lane, never over the board
+      u.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
     });
     const all = ss(.78, .84, p);
     Object.keys(srcEl).forEach(k => srcEl[k].classList.toggle('hot', !!hot[k] || all > .5));
