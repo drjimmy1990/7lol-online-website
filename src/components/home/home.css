@@ -368,3 +368,6 @@ footer nav a:hover{color:var(--bone)}
 @media (prefers-reduced-motion: reduce){
   .cue i{animation:none}
 }
+/* short phones: smaller card art, and the cards ride a little higher so the chat button never covers them */
+@media (max-width: 760px) and (max-height: 720px){.lab-card .vis{height:128px}}
+@media (max-width: 760px) and (max-height: 720px) and (min-height: 600px){.lab-vp{padding-bottom:44px}}

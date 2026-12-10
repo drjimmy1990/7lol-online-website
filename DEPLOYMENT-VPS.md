@@ -56,8 +56,9 @@ SESSION_SECRET=CHANGE_THIS_64_CHAR_HEX_SECRET
 ADMIN_API_KEY=CHANGE_THIS_64_CHAR_HEX_API_KEY
 COOKIE_SECURE=true
 
-# Optional n8n lead webhook
+# Optional n8n webhooks (leads, and chat questions; the ask URL falls back to the lead URL)
 N8N_LEAD_WEBHOOK_URL=
+N8N_ASK_WEBHOOK_URL=
 N8N_WEBHOOK_SECRET=
 ```
 

@@ -53,4 +53,4 @@ export function pickLabCards(posts: CmsPost[], max = 4): LabCard[] {
 
 /** The last lab card: this site's own code map. Counts come from the site's GitNexus index
  *  (2026-12-10): functions, methods and interfaces; calls and imports between them; traced flows. */
-export const LAB_SITE_MAP = { parts: 418, links: 875, flows: 154 } as const;
+export const LAB_SITE_MAP = { parts: 437, links: 928, flows: 159 } as const;

@@ -1,0 +1,233 @@
+/* «عندك سؤال؟» — the chat launcher and panel. Plain CSS so it renders the same on the scroll
+   pages (no Tailwind) and the inner pages (Tailwind preflight): every box sets its own values. */
+.ask {
+  --a-ink: #0b0907;
+  --a-card: #15100c;
+  --a-card2: #1c1611;
+  --a-line: #2a211b;
+  --a-line2: #3a2e25;
+  --a-ember: #ff5a1f;
+  --a-bone: #f4ece2;
+  --a-ash: #a39787;
+  --a-dim: #6b6158;
+  --a-gap: clamp(16px, 3vw, 44px);
+  --a-bottom: 22px;
+  position: fixed;
+  z-index: 1100;
+  inset-inline-start: var(--a-gap);
+  bottom: calc(var(--a-bottom) + env(safe-area-inset-bottom, 0px));
+  direction: rtl;
+  font-family: var(--font-plex-arabic), system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--a-bone);
+  -webkit-font-smoothing: antialiased;
+}
+/* home: the chapter pill owns that corner, so the launcher sits just above it */
+body:has(.chapter) .ask { --a-bottom: 66px; }
+
+.ask button,
+.ask textarea,
+.ask input {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  letter-spacing: 0;
+}
+.ask svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* launcher */
+.ask-fab {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 16px 0 14px;
+  border: 1px solid var(--a-line2);
+  border-radius: 99px;
+  background: rgba(21, 16, 12, 0.9);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  font-family: var(--font-alexandria), var(--font-plex-arabic), system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.ask-fab svg { color: var(--a-ember); }
+.ask-fab:hover { border-color: var(--a-ember); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 4px rgba(255, 90, 31, 0.12); }
+.ask-fab:focus-visible,
+.ask-x:focus-visible,
+.ask-send:focus-visible,
+.ask-starters button:focus-visible,
+.ask-again:focus-visible { outline: 2px solid var(--a-ember); outline-offset: 2px; }
+
+/* panel */
+.ask-panel {
+  position: absolute;
+  inset-inline-start: 0;
+  bottom: 54px;
+  width: min(360px, calc(100vw - 2 * var(--a-gap)));
+  max-height: min(540px, calc(100dvh - var(--a-bottom) - 140px));
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--a-line2);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--a-card), #0f0b08);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 90, 31, 0.05);
+  overflow: hidden;
+  transform-origin: 85% 100%;
+  animation: askIn 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes askIn { from { opacity: 0; transform: translateY(10px) scale(0.97); } }
+
+.ask-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--a-line);
+}
+.ask-head b { display: block; font-family: var(--font-alexandria), var(--font-plex-arabic), sans-serif; font-weight: 700; font-size: 16px; line-height: 1.4; }
+.ask-head span { display: block; font-size: 12.5px; color: var(--a-ash); }
+.ask-x {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--a-ash);
+  cursor: pointer;
+}
+.ask-x:hover { background: var(--a-card2); color: var(--a-bone); }
+.ask-x svg { width: 18px; height: 18px; }
+
+.ask-log {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 14px;
+}
+.ask-msg {
+  max-width: 86%;
+  margin: 0;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: askMsg 0.25s ease-out;
+}
+@keyframes askMsg { from { opacity: 0; transform: translateY(4px); } }
+/* RTL chat: ours on the right, the visitor's on the left */
+.ask-msg.us { align-self: flex-start; background: var(--a-card2); border: 1px solid var(--a-line); border-top-right-radius: 4px; }
+/* physical corners: a visitor message may be LTR (a number, an email) */
+.ask-msg.you { align-self: flex-end; background: rgba(255, 90, 31, 0.14); border: 1px solid rgba(255, 90, 31, 0.32); border-top-left-radius: 4px; }
+.ask-msg a { display: block; margin-top: 6px; color: var(--a-ember); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.ask-dots { display: flex; gap: 5px; padding: 13px 14px; }
+.ask-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--a-ash); animation: askDot 1s infinite ease-in-out; }
+.ask-dots i:nth-child(2) { animation-delay: 0.15s; }
+.ask-dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes askDot { 0%, 80%, 100% { opacity: 0.3; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+
+.ask-starters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.ask-starters button {
+  padding: 6px 12px;
+  border: 1px solid var(--a-line2);
+  border-radius: 99px;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--a-bone);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ask-starters button:hover { border-color: var(--a-ember); background: rgba(255, 90, 31, 0.08); }
+
+.ask-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 10px 10px 12px;
+  border-top: 1px solid var(--a-line);
+}
+.ask-form textarea {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 120px;
+  field-sizing: content;
+  resize: none;
+  padding: 9px 12px;
+  border: 1px solid var(--a-line2);
+  border-radius: 12px;
+  background: var(--a-ink);
+  font-size: 16px; /* 16px keeps iOS from zooming the page */
+  line-height: 1.5;
+  outline: none;
+}
+.ask-form textarea::placeholder { color: var(--a-dim); }
+.ask-form textarea:focus { border-color: var(--a-ember); }
+.ask-send {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: var(--a-ember);
+  color: var(--a-ink);
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.ask-send:disabled { opacity: 0.35; cursor: default; }
+.ask-send svg { stroke-width: 2.2; }
+
+.ask-foot { padding: 12px; border-top: 1px solid var(--a-line); }
+.ask-again {
+  width: 100%;
+  height: 42px;
+  border: 1px solid var(--a-line2);
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask-again:hover { border-color: var(--a-ember); }
+
+.ask-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ask-trap { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+
+/* phones: a round button in the other corner (the progress ticks hold the middle),
+   and the panel becomes a sheet across the bottom */
+@media (max-width: 760px) {
+  .ask { --a-gap: 16px; --a-bottom: 16px; inset-inline-start: auto; inset-inline-end: var(--a-gap); }
+  body:has(.chapter) .ask { --a-bottom: 16px; }
+  .ask-fab { width: 48px; height: 48px; padding: 0; justify-content: center; }
+  .ask-fab span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .ask-fab svg { width: 22px; height: 22px; }
+  .ask-panel {
+    position: fixed;
+    inset-inline: 8px;
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    width: auto;
+    max-height: calc(100dvh - 150px);
+    transform-origin: 10% 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ask-panel, .ask-msg, .ask-dots i { animation: none; }
+}
