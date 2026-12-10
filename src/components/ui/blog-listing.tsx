@@ -142,7 +142,7 @@ export function GuidesListingSection({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={locale === "ar" ? "ابحث في المعمل…" : "Search guides..."}
-                className="h-9 w-full rounded-lg border border-border bg-card ps-9 pe-3 text-sm text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-primary"
+                className="h-9 w-full rounded-lg border border-border bg-card ps-9 pe-3 text-base text-foreground sm:text-sm outline-none placeholder:text-muted-foreground focus-visible:border-primary"
               />
             </div>
           </div>

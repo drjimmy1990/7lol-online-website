@@ -3,7 +3,7 @@ export function salonMarkup({ whatsappHref, year }: { whatsappHref: string | nul
   return `
 <div class="progress" aria-hidden="true"><i id="prog"></i></div>
 <header class="hdr">
-  <a class="brand" href="/">
+  <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
     <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
     <span>حلول أونلاين</span>
   </a>

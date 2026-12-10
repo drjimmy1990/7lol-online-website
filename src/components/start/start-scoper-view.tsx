@@ -357,7 +357,7 @@ function QuestionnaireStepsContent({
               value={(values.name as string) ?? ""}
               onChange={(e) => setValue("name", e.target.value)}
               placeholder={locale === "ar" ? "مثال: أحمد محمود" : "e.g. Ahmed Mahmoud"}
-              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-primary"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground sm:text-sm outline-none focus-visible:border-primary"
             />
           </div>
           <div>
@@ -370,7 +370,7 @@ function QuestionnaireStepsContent({
               value={(values.contact as string) ?? ""}
               onChange={(e) => setValue("contact", e.target.value)}
               placeholder={locale === "ar" ? "+20 10..." : "+20 10... or you@company.com"}
-              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground outline-none focus-visible:border-primary"
+              className="h-11 w-full rounded-lg border border-border bg-background px-3 text-base text-foreground sm:text-sm outline-none focus-visible:border-primary"
             />
           </div>
           <div>
@@ -386,7 +386,7 @@ function QuestionnaireStepsContent({
                   ? "اشرح الفكرة في سطرين أو أضف رابط موقع حالي إن وجد..."
                   : "Share a 2-sentence overview or any current system/URL..."
               }
-              className="w-full rounded-lg border border-border bg-background p-3 text-sm text-foreground outline-none focus-visible:border-primary"
+              className="w-full rounded-lg border border-border bg-background p-3 text-base text-foreground sm:text-sm outline-none focus-visible:border-primary"
             />
           </div>
         </div>

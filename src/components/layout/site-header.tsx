@@ -21,7 +21,7 @@ export function SiteHeader() {
 
   return (
     <header className="hdr solid site-hdr">
-      <a className="brand" href="/">
+      <a className="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
         <BrandMark />
         <span>حلول أونلاين</span>
       </a>
