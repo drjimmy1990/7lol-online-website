@@ -2,7 +2,7 @@
 :root{
   --ink:#0b0907; --ink2:#120e0b; --ink3:#1a1410; --line:#2a211b; --line2:#3a2e25;
   --ember:#ff5a1f; --ember2:#ff8a4c; --bone:#f4ece2; --ash:#a39787; --dim:#6b6158;
-  --fd:var(--font-alexandria),system-ui,sans-serif; --fb:var(--font-plex-arabic),system-ui,sans-serif; --fm:var(--font-plex-mono),var(--font-plex-arabic),ui-monospace,monospace;
+  --fd:var(--font-alexandria),system-ui,sans-serif; --fb:var(--font-plex-arabic),system-ui,sans-serif; --fm:"IBM Plex Mono",var(--font-plex-arabic),ui-monospace,monospace; /* by name: see fonts.ts */
   --ft:var(--font-ruwudu),var(--font-plex-arabic),sans-serif;
   --hdr:72px; --pad:clamp(20px,6vw,110px);
 }

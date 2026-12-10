@@ -5,8 +5,9 @@ import { Alexandria, Aref_Ruqaa, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Rakkas, Ru
  * the variable at runtime because next/font renames the families.
  *
  * `subsets` only decides what gets preloaded: every subset's file is still self-hosted and
- * served through unicode-range. Only the Arabic files of the faces seen above the fold are
- * preloaded, so the Latin parts, the mono labels and the handwritten notes load on demand.
+ * served through unicode-range. Preloads: the Arabic files of the display, body, voice and
+ * title faces, plus the Latin mono used by the homepage counter. Their Latin files load on
+ * demand, and so do the handwritten notes, which are decoration and can swap in late.
  */
 
 // UI: brand, nav, buttons, small headings. Variable font: every weight from 100 to 900
@@ -39,12 +40,15 @@ export const fontTitle = Ruwudu({
   display: "swap",
 });
 
+// Latin only. The CSS names this family directly in --fm instead of using the variable: the
+// variable carries next/font's fallback face (Arial, size-adjusted), and Arial has Arabic, so it
+// would draw the Arabic in mono labels before the stack reached Plex Arabic. Turbopack ignores
+// adjustFontFallback: false, so the fallback can't be switched off here.
 export const fontMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500"],
   display: "swap",
-  preload: false,
 });
 
 export const fontHand = Aref_Ruqaa({
