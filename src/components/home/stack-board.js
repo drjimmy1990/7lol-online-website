@@ -32,13 +32,15 @@ function chamfer(pts, c = 18) {
 
 /**
  * Builds the board inside `root` (the #act-stack section) and returns
- * { mobile, render(progress), resize(), destroy() }.
+ * { mobile, render(progress), still(time), resize(), destroy() }.
+ * `mobile` picks the tall layout; the section gets the class `tall` so the CSS follows it.
  */
 export function createBoard(root, { mobile }) {
   const svg = root.querySelector('#stBoard');
   const $ = (id) => root.querySelector('#' + id);
   const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
-  const FX = !mobile; // blur filters are costly on phones while the camera moves
+  const FX = innerWidth > 760; // blur filters are costly on phones while the camera moves
+  root.classList.toggle('tall', mobile);
   const toolColor = (name, fallback) => { const ic = ICONS[name]; const hex = ic && !MONO[name] ? ic.hex : (fallback || '#ff8a4c').replace('#', ''); return hexLum(hex) < .14 ? '#f4ece2' : '#' + hex; };
 
   /* ---------- layout: one for wide screens, one for phones ---------- */
@@ -319,12 +321,13 @@ export function createBoard(root, { mobile }) {
     /** p: 0..1 through the act. */
     render(p) { const t = clamp(p) * T.END; if (t === last) return; last = t; tl.time(t); sync(t); },
     /** Seek to a time in timeline seconds (the reduced-motion still). */
-    still(t) { last = -1; tl.time(t); sync(t); },
+    still(t) { last = t; tl.time(t); sync(t); },
     resize() { measure(); if (last >= 0) sync(last); },
     destroy() {
       tl.revert(); tl.kill();
       svg.innerHTML = ''; svg.removeAttribute('viewBox');
       gsap.set([cap, hud, scrim, intro, outro, meter, svg], { clearProps: 'all' });
+      root.classList.remove('tall');
     },
   };
 }

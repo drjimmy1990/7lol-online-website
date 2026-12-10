@@ -376,7 +376,8 @@ function renderWork(now) {
    loads after the page is up; the pin is set from the start so every act below measures right.
    ========================================================= */
 let board = null, createBoard = null, stackST = null, stackP = 0;
-const boardMobile = () => matchMedia('(max-width: 760px)').matches;
+// the tall board (one column of layers) for phones and for any screen taller than it is wide, like a tablet held upright
+const boardMobile = () => innerWidth <= 760 || innerWidth / innerHeight < .85;
 function makeBoard() {
   if (board) board.destroy();
   board = createBoard($('#act-stack'), { mobile: boardMobile() });
