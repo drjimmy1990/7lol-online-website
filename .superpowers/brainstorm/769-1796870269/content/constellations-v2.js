@@ -5,6 +5,7 @@
  *  - bright clusters  = real communities, sized by their real symbol counts
  *  - dim halo         = the rest of the real nodes (files, folders, unclustered symbols)
  *  - lines            = real aggregated calls/imports between communities
+ *  - dashed lines     = a part with no direct link, tied to its nearest linked part (for the picture)
  */
 (function () {
   const PROJECTS = [
@@ -82,6 +83,25 @@
     return { Cs, edges };
   }
 
+  // Parts with no link get a dashed one to their nearest linked part (or, when nothing is linked,
+  // to the nearest bigger part), so no cluster floats alone. Capped so big galaxies stay clean.
+  function faintLinks(Cs, edges, sizes) {
+    const deg = new Array(Cs.length).fill(0); for (const [a, b] of edges) { deg[a]++; deg[b]++; }
+    const anyLinked = deg.some(d => d > 0), out = [];
+    const lone = Cs.map((_, i) => i).filter(i => deg[i] === 0).sort((a, b) => sizes[b] - sizes[a]).slice(0, 70);
+    for (const i of lone) {
+      let best = -1, bd = 1e9;
+      for (let j = 0; j < Cs.length; j++) {
+        if (j === i) continue;
+        if (anyLinked ? deg[j] === 0 : !(sizes[j] > sizes[i] || (sizes[j] === sizes[i] && j < i))) continue;
+        const d = (Cs[i].x - Cs[j].x) ** 2 + (Cs[i].y - Cs[j].y) ** 2 + (Cs[i].z - Cs[j].z) ** 2;
+        if (d < bd) { bd = d; best = j; }
+      }
+      if (best >= 0) out.push([i, best]);
+    }
+    return out;
+  }
+
   function makeShape(N, real, fill, lines, gainBase, floor) {
     const pos = new Float32Array(N * 3), br = new Float32Array(N);
     fill(pos, br);
@@ -103,7 +123,7 @@
         else { const arm = big ? Math.floor(r() * 3) : 0, rad = .45 + Math.pow(r(), .6) * (big ? 1.0 : .72), a = big ? arm * 2.094 + rad * 2.6 + gauss(r) * .35 : r() * 6.2832; pos[w * 3] = Math.cos(a) * rad; pos[w * 3 + 1] = gauss(r) * .04; pos[w * 3 + 2] = Math.sin(a) * rad; }
         br[w] = .32 + r() * .26; w++; }
       for (let k = w; k < N; k++) { pos[k * 3] = gauss(r) * .02; pos[k * 3 + 1] = gauss(r) * .02; pos[k * 3 + 2] = gauss(r) * .02; br[k] = 0; }
-    }, edges.map(([a, b, ww]) => [Cs[a], Cs[b], ww]), 2200, big ? .8 : 0);
+    }, edges.map(([a, b, ww]) => [Cs[a], Cs[b], ww]).concat(faintLinks(Cs, edges, p.sizes).map(([a, b]) => [Cs[a], Cs[b], 1, true])), 2200, big ? .8 : 0);
   }
 
   function dustShape(N, count) {
@@ -195,7 +215,12 @@
     function useLines(i) {
       if (i === lineOwner) return; lineOwner = i;
       const arr = [];
-      for (const [a, b, w] of shapes[i].lines) { const al = Math.min(1, .4 + w * .12); arr.push(a.x, a.y, a.z, al, b.x, b.y, b.z, al); }
+      for (const [a, b, w, dashed] of shapes[i].lines) {
+        if (dashed) { const al = .4, D = 13; // dashes: every other slice of the segment
+          for (let k = 0; k < D; k += 2) { const t0 = k / D, t1 = (k + 1) / D;
+            arr.push(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0, a.z + (b.z - a.z) * t0, al, a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1, a.z + (b.z - a.z) * t1, al); }
+          continue; }
+        const al = Math.min(1, .4 + w * .12); arr.push(a.x, a.y, a.z, al, b.x, b.y, b.z, al); }
       lineCount = arr.length / 4;
       gl.bindBuffer(gl.ARRAY_BUFFER, bLine); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr.length ? arr : [0, 0, 0, 0]), gl.DYNAMIC_DRAW);
     }
