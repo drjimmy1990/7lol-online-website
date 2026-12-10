@@ -39,7 +39,7 @@ export function siteHeaderHTML(where: NavWhere): string {
     <button class="mbtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><i></i><i></i></button>
   </div>
 </header>
-<div class="mnav" id="mnav" inert>
+<div class="mnav" id="mnav" inert data-lenis-prevent>
   <nav aria-label="القائمة">
     <ol>
       ${ITEMS.map((i, n) => `<li style="--i:${n}"><a ${attrs(i, where)}><b>${String(n + 1).padStart(2, "0")}</b><span>${i.label}</span><i aria-hidden="true">←</i></a></li>`).join("\n      ")}
