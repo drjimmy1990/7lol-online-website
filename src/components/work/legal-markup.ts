@@ -11,6 +11,7 @@ export function legalMarkup({ whatsappHref, year }: { whatsappHref: string | nul
   </a>
   <nav class="nav">
     <a class="on" href="/#act-work">الشغل</a>
+    <a href="/#act-stack">العدّة</a>
     <a href="/lab">المعمل</a>
     <a href="/about">عننا</a>
     <a href="/#act-start">تواصل</a>

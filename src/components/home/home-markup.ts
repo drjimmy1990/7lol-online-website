@@ -3,6 +3,12 @@
  * Rendered on the server as one HTML block: journey.js pins and animates these nodes,
  * so React must not own them.
  */
+import { LAYERS, TOOL_COUNT } from "./stack-layers";
+
+/** «العدّة» as plain text: the board is drawn by script and hidden from screen readers, so this list carries it. */
+const stackList = () =>
+  LAYERS.map((L) => `<li>${L.ar}، ${L.title}: ${L.use} الأدوات: ${L.tools.map((t) => t[0]).join("، ")}.</li>`).join("");
+
 /** `panels` is the work act's project markup (work-panels.js), so crawlers read every project. */
 export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: string | null; year: number; panels: string }): string {
   return `
@@ -15,6 +21,7 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
   </a>
   <nav class="nav">
     <a href="#act-work" data-go="#act-work">الشغل</a>
+    <a href="#act-stack" data-go="#act-stack">العدّة</a>
     <a href="#act-lab" data-go="#act-lab">المعمل</a>
     <a href="/about">عننا</a>
     <a href="#act-start" data-go="#act-start">تواصل</a>
@@ -60,10 +67,43 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
 </section>
 
 <!-- ACT 3 -->
+<section class="act-stack" id="act-stack" aria-label="العدّة">
+  <div class="st-stage">
+    <svg class="st-board" id="stBoard" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
+    <div class="st-scrim" id="stScrim"></div>
+    <div class="st-intro" id="stIntro">
+      <div class="k">03 — العدّة</div>
+      <h2>دي العدّة اللي<br>بنشتغل <em>بيها.</em></h2>
+      <p>كل شريحة على البوردة دي أداة بنستخدمها فعلاً في مشاريع شغالة. انزل، والبوردة هتشتغل قدامك طبقة طبقة.</p>
+      <div class="go" aria-hidden="true">↓ انزل</div>
+    </div>
+    <div class="st-cap right" id="stCap" aria-hidden="true">
+      <div class="k"><span id="stCapN">01 / 06</span><i></i><span id="stCapEn">INFRA</span></div>
+      <b class="h" id="stCapAr"></b>
+      <p class="t" id="stCapT"></p>
+      <p class="u" id="stCapU"></p>
+      <ul id="stCapL"></ul>
+    </div>
+    <div class="st-hud" id="stHud" aria-hidden="true">
+      <div class="top"><span>طلب حجز ماشي جوه السيستم · <b id="stHudN">1/6</b></span><span class="steps" id="stHudS"></span></div>
+      <p class="msg" id="stHudM"></p>
+      <div class="tool" id="stHudT"></div>
+    </div>
+    <div class="st-meter" id="stMeter" aria-hidden="true"><span>أدوات شغالة</span><b id="stMeterN">0 / ${TOOL_COUNT}</b><span class="bar"><i id="stMeterB"></i></span></div>
+    <div class="st-outro" id="stOutro">
+      <div class="k">العدّة</div>
+      <p class="big">ست طبقات، وفريق واحد بيبنيها <em>من أولها لآخرها.</em></p>
+      <p class="sub"><b>${TOOL_COUNT}</b> أداة · وكلها من مشاريع حقيقية</p>
+    </div>
+    <ul class="sr-only">${stackList()}</ul>
+  </div>
+</section>
+
+<!-- ACT 4 -->
 <section class="act-lab" id="act-lab" aria-label="المعمل">
   <div class="lab-stage">
     <div class="lab-head">
-      <div class="k">03 — المعمل</div>
+      <div class="k">04 — المعمل</div>
       <h2>المعمل.</h2>
       <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات، ومواقع، وذكاء اصطناعي. لأصحاب البيزنس وللمطورين.</p>
       <div class="lab-nav"><div class="lab-count" aria-hidden="true"><b id="labI">01</b><i id="labBar"></i><span id="labT">05</span></div><a class="lab-all" href="/lab">كل المقالات <span aria-hidden="true">←</span></a></div>
@@ -72,12 +112,12 @@ export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: strin
   </div>
 </section>
 
-<!-- ACT 4 -->
+<!-- ACT 5 -->
 <section class="act-start" id="act-start" aria-label="ابدأ">
   <div class="arc-fallback"></div>
   <canvas id="arc" aria-hidden="true"></canvas>
   <div class="start-ui">
-    <div class="k">04 — ابدأ</div>
+    <div class="k">05 — ابدأ</div>
     <h2><span>عندك فوضى؟</span> <span>ابعتهالنا<em>.</em></span></h2>
     <p>احكيلنا شغلك ماشي إزاي النهارده — من أول رسالة العميل لحد ما الفلوس توصل. وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
     <div class="btns"><a class="btn p" href="/start">ابدأ مشروعك <span class="ar">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>

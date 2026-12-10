@@ -1,4 +1,4 @@
-/* Homepage scroll journey: chaos -> work -> lab -> start.
+/* Homepage scroll journey: chaos -> work -> stack -> lab -> start.
  * Ported from the approved prototype (scroll-journey-v2.html). The markup comes from
  * home-markup.ts and is rendered on the server; this file only animates it.
  * initJourney() returns a teardown that kills every trigger, loop, listener and GL context.
@@ -9,6 +9,7 @@ import Lenis from 'lenis';
 import { PROJECTS, createField } from '@/lib/visuals/constellations';
 import { ArcLight } from '@/lib/visuals/arclight';
 import { panelsHTML, workItems } from './work-panels';
+import { T as STACK_T } from './stack-layers';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -371,7 +372,22 @@ function renderWork(now) {
 }
 
 /* =========================================================
-   ACT 3 — lab: posts slide by; each one runs a small experiment as it passes.
+   ACT 3 — «العدّة»: the tools as a board that powers on. The board module (and its icons)
+   loads after the page is up; the pin is set from the start so every act below measures right.
+   ========================================================= */
+let board = null, createBoard = null, stackST = null, stackP = 0;
+const boardMobile = () => matchMedia('(max-width: 760px)').matches;
+function makeBoard() {
+  if (board) board.destroy();
+  board = createBoard($('#act-stack'), { mobile: boardMobile() });
+  if (REDUCED) board.still(STACK_T.STILL); else board.render(stackP);
+}
+function loadBoard() {
+  import('./stack-board').then((m) => { if (dead) return; createBoard = m.createBoard; makeBoard(); }).catch(() => {});
+}
+
+/* =========================================================
+   ACT 4 — lab: posts slide by; each one runs a small experiment as it passes.
    Scenes are keyed by category, so a new post from the dashboard gets one too.
    ========================================================= */
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -517,7 +533,7 @@ if (!REDUCED) {
 }
 document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { e.preventDefault(); const t = $(a.dataset.go); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView(); }));
 
-const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'المعمل'], ['04', 'ابدأ']];
+const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'المعمل'], ['05', 'ابدأ']];
 function setChapter(i) { $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1]; }
 
 function boot() {
@@ -529,9 +545,13 @@ function boot() {
   workST = ScrollTrigger.create({ trigger: '#act-work', start: 'top top', end: () => '+=' + Math.round(innerHeight * .62 * U), pin: true, anticipatePin: 1,
     onUpdate: (self) => { workS = self.progress * U; },
     onToggle: (self) => { if (self.isActive) setChapter(1); } });
-  if (REDUCED) { $('#act-lab').classList.add('static'); ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) }); }
+  if (REDUCED) { $('#act-stack').classList.add('static'); ScrollTrigger.create({ trigger: '#act-stack', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) }); }
+  else stackST = ScrollTrigger.create({ trigger: '#act-stack', start: 'top top', end: () => '+=' + Math.round(STACK_T.END * Math.max(200, innerHeight * .27)), pin: true, anticipatePin: 1,
+    onUpdate: (self) => { stackP = self.progress; if (board) board.render(stackP); }, onToggle: (self) => self.isActive && setChapter(2),
+    onRefresh: (self) => { stackP = self.progress; if (board) { board.resize(); board.render(stackP); } } });
+  if (REDUCED) { $('#act-lab').classList.add('static'); ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(3) }); }
   else labST = ScrollTrigger.create({ trigger: '#act-lab', start: 'top top', end: () => '+=' + Math.round(innerHeight * .72 * labCards.length), pin: true, anticipatePin: 1,
-    onUpdate: (self) => renderLab(self.progress), onToggle: (self) => self.isActive && setChapter(2), onRefresh: (self) => renderLab(self.progress) });
+    onUpdate: (self) => renderLab(self.progress), onToggle: (self) => self.isActive && setChapter(3), onRefresh: (self) => renderLab(self.progress) });
   if (!REDUCED) {
     const rise = [...document.querySelectorAll('.lab-head > *')];
     ScrollTrigger.create({ trigger: '#act-lab', start: 'top bottom', end: 'top top', onUpdate: (self) => {
@@ -540,8 +560,8 @@ function boot() {
       labCards.forEach((c, k) => { const o = ss(.3 + k * .07, .85 + k * .05, q); c.el.style.setProperty('--in', ((1 - o) * 80).toFixed(1) + 'px'); });
     } });
   }
-  ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(3) });
-  ScrollTrigger.create({ trigger: '#act-lab', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
+  ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(4) });
+  ScrollTrigger.create({ trigger: '#act-stack', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; } });
   // single clock for canvas + packets
   const clockTick = () => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); };
@@ -550,13 +570,16 @@ function boot() {
   const arcRoot = $('#act-start');
   arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
   if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
-  on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); ScrollTrigger.refresh(); }, 150); });
+  on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); if (board && board.mobile !== boardMobile()) makeBoard(); else if (board) board.resize(); ScrollTrigger.refresh(); }, 150); });
   ScrollTrigger.refresh();
   renderChaos(0); workActive = true; renderWork(performance.now()); workActive = false; renderLab(0);
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   // pins are measured now, so the target's offset is final; the browser's own jump came before the pin spacers
-  if (target) { if (lenis) lenis.scrollTo(target, { immediate: true, force: true }); else target.scrollIntoView(); ScrollTrigger.update(); }
-  window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
+  // Lenis still has the page height from before the pins; without resize() it stops short of anything below the first act.
+  // offset 2: land just inside the act, so its trigger counts as entered and the chapter tag updates
+  if (target) { if (lenis) { lenis.resize(); lenis.scrollTo(target, { immediate: true, force: true, offset: 2 }); } else target.scrollIntoView(); ScrollTrigger.update(); }
+  loadBoard();
+  window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, STACK_T, get stackST() { return stackST; }, get board() { return board; }, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
 
 }
 
@@ -568,6 +591,7 @@ return function destroy() {
   dead = true;
   cancelAnimationFrame(dealRaf); clearTimeout(rT);
   if (cmTw) cmTw.kill();
+  if (board) board.destroy();
   cleanups.splice(0).reverse().forEach((f) => f());
   if (ctx) ctx.revert();
   if (lenis) lenis.destroy();

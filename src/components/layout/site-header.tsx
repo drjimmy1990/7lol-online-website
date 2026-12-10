@@ -10,6 +10,7 @@ import { BrandMark } from "@/components/layout/brand-mark";
  */
 const NAV = [
   { href: "/#act-work", label: "الشغل", home: true },
+  { href: "/#act-stack", label: "العدّة", home: true },
   { href: "/lab", label: "المعمل" },
   { href: "/about", label: "عننا" },
   { href: "/#act-start", label: "تواصل", home: true },
