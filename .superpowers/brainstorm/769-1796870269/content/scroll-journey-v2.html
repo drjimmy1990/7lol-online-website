@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حلول أونلاين — الفوضى دي ليها حل</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b0907; --ink2:#120e0b; --ink3:#1a1410; --line:#2a211b; --line2:#3a2e25;
+  --ember:#ff5a1f; --ember2:#ff8a4c; --bone:#f4ece2; --ash:#a39787; --dim:#6b6158;
+  --fd:'Alexandria',system-ui,sans-serif; --fb:'IBM Plex Sans Arabic',system-ui,sans-serif; --fm:'IBM Plex Mono',ui-monospace,monospace; --fh:'Aref Ruqaa',serif;
+  --hdr:72px;
+}
+*{box-sizing:border-box}
+html{background:var(--ink);color:var(--bone)}
+html.lenis,html.lenis body{height:auto}
+.lenis.lenis-smooth{scroll-behavior:auto!important}
+body{margin:0;font-family:var(--fb);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--ember);color:var(--ink)}
+
+/* ---------- header ---------- */
+.hdr{position:fixed;inset-inline:0;top:0;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px;padding-inline:clamp(16px,3vw,44px);z-index:1000;pointer-events:none;background:linear-gradient(rgba(11,9,7,.85),rgba(11,9,7,0))}
+.hdr>*{pointer-events:auto}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:800;font-size:17px;letter-spacing:0}
+.brand svg{width:34px;height:34px;flex:none}
+.nav{display:flex;gap:4px;font-size:14.5px;color:var(--ash)}
+.nav a{padding:8px 14px;border-radius:99px;transition:color .2s,background .2s}
+.nav a:hover{color:var(--bone);background:rgba(244,236,226,.06)}
+.hdr-cta{display:flex;align-items:center;gap:10px}
+.lang{font-family:var(--fm);font-size:12.5px;color:var(--ash);padding:8px 10px}
+.pill{font-family:var(--fd);font-weight:600;font-size:14px;padding:10px 18px;border-radius:99px;background:var(--bone);color:var(--ink);transition:background .2s}
+.pill:hover{background:var(--ember)}
+.progress{position:fixed;top:0;inset-inline:0;height:2px;z-index:1001;pointer-events:none}
+.progress i{display:block;height:100%;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
+.chapter{position:fixed;bottom:22px;inset-inline-start:clamp(16px,3vw,44px);z-index:1000;font-family:var(--fm);font-size:12px;color:var(--ash);letter-spacing:.06em;display:flex;gap:10px;align-items:center;pointer-events:none}
+.chapter b{color:var(--ember);font-weight:500}
+.chapter span{display:inline-block;min-width:9ch}
+
+/* ---------- ACT 1 : chaos -> system ---------- */
+.act-chaos{position:relative;height:100svh;overflow:hidden;background:var(--ink);isolation:isolate}
+.stage{position:absolute;inset:0}
+.pile{position:absolute;inset:0}
+.frag{position:absolute;visibility:hidden;will-change:transform}
+.frag.on{visibility:visible}
+.face{position:absolute}
+.face.chaos{left:50%;top:50%;transform:translate(-50%,-50%);white-space:nowrap}
+.face.rec{inset:0;opacity:0}
+
+/* chaos faces */
+.f-wa{background:#efe6d8;color:#1b1511;border-radius:14px;border-start-start-radius:4px;padding:8px 14px 6px;font-size:15.5px;line-height:1.55;box-shadow:0 10px 30px rgba(0,0,0,.45);max-width:300px;white-space:normal;width:max-content}
+.f-wa time{display:block;font-size:10.5px;color:#8b7d70;text-align:left;font-family:var(--fm);margin-top:1px}
+.f-wa time::after{content:" ✓✓";color:#7aa7d8}
+.f-voice{background:#efe6d8;color:#1b1511;border-radius:14px;border-start-start-radius:4px;padding:10px 14px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.f-voice .pl{width:0;height:0;border-block:7px solid transparent;border-inline-end:11px solid #1b1511}
+.f-voice .wv{display:flex;gap:2px;align-items:center;height:22px}
+.f-voice .wv i{display:block;width:3px;background:#6b5d50;border-radius:2px}
+.f-voice small{font-family:var(--fm);font-size:11px;color:#8b7d70}
+.f-call{background:#1d1612;border:1px solid #3b2a22;color:var(--bone);border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.f-call i{font-style:normal;width:26px;height:26px;border-radius:50%;background:rgba(255,90,31,.16);color:var(--ember);display:grid;place-items:center;font-size:14px}
+.f-call b{font-weight:600}
+.f-call span{color:var(--ember);font-family:var(--fm);font-size:13px}
+.f-cell{display:grid;grid-template-columns:auto 1fr;border:1px solid #4b5a4b;background:#eef1ea;color:#1c241c;font-family:var(--fm);font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.f-cell .ref{background:#d5dccf;padding:7px 9px;font-size:11px;color:#55624f;border-inline-end:1px solid #9aa894}
+.f-cell .v{padding:7px 16px;min-width:110px;text-align:center}
+.f-cell .v.err{color:#c0392b;font-weight:500}
+.f-file{display:flex;align-items:center;gap:10px;background:#16120f;border:1px solid var(--line2);border-radius:10px;padding:9px 13px;font-family:var(--fm);font-size:13px;color:var(--ash);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.f-file i{font-style:normal;font-size:10px;background:#1f6f43;color:#e9f5ee;padding:3px 5px;border-radius:4px}
+.f-note{background:#f3d9a8;color:#3a2410;font-family:var(--fh);font-size:22px;line-height:1.35;padding:12px 16px 14px;box-shadow:0 14px 30px rgba(0,0,0,.5);max-width:230px;white-space:normal;width:max-content}
+.f-rcpt{background:#14100d;border:1px solid var(--line2);border-radius:14px;padding:10px 16px;min-width:200px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.f-rcpt .k{font-size:12px;color:var(--ash);display:flex;justify-content:space-between;gap:16px}
+.f-rcpt .k b{color:#5fd08a;font-weight:500}
+.f-rcpt .a{font-family:var(--fm);font-size:24px;font-weight:500;color:var(--bone);direction:ltr;text-align:right}
+.f-rcpt .a small{font-size:13px;color:var(--ash);margin-inline-start:6px}
+
+/* record faces */
+.rec{display:flex;align-items:center;gap:10px;padding-inline:12px;background:#141009;border:1px solid var(--line);border-radius:8px;font-size:13px;white-space:nowrap;overflow:hidden}
+.rec .rid{font-family:var(--fm);font-size:11.5px;color:var(--ember);flex:none;direction:ltr}
+.rec .rt{flex:1;overflow:hidden;text-overflow:ellipsis;color:var(--bone)}
+.rec .rv{font-family:var(--fm);font-size:12px;color:var(--ash);flex:none}
+.rec .rs{flex:none;font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(244,236,226,.06);color:var(--ash);transition:background .25s,color .25s}
+.rec .rs.ok{background:rgba(255,90,31,.14);color:var(--ember2)}
+
+.lane-h{position:absolute;display:flex;align-items:center;justify-content:space-between;gap:10px;opacity:0;border-bottom:1px solid var(--line2);padding-bottom:8px}
+.lane-h b{font-family:var(--fd);font-weight:800;font-size:16px}
+.lane-h small{color:var(--dim);font-size:12px;margin-inline-start:8px}
+.lane-h .c{font-family:var(--fm);font-size:12px;color:var(--ember);border:1px solid rgba(255,90,31,.35);border-radius:99px;padding:1px 9px;min-width:34px;text-align:center}
+
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.wires path{fill:none;stroke:rgba(255,90,31,.55);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:1}
+.wires circle{fill:var(--ember);filter:drop-shadow(0 0 6px rgba(255,90,31,.9));opacity:0}
+.node{position:absolute;width:168px;padding:12px 14px;border:1px solid rgba(255,90,31,.45);background:#120c08;border-radius:12px;opacity:0}
+.node b{display:block;font-family:var(--fd);font-weight:800;font-size:15px}
+.node small{display:block;color:var(--ash);font-size:12px;line-height:1.5}
+.node .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.node .chips span{font-size:10.5px;padding:1px 7px;border-radius:99px;background:rgba(244,236,226,.07);color:var(--ash)}
+.node .dot{position:absolute;inset-inline-end:12px;top:14px;width:7px;height:7px;border-radius:50%;background:var(--ember);box-shadow:0 0 0 4px rgba(255,90,31,.18)}
+
+.scrim{position:absolute;inset:0;pointer-events:none;z-index:200;background:radial-gradient(ellipse 62% 55% at 72% 52%,rgba(11,9,7,.92) 0%,rgba(11,9,7,.72) 45%,rgba(11,9,7,0) 75%)}
+.hero{position:absolute;z-index:201;inset-inline-start:clamp(20px,6vw,110px);top:50%;transform:translateY(-52%);max-width:min(1100px,88vw)}
+.eyebrow{font-family:var(--fm);font-size:12.5px;color:var(--ash);letter-spacing:.08em;margin:0 0 18px;display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--ember)}
+.hero h1{font-family:var(--fd);font-weight:900;font-size:clamp(74px,12.6vw,224px);line-height:.98;margin:0;text-shadow:0 0 40px rgba(11,9,7,.9),0 0 90px rgba(11,9,7,.8)}
+.hero h1 span{display:block}
+.hero h1 em{font-style:normal;color:var(--ember)}
+.lede{max-width:34em;margin:26px 0 0;color:#d9cfc3;font-size:clamp(16px,1.25vw,19px);text-shadow:0 0 18px rgba(11,9,7,.95)}
+.counter{position:absolute;z-index:202;bottom:64px;left:clamp(16px,3vw,44px);text-align:left;direction:ltr}
+.counter b{display:block;font-family:var(--fm);font-weight:500;font-size:clamp(38px,4.4vw,68px);line-height:1;color:var(--bone);font-variant-numeric:tabular-nums}
+.counter b.zero{color:var(--ember)}
+.counter span{display:block;direction:rtl;font-size:13px;color:var(--ash);margin-top:6px}
+.cue{position:absolute;z-index:202;bottom:26px;left:50%;transform:translateX(-50%);font-size:13px;color:var(--ash);display:flex;flex-direction:column;align-items:center;gap:8px}
+.cue i{display:block;width:1px;height:38px;background:linear-gradient(var(--ember),transparent);animation:cue 1.8s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%{transform:scaleY(0)}50%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
+.cap{text-shadow:0 0 14px #0b0907,0 0 28px #0b0907,0 0 4px #0b0907;position:absolute;z-index:203;left:50%;transform:translateX(-50%);top:calc(var(--hdr) + 16px);width:min(980px,92vw);text-align:center;font-family:var(--fd);font-weight:600;font-size:clamp(17px,1.6vw,24px);line-height:1.5;opacity:0;color:var(--bone)}
+.cap em{font-style:normal;color:var(--ember)}
+.cap .arr{color:var(--ember);padding-inline:6px}
+.finale{position:absolute;z-index:204;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;opacity:0}
+.finale h2{font-family:var(--fd);font-weight:900;font-size:clamp(56px,9vw,160px);line-height:1.02;margin:0}
+.finale h2 span{display:block}
+.finale h2 em{font-style:normal;color:var(--ember)}
+
+/* ---------- ACT 2 : the work (constellations) ---------- */
+.act-work{position:relative;height:100svh;overflow:hidden;background:var(--ink);isolation:isolate}
+#field{position:absolute;inset:0;width:100%;height:100%;display:block}
+.work-ui{position:absolute;inset:0;pointer-events:none}
+.legend{position:absolute;top:calc(var(--hdr) + 12px);inset-inline-end:clamp(16px,3vw,44px);display:flex;gap:18px;font-size:12px;color:var(--ash);direction:rtl}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ember)}
+.legend i.c{width:11px;height:11px;background:radial-gradient(circle,#ffd9b8 0,var(--ember) 45%,transparent 70%)}
+.legend i.l{width:16px;height:1px;border-radius:0;background:var(--ember)}
+.panels{position:absolute;inset:0}
+.panels::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:min(640px,47vw);background:linear-gradient(to left,rgba(11,9,7,.95) 55%,rgba(11,9,7,0));opacity:var(--bg,1)}
+.panel{position:absolute;inset-inline-start:clamp(20px,5vw,90px);top:50%;transform:translateY(-50%);width:min(500px,38vw);opacity:0}
+.panel .ix{font-family:var(--fm);font-size:13px;color:var(--ember);letter-spacing:.08em;display:flex;align-items:center;gap:12px}
+.panel .ix::after{content:"";flex:1;height:1px;background:var(--line2)}
+.panel .sec{display:inline-block;margin-top:18px;font-size:12.5px;color:var(--ash);border:1px solid var(--line2);border-radius:99px;padding:3px 12px}
+.panel h3{font-family:var(--fd);font-weight:900;font-size:clamp(34px,3.6vw,58px);line-height:1.12;margin:14px 0 18px}
+.panel dl{margin:0;display:grid;gap:12px}
+.panel dt{font-size:12px;color:var(--dim);font-family:var(--fm);letter-spacing:.06em}
+.panel dd{margin:2px 0 0;font-size:16px;line-height:1.65;color:#ddd3c7}
+.panel dd.key{color:var(--bone)}
+.panel dd.key b{color:var(--ember2);font-weight:500}
+.stats{display:grid;grid-template-columns:repeat(4,auto);gap:22px;margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--fm);font-weight:500;font-size:clamp(18px,1.6vw,24px);direction:ltr;text-align:right}
+.stats span{font-size:11.5px;color:var(--ash)}
+.lock{margin-top:16px;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px}
+.lock::before{content:"";width:8px;height:8px;border:1.5px solid var(--dim);border-radius:2px}
+.panel .ix.cat{font-family:var(--fd);font-weight:700;font-size:14px;letter-spacing:0}
+.panel .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.panel .tags .sec{margin-top:0}
+.panel .st{font-size:12.5px;color:var(--ember2);border:1px solid rgba(255,90,31,.5);background:rgba(255,90,31,.08);border-radius:99px;padding:3px 12px}
+.panel .go{display:inline-flex;align-items:center;gap:10px;margin-top:22px;font-family:var(--fd);font-weight:700;font-size:15px;color:var(--bone);border-bottom:1px solid var(--ember);padding-bottom:4px;pointer-events:auto;transition:color .2s}
+.panel .go:hover{color:var(--ember2)}
+.panel.outro h2.cats{white-space:normal;line-height:1.45;font-size:clamp(20px,2vw,34px)}
+.panel.outro .cats a{white-space:nowrap}
+.panel.outro .cats a{pointer-events:auto;transition:color .2s}
+.panel.outro .cats a:hover{color:var(--ember)}
+.panel.outro .cats i{font-style:normal;color:var(--ember);padding-inline:.15em}
+.panel.intro h2,.panel.outro h2{font-family:var(--fd);font-weight:900;font-size:clamp(48px,5.6vw,96px);line-height:1.04;margin:14px 0 22px}
+.panel.intro h2 em,.panel.outro h2 em{font-style:normal;color:var(--ember)}
+.panel.intro p,.panel.outro p{font-size:17px;color:#d6ccc0;margin:0}
+.panel.outro{inset-inline-start:50%;transform:translate(50%,-50%);top:auto;bottom:9svh;width:min(920px,90vw);text-align:center}
+.panel.outro h2{font-size:clamp(24px,2.7vw,44px);margin:0 0 8px;white-space:nowrap}
+.panel.outro p{font-family:var(--fd);font-weight:600;font-size:clamp(18px,1.6vw,26px);color:var(--ember2)}
+.readout{position:absolute;bottom:64px;left:clamp(16px,3vw,44px);direction:ltr;text-align:left}
+.readout b{display:block;font-family:var(--fm);font-weight:500;font-size:clamp(34px,4vw,64px);line-height:1;font-variant-numeric:tabular-nums}
+.readout span{display:block;direction:rtl;font-size:12.5px;color:var(--ash);margin-top:8px;max-width:260px}
+.ticks{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:6px;margin:0;padding:0;list-style:none;pointer-events:auto}
+.ticks li button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--fm);font-size:10.5px;color:var(--dim);padding:2px 6px}
+.ticks li button i{display:block;width:26px;height:2px;background:var(--line2);transition:background .3s,width .3s}
+.ticks li.on button{color:var(--bone)}
+.ticks li.on button i{background:var(--ember);width:40px}
+
+/* ---------- ACT 3 : lab / blog ---------- */
+.act-lab{position:relative;padding:22svh clamp(20px,6vw,110px) 18svh;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(30px,6vw,120px);border-top:1px solid var(--line)}
+.lab-head{position:sticky;top:calc(var(--hdr) + 40px);align-self:start}
+.lab-head .k{font-family:var(--fm);font-size:13px;color:var(--ember);letter-spacing:.08em}
+.lab-head h2{font-family:var(--fd);font-weight:900;font-size:clamp(64px,7.4vw,136px);line-height:1;margin:14px 0 22px}
+.lab-head p{color:#cfc5b9;max-width:26em;margin:0}
+.lab-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line2)}
+.lab-list li a{display:grid;grid-template-columns:48px 1fr auto;gap:18px;align-items:baseline;padding:28px 0;border-bottom:1px solid var(--line2);position:relative}
+.lab-list li a::after{content:"";position:absolute;bottom:-1px;inset-inline-start:0;height:1px;width:100%;background:var(--ember);transform:scaleX(0);transform-origin:right;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.lab-list li a:hover::after{transform:scaleX(1)}
+.lab-list .n{font-family:var(--fm);font-size:13px;color:var(--dim)}
+.lab-list .cat{display:block;font-size:12.5px;color:var(--ember2);margin-bottom:6px}
+.lab-list h4{margin:0;font-family:var(--fd);font-weight:800;font-size:clamp(20px,1.9vw,28px);line-height:1.4;transition:color .25s}
+.lab-list li a:hover h4{color:var(--ember2)}
+.lab-list .meta{font-size:12.5px;color:var(--ash);white-space:nowrap;display:flex;align-items:center;gap:8px}
+.lab-list .meta .fmt{border:1px solid var(--line2);border-radius:99px;padding:1px 9px}
+.yt{margin-top:40px;display:grid;grid-template-columns:auto 1fr auto;gap:22px;align-items:center;padding:26px;border:1px dashed var(--line2);border-radius:18px}
+.yt .play{width:64px;height:64px;border-radius:50%;background:var(--ember);display:grid;place-items:center}
+.yt .play::before{content:"";border-block:10px solid transparent;border-inline-end:16px solid var(--ink);margin-inline-end:-4px}
+.yt b{display:block;font-family:var(--fd);font-weight:800;font-size:20px}
+.yt small{color:var(--ash);font-size:14px}
+.yt .soon{font-family:var(--fm);font-size:12px;color:var(--ember2);border:1px solid rgba(255,90,31,.4);border-radius:99px;padding:3px 12px}
+
+/* ---------- ACT 4 : start ---------- */
+.act-start{position:relative;height:110svh;overflow:hidden}
+#arc{position:absolute;inset:0;width:100%;height:100%;display:block;transform:scaleX(-1)}
+.arc-fallback{position:absolute;inset:0;background:radial-gradient(ellipse 68% 48% at 28% 76%,rgba(255,122,47,.34) 0,rgba(255,122,47,.08) 42%,transparent 72%)}
+.start-ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding-inline:clamp(20px,6vw,110px)}
+.start-ui .k{font-family:var(--fm);font-size:13px;color:var(--ember);letter-spacing:.08em}
+.start-ui h2{font-family:var(--fd);font-weight:900;font-size:clamp(70px,9.2vw,170px);line-height:1.06;margin:16px 0 26px;text-shadow:0 0 60px rgba(11,9,7,.55)}
+.start-ui h2 span{display:block}
+.start-ui h2 em{font-style:normal;color:var(--ember)}
+.start-ui p{max-width:34em;color:#e2d8cc;margin:0 0 34px;font-size:clamp(16px,1.3vw,20px);text-shadow:0 0 18px rgba(11,9,7,.9)}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{font-family:var(--fd);font-weight:800;font-size:17px;padding:18px 30px;border-radius:99px;display:inline-flex;align-items:center;gap:12px;transition:transform .3s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+.btn.p{background:var(--bone);color:var(--ink)}
+.btn.p:hover{background:var(--ember);transform:translateY(-2px)}
+.btn.g{border:1px solid rgba(244,236,226,.3);color:var(--bone)}
+.btn.g:hover{border-color:var(--bone)}
+.btn .ar{display:inline-block;transition:transform .3s}
+.btn:hover .ar{transform:translateX(-5px)}
+
+footer{border-top:1px solid var(--line);padding:46px clamp(20px,6vw,110px) 90px;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;font-size:14px;color:var(--ash)}
+footer nav{display:flex;gap:22px;flex-wrap:wrap}
+footer nav a:hover{color:var(--bone)}
+
+/* ---------- responsive ---------- */
+@media (max-width: 900px){
+  .nav,.lang{display:none}
+  .act-lab{grid-template-columns:1fr}
+  .lab-head{position:relative;top:0}
+}
+@media (max-width: 760px){
+  :root{--hdr:62px}
+  body{font-size:16px}
+  .brand span{display:none}
+  .scrim{background:radial-gradient(ellipse 120% 50% at 60% 46%,rgba(11,9,7,.9) 0%,rgba(11,9,7,.7) 50%,rgba(11,9,7,0) 80%)}
+  .hero{inset-inline-start:18px;top:46%}
+  .hero h1{font-size:clamp(62px,19vw,96px)}
+  .counter{bottom:76px}
+  .counter b{font-size:34px}
+  .cap{font-size:15.5px}
+  .f-wa{font-size:13.5px;max-width:220px}
+  .f-note{font-size:18px}
+  .rec{font-size:12px;gap:7px;padding-inline:9px}
+  .rec .rv{display:none}
+  .lane-h b{font-size:14px}
+  .lane-h small{display:none}
+  .legend{display:none}
+  .panels::before{inset:auto 0 0 0;width:100%;height:60svh;background:linear-gradient(to top,rgba(11,9,7,.97) 62%,rgba(11,9,7,0))}
+  .panel{inset-inline-start:20px;inset-inline-end:20px;width:auto;top:auto;bottom:74px;transform:none}
+  .panel h3{font-size:27px;margin:8px 0 10px}
+  .panel dl>div:first-child,.lock{display:none}
+  .chapter{display:none}
+  .panel dd{font-size:14.5px}
+  .panel dl{gap:8px}
+  .panel .tags{margin-top:10px}
+  .panel .go{margin-top:12px;font-size:14px}
+  .stats{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;padding-top:12px}
+  .stats b{font-size:16px}
+  .stats span{font-size:10.5px}
+  .panel.intro h2{font-size:44px}
+  .panel.outro{inset-inline:20px;bottom:80px;transform:none;width:auto}
+  .panel.outro h2{white-space:normal;font-size:24px}
+  .readout{top:calc(var(--hdr) + 8px);bottom:auto}
+  .readout b{font-size:28px}
+  .readout span{font-size:11px;max-width:200px}
+  .ticks li button{padding:2px 3px;font-size:0}
+  .ticks li button i{width:16px}
+  .ticks li.on button i{width:26px}
+  .yt{grid-template-columns:auto 1fr}
+  .yt .soon{grid-column:1/-1;justify-self:start}
+  .lab-list li a{grid-template-columns:32px 1fr}
+  .lab-list .meta{grid-column:2}
+  .start-ui h2{font-size:clamp(64px,18vw,110px)}
+}
+@media (prefers-reduced-motion: reduce){
+  .cue i{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="progress"><i id="prog"></i></div>
+
+<header class="hdr">
+  <a class="brand" href="#top" data-go="#act-chaos">
+    <svg viewBox="270 270 505 510" aria-hidden="true"><polygon points="291,292 570,292 505,423 402,423 402,482 291,482" fill="#f4ece2"/><polygon points="622,292 753,292 505,761 372,761" fill="#ff5a1f"/><polygon points="616,292 624,292 376,761 368,761" fill="#7a2c10"/></svg>
+    <span>حلول أونلاين</span>
+  </a>
+  <nav class="nav">
+    <a href="#act-work" data-go="#act-work">الشغل</a>
+    <a href="#act-lab" data-go="#act-lab">المعمل</a>
+    <a href="#about">عننا</a>
+    <a href="#act-start" data-go="#act-start">تواصل</a>
+  </nav>
+  <div class="hdr-cta">
+    <a class="lang" href="#en">EN</a>
+    <a class="pill" href="#act-start" data-go="#act-start">ابدأ مشروعك</a>
+  </div>
+</header>
+
+<div class="chapter" aria-hidden="true"><b id="chN">01</b><span id="chT">الفوضى</span></div>
+
+<!-- ACT 1 -->
+<section class="act-chaos" id="act-chaos" aria-label="الفوضى دي ليها حل">
+  <div class="stage" id="stage">
+    <div class="pile" id="pile"></div>
+    <svg class="wires" id="wires" aria-hidden="true"></svg>
+    <div class="node" id="nodeSrc"><i class="dot"></i><b>بوت حلول</b><small>بيفهم اللهجة · شغال ٢٤ ساعة</small><div class="chips"><span>واتساب</span><span>ماسنجر</span><span>مكالمات</span><span>تحويلات</span></div></div>
+    <div class="node" id="nodeOut"><b>لوحة التشغيل</b><small>المطبخ · الحسابات · التقارير</small><div class="chips"><span>لحظي</span><span>من الموبايل</span></div></div>
+    <div class="scrim" id="scrim"></div>
+    <div class="hero" id="hero">
+      <p class="eyebrow">حلول أونلاين — بوتات · مواقع · سيستمات · ذكاء اصطناعي</p>
+      <h1><span>الفوضى دي</span><span>ليها <em>حل.</em></span></h1>
+      <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
+    </div>
+    <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
+    <div class="cue" id="cue"><span>اسحب لتحت — وشوفها بتترتب</span><i></i></div>
+    <p class="cap" id="cap1">رسالة، مكالمة، تحويل، شيت… <em>كل حاجة بتروح مكانها</em> — ومن غير ما حد يلمس موبايل.</p>
+    <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> بوت بيفهم اللهجة <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
+    <div class="finale" id="finale"><h2><span>ده مثال واحد.</span><span>تعالى شوف <em>الباقي.</em></span></h2></div>
+  </div>
+</section>
+
+<!-- ACT 2 -->
+<section class="act-work" id="act-work" aria-label="الشغل">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="work-ui">
+    <div class="legend"><span><i class="c"></i>تجمّع = جزء من المشروع</span><span><i class="l"></i>خط = أجزاء بتشتغل مع بعض</span></div>
+    <div class="panels" id="panels"></div>
+    <div class="readout"><b id="readN">0</b><span id="readL"></span></div>
+    <ol class="ticks" id="ticks"></ol>
+  </div>
+</section>
+
+<!-- ACT 3 -->
+<section class="act-lab" id="act-lab" aria-label="المعمل">
+  <div class="lab-head">
+    <div class="k">03 — المعمل</div>
+    <h2>المعمل.</h2>
+    <p>بنشرح اللي بنبنيه — بالعربي، ومن الشغل الحقيقي مش من الكتب. مقالات وفيديوهات لأصحاب البيزنس وللمطورين.</p>
+  </div>
+  <div>
+    <ol class="lab-list">
+      <li><a href="#"><span class="n">01</span><div><span class="cat">الذكاء الاصطناعي والبوتات</span><h4>إزاي تبني بوت واتساب بالذكاء الاصطناعي يفهم اللهجة المصرية ويسجّل الطلبات لوحده؟</h4></div><span class="meta"><span class="fmt">مقال</span>6 دقايق</span></a></li>
+      <li><a href="#"><span class="n">02</span><div><span class="cat">أنظمة إدارة الأعمال</span><h4>إمتى تسيب الإكسل والأنظمة الجاهزة وتبني سيستم على مقاس شغلك؟</h4></div><span class="meta"><span class="fmt">مقال</span>5 دقايق</span></a></li>
+      <li><a href="#"><span class="n">03</span><div><span class="cat">الويب والموبايل</span><h4>قاعدة بيانات واحدة للموقع والتطبيق والكاشير — في نفس اللحظة.</h4></div><span class="meta"><span class="fmt">شرح تقني</span>8 دقايق</span></a></li>
+      <li><a href="#"><span class="n">04</span><div><span class="cat">هندسة الذكاء الاصطناعي</span><h4>RAG ووكلاء AI في الإنتاج من غير هلوسة: الدليل الهندسي.</h4></div><span class="meta"><span class="fmt">شرح تقني</span>9 دقايق</span></a></li>
+    </ol>
+    <div class="yt"><span class="play" aria-hidden="true"></span><div><b>بنبني سيستم كامل قدامك</b><small>حلقات يوتيوب من أول رسالة العميل لحد لوحة التحكم.</small></div><span class="soon">قريباً</span></div>
+  </div>
+</section>
+
+<!-- ACT 4 -->
+<section class="act-start" id="act-start" aria-label="ابدأ">
+  <div class="arc-fallback"></div>
+  <canvas id="arc" aria-hidden="true"></canvas>
+  <div class="start-ui">
+    <div class="k">04 — ابدأ</div>
+    <h2><span>عندك فوضى؟</span><span>ابعتهالنا<em>.</em></span></h2>
+    <p>احكيلنا شغلك ماشي إزاي النهارده — من أول رسالة العميل لحد ما الفلوس توصل. وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
+    <div class="btns"><a class="btn p" href="#start">ابدأ مشروعك <span class="ar">←</span></a><a class="btn g" href="#wa">كلّمنا واتساب</a></div>
+  </div>
+</section>
+
+<footer>
+  <div>© 2026 حلول أونلاين — سيستمات وبوتات ومواقع بتشتغل لوحدها.</div>
+  <nav><a href="#act-work">الشغل</a><a href="#act-lab">المعمل</a><a href="#about">عننا</a><a href="#act-start">ابدأ</a><a href="#en">English</a></nav>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.min.js"></script>
+<script src="/files/constellations-v2.js"></script>
+<script src="/files/arclight.js"></script>
+<script>
+(() => {
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]rm=1/.test(location.search);
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const fmt = (n) => Math.round(n).toLocaleString('en-US');
+
+/* =========================================================
+   ACT 1 — the deck of real-life chaos
+   lane: o orders · p payments · b bookings · x noise (dissolves)
+   ========================================================= */
+const DECK = [
+ {t:'wa',l:'o',m:1,c:'ممكن ٢ كشري وسط وواحد كبير؟',r:['#1041','كشري ×3','150 ج','في المطبخ']},
+ {t:'wa',l:'o',m:1,c:'الأوردر بتاعي فين؟؟ بقالي ساعة',r:['#1038','تتبّع طلب','—','مع المندوب']},
+ {t:'voice',l:'o',m:0,c:'٠:٤٧',r:['#1042','رسالة صوتية → نص','220 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'عايز نفس طلب امبارح بالظبط',r:['#1043','تكرار طلب','210 ج','اتأكد']},
+ {t:'call',l:'o',m:1,c:'مكالمة فائتة',n:'×٣',r:['#1044','مكالمة → طلب','180 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'عندكم راوتر يغطي دورين؟',r:['#1045','ترشيح منتج','3 اختيارات','اترد']},
+ {t:'wa',l:'o',m:1,c:'العنوان: ٩ ش ٢٣٣ المعادي',r:['#1046','توصيل','30 ج','المعادي']},
+ {t:'note',l:'o',m:0,c:'طلب الحاج محمود — ماتنساش!!',r:['#1047','طلب يدوي','340 ج','اتسجّل']},
+ {t:'wa',l:'o',m:0,c:'فيه عرض لو أخدت كمية؟',r:['#1048','عرض كمية','−10٪','اتبعت']},
+ {t:'wa',l:'o',m:1,c:'كنسل الأوردر لو سمحت',r:['#1039','إلغاء طلب','—','اترد']},
+ {t:'wa',l:'o',m:0,c:'٣ بيتزا مارجريتا للمكتب',r:['#1049','بيتزا ×3','270 ج','في المطبخ']},
+ {t:'wa',l:'o',m:0,c:'ابعتلي المنيو',r:['#1050','المنيو','—','اتبعت لوحده']},
+ {t:'rcpt',l:'p',m:1,c:'500.14',k:'فودافون كاش',r:['#P-771','تحويل محفظة','500.14 ج','اتطابق']},
+ {t:'wa',l:'p',m:0,c:'حوّلتلك، شوف كده',r:['#P-772','تأكيد تحويل','—','بيتراجع']},
+ {t:'rcpt',l:'p',m:1,c:'1,250.00',k:'إنستاباي',r:['#P-773','إنستاباي','1,250 ج','اتطابق']},
+ {t:'cell',l:'p',m:0,ref:'D17',c:'مدفوع؟؟',r:['#INV-220','فاتورة','860 ج','مدفوعة']},
+ {t:'wa',l:'p',m:1,c:'الفلوس وصلت ولا لأ؟',r:['#P-774','استعلام دفع','—','وصلت']},
+ {t:'rcpt',l:'p',m:0,c:'3,400.00',k:'تحويل بنكي',r:['#P-775','تحويل بنكي','3,400 ج','اتطابق']},
+ {t:'wa',l:'b',m:1,c:'فيه معاد بكرة الساعة ٥؟',r:['#B-310','حجز','الخميس 5:00','اتأكد']},
+ {t:'call',l:'b',m:1,c:'مكالمة فائتة — العيادة',n:'',r:['#B-311','كشف','السبت 11:00','اترد لوحده']},
+ {t:'wa',l:'b',m:1,c:'عايزة أحجز صبغة وقص',r:['#B-312','صالون','السبت 2:30','اتأكد']},
+ {t:'note',l:'b',m:0,c:'معاد الدكتور ٧ ولا ٨؟',r:['#B-313','متابعة','7:00 م','اتأكد']},
+ {t:'wa',l:'b',m:0,c:'ينفع أأجّل الميعاد؟',r:['#B-314','تأجيل','الأحد 4:00','اتنقل']},
+ {t:'wa',l:'b',m:1,c:'محتاج أحجز استشارة في عقد إيجار',r:['#B-317','استشارة قانونية','الاتنين 1:00','اتأكد']},
+ {t:'wa',l:'b',m:0,c:'فيه مكان لـ ٤ أفراد النهارده؟',r:['#B-315','ترابيزة','4 أفراد · 9م','اتحجزت']},
+ {t:'wa',l:'b',m:0,c:'عايز أحجز كشف أطفال',r:['#B-316','كشف أطفال','الأحد 11:00','اتأكد']},
+ {t:'cell',l:'x',m:1,ref:'B14',c:'#REF!'},
+ {t:'file',l:'x',m:1,c:'حسابات_نهائي_٢_الأخير.xlsx'},
+ {t:'wa',l:'x',m:0,c:'؟؟؟'},
+ {t:'note',l:'x',m:1,c:'مين مسؤول عن الشيت ده؟'},
+ {t:'wa',l:'x',m:1,c:'السيستم واقع تاني 😩'},
+ {t:'call',l:'x',m:0,c:'٤ مكالمات فائتة',n:''},
+ {t:'cell',l:'x',m:0,ref:'F02',c:'#N/A'},
+ {t:'wa',l:'x',m:1,c:'حد يرد يا جماعة 🙏'},
+ {t:'file',l:'x',m:0,c:'النسخة_الأخيرة_بجد.xlsx'},
+ {t:'cell',l:'x',m:0,ref:'H9',c:'=SUM(B2:B99)'},
+ {t:'wa',l:'x',m:0,c:'الرد اتأخر ليه؟'}
+];
+const LANES = [{k:'o',name:'الطلبات',sub:'واتساب · ماسنجر · مكالمات'},{k:'p',name:'المدفوعات',sub:'محافظ · إنستاباي · بنوك'},{k:'b',name:'الحجوزات',sub:'صالون · عيادة · استشارات'}];
+const AR = '٠١٢٣٤٥٦٧٨٩';
+const arNum = (s) => String(s).replace(/\d/g, d => AR[d]);
+
+const pile = $('#pile'), stage = $('#stage'), wires = $('#wires');
+const isMobile = () => innerWidth < 760;
+let frags = [], laneEls = [], wirePaths = [], packets = [];
+let G = {}; // geometry
+
+function chaosFace(d, r) {
+  const h = (Math.floor(r() * 3) + 9), mi = Math.floor(r() * 50) + 10;
+  const time = arNum(h + ':' + mi) + ' م';
+  switch (d.t) {
+    case 'wa': return `<div class="f-wa"><p style="margin:0">${d.c}</p><time>${time}</time></div>`;
+    case 'voice': { let bars = ''; for (let i = 0; i < 26; i++) bars += `<i style="height:${4 + Math.round(Math.abs(Math.sin(i * 1.7) * 16) + r() * 4)}px"></i>`; return `<div class="f-voice"><span class="pl"></span><span class="wv">${bars}</span><small>${d.c}</small></div>`; }
+    case 'call': return `<div class="f-call"><i>↙</i><b>${d.c}</b><span>${d.n || ''}</span></div>`;
+    case 'cell': return `<div class="f-cell"><span class="ref">${d.ref}</span><span class="v ${d.c.startsWith('#') ? 'err' : ''}" dir="ltr">${d.c}</span></div>`;
+    case 'file': return `<div class="f-file"><i>XLSX</i><span>${d.c}</span></div>`;
+    case 'note': return `<div class="f-note">${d.c}</div>`;
+    case 'rcpt': return `<div class="f-rcpt"><div class="k"><span>${d.k}</span><b>تم التحويل</b></div><div class="a">${d.c}<small>EGP</small></div></div>`;
+  }
+}
+function recFace(d) { return d.r ? `<div class="face rec"><span class="rid">${d.r[0]}</span><span class="rt">${d.r[1]}</span><span class="rv">${d.r[2]}</span><span class="rs">${d.r[3]}</span></div>` : ''; }
+
+function buildDeck() {
+  pile.innerHTML = ''; frags = [];
+  const mob = isMobile(), r = rng(7);
+  const deck = DECK.filter(d => !mob || d.m);
+  deck.forEach((d, i) => {
+    const el = document.createElement('div');
+    el.className = 'frag t-' + d.t;
+    el.innerHTML = `<div class="face chaos">${chaosFace(d, r)}</div>${recFace(d)}`;
+    pile.appendChild(el);
+    frags.push({ d, el, chaos: el.firstElementChild, rec: el.querySelector('.rec'), rs: el.querySelector('.rs'), rot: (r() - .5) * 20 + (r() < .15 ? (r() - .5) * 16 : 0), sc: .86 + r() * .36, rx: r(), ry: r(), dealt: false });
+  });
+  // lane headers
+  stage.querySelectorAll('.lane-h').forEach(e => e.remove());
+  laneEls = LANES.map(L => { const e = document.createElement('div'); e.className = 'lane-h'; e.innerHTML = `<span><b>${L.name}</b><small>${L.sub}</small></span><span class="c">0</span>`; stage.insertBefore(e, $('#scrim')); return e; });
+}
+
+function layoutDeck() {
+  const W = stage.clientWidth, H = stage.clientHeight, mob = W < 760, wide = W >= 1100;
+  const hdr = mob ? 62 : 72;
+  G = { W, H, mob, wide };
+  const byLane = { o: [], p: [], b: [], x: [] };
+  frags.forEach(f => byLane[f.d.l].push(f));
+  if (!mob) {
+    const side = wide ? 200 : 32, gap = wide ? 22 : 16;
+    const avail = W - side * 2 - (wide ? 120 : 0);
+    const laneW = Math.min(320, (avail - gap * 2) / 3);
+    const total = laneW * 3 + gap * 2;
+    const right = W / 2 + total / 2;
+    const busTop = hdr + 108, headY = busTop + 34, rowsTop = headY + 50;
+    const rowsBottom = H - (wide ? 118 : 70);
+    const maxRows = Math.max(byLane.o.length, byLane.p.length, byLane.b.length);
+    const pitch = Math.min(46, (rowsBottom - rowsTop) / maxRows);
+    const rowH = Math.max(24, pitch - 6);
+    G.lane = LANES.map((L, i) => ({ x: right - (i + 1) * laneW - i * gap, w: laneW }));
+    G.headY = headY; G.rowsTop = rowsTop; G.pitch = pitch; G.rowH = rowH; G.busTop = busTop;
+    G.rowsBottom = rowsTop + maxRows * pitch;
+    LANES.forEach((L, i) => byLane[L.k].forEach((f, row) => { f.fx = G.lane[i].x; f.fy = rowsTop + row * pitch; f.fw = laneW; f.fh = rowH; f.rank = row * 3 + i; }));
+    laneEls.forEach((e, i) => Object.assign(e.style, { left: G.lane[i].x + 'px', top: headY + 'px', width: laneW + 'px' }));
+  } else {
+    const x = 16, w = W - 32, rowH = 27, pitch = 31; let y = hdr + 92;
+    G.lane = [];
+    LANES.forEach((L, i) => {
+      laneEls[i].style.cssText += `;left:${x}px;top:${y}px;width:${w}px`;
+      G.lane.push({ x, w, y });
+      y += 38;
+      byLane[L.k].forEach((f, row) => { f.fx = x; f.fy = y + row * pitch; f.fw = w; f.fh = rowH; f.rank = row * 3 + i; });
+      y += byLane[L.k].length * pitch + 12;
+    });
+  }
+  // chaos positions (random over the stage, z = arrival order)
+  const mx = mob ? 20 : 60, top = mob ? 80 : 96;
+  frags.forEach(f => {
+    f.cx = mx + f.rx * (W - mx * 2); f.cy = top + f.ry * (H - top - (mob ? 90 : 70));
+    if (f.d.l === 'x') { f.fw = mob ? 160 : 220; f.fh = 40; f.fx = f.cx - f.fw / 2; f.fy = f.cy - f.fh / 2; }
+    Object.assign(f.el.style, { left: f.fx + 'px', top: f.fy + 'px', width: f.fw + 'px', height: f.fh + 'px' });
+    f.dx = f.cx - (f.fx + f.fw / 2); f.dy = f.cy - (f.fy + f.fh / 2);
+  });
+  // ranks -> windows
+  const sorted = frags.filter(f => f.d.l !== 'x').sort((a, b) => a.rank - b.rank);
+  sorted.forEach((f, k) => { f.a = .08 + (k / Math.max(1, sorted.length - 1)) * .32; f.b = f.a + .13; f.k = k; });
+  const noise = frags.filter(f => f.d.l === 'x');
+  noise.forEach((f, k) => { f.a = .05 + (k / Math.max(1, noise.length - 1)) * .2; f.b = f.a + .12; });
+  G.sortedCount = sorted.length;
+  layoutWires();
+  renderChaos(chaosP);
+}
+
+function layoutWires() {
+  wires.innerHTML = ''; wirePaths = []; packets = [];
+  const src = $('#nodeSrc'), out = $('#nodeOut');
+  if (G.mob || !G.wide) { src.style.display = out.style.display = 'none'; return; }
+  src.style.display = out.style.display = '';
+  const W = G.W, sx = W - 32 - 168, sy = G.busTop - 40;
+  Object.assign(src.style, { left: sx + 'px', top: sy + 'px' });
+  const outY = G.rowsBottom + 26;
+  Object.assign(out.style, { left: '32px', top: (outY - 30) + 'px' });
+  const ns = 'http://www.w3.org/2000/svg', R = 14;
+  wires.setAttribute('viewBox', `0 0 ${W} ${G.H}`);
+  const busY = G.busTop, srcX = sx, outR = 32 + 168;
+  const mk = (d) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); p.setAttribute('pathLength', '1'); wires.appendChild(p); wirePaths.push(p); return p; };
+  G.lane.forEach(L => {
+    const cx = L.x + L.w / 2;
+    mk(`M ${srcX} ${busY} H ${cx + R} Q ${cx} ${busY} ${cx} ${busY + R} V ${G.headY - 4}`);
+  });
+  G.lane.forEach(L => {
+    const cx = L.x + L.w / 2, y0 = G.rowsBottom + 2, yb = G.rowsBottom + 26;
+    mk(`M ${cx} ${y0} V ${yb - R} Q ${cx} ${yb} ${cx - R} ${yb} H ${outR}`);
+  });
+  wirePaths.forEach((p, i) => { for (let j = 0; j < 2; j++) { const c = document.createElementNS(ns, 'circle'); c.setAttribute('r', '3.2'); wires.appendChild(c); packets.push({ c, p, len: p.getTotalLength(), off: (j * .5 + i * .17) % 1 }); } });
+}
+
+/* dealing (cumulative emergence: no entrance animation, z = arrival) */
+let dealt = 0, z = 0, unanswered = 0, nextAt = 0, frozen = null, dealOrder = [];
+const cnt = $('#cnt'), cntL = $('#cntL');
+function deal(n = 1) {
+  for (let i = 0; i < n && dealt < frags.length; i++) {
+    const f = frags[dealOrder[dealt++]]; f.dealt = true; f.el.classList.add('on'); f.el.style.zIndex = ++z;
+    unanswered += 2 + Math.floor(Math.random() * 6);
+  }
+}
+function shuffleDeal() {
+  dealOrder = frags.map((_, i) => i); const r = rng(31); for (let i = dealOrder.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [dealOrder[i], dealOrder[j]] = [dealOrder[j], dealOrder[i]]; }
+}
+function startDeal() {
+  shuffleDeal();
+  if (REDUCED) { deal(frags.length); unanswered = 147; cnt.textContent = '0147'; return; }
+  deal(6);
+  let idleAt = 0;
+  const TICK = 150;
+  const loop = (now) => {
+    if (chaosP < .002) {
+      if (dealt < frags.length) { if (now >= nextAt) { deal(1); const sk = Math.random() < .34 ? (Math.random() < .3 ? 3 : 2) : 1; nextAt = now + TICK * sk; } }
+      else if (now >= idleAt) { unanswered += 1 + Math.floor(Math.random() * 2); idleAt = now + 700 + Math.random() * 900; }
+      cnt.textContent = String(unanswered).padStart(4, '0');
+    }
+    requestAnimationFrame(loop);
+  };
+  requestAnimationFrame(loop);
+}
+
+/* the scroll-scrubbed sort: one linear timeline, an easing per element */
+let chaosP = 0;
+const hero = $('#hero'), scrim = $('#scrim'), cue = $('#cue'), cap1 = $('#cap1'), cap2 = $('#cap2'), finale = $('#finale'), nodeSrc = $('#nodeSrc'), nodeOut = $('#nodeOut');
+function renderChaos(p) {
+  if (!frags.length || G.W === undefined) return;
+  if (p > .002 && dealt < frags.length) deal(frags.length);
+  if (p > .002 && frozen === null) frozen = unanswered;
+  if (p <= .002) frozen = null;
+  // hero out
+  const ho = ss(0, .09, p);
+  hero.style.opacity = 1 - ho; hero.style.transform = `translateY(calc(-52% - ${ho * 70}px))`;
+  scrim.style.opacity = 1 - ss(.02, .12, p);
+  cue.style.opacity = 1 - ss(0, .04, p);
+  // fragments
+  let landed = 0; const landedLane = [0, 0, 0];
+  frags.forEach(f => {
+    const t = ease(clamp((p - f.a) / (f.b - f.a)));
+    if (f.d.l === 'x') {
+      const fall = t;
+      f.el.style.transform = `translate(${0}px, ${fall * G.H * .28}px) rotate(${f.rot + fall * 25}deg) scale(${f.sc * (1 - fall * .35)})`;
+      f.el.style.opacity = 1 - fall; f.el.style.filter = fall > .01 ? `blur(${fall * 6}px)` : '';
+      return;
+    }
+    const lift = Math.sin(t * Math.PI) * (G.mob ? 30 : 60);
+    f.el.style.transform = `translate(${f.dx * (1 - t)}px, ${f.dy * (1 - t) - lift}px) rotate(${f.rot * (1 - t)}deg) scale(${lerp(f.sc, 1, t)})`;
+    f.chaos.style.opacity = 1 - ss(.5, .82, t);
+    f.rec.style.opacity = ss(.55, .92, t);
+    if (t > .9) { landed++; landedLane[LANES.findIndex(L => L.k === f.d.l)]++; }
+    // live: statuses confirm in sequence
+    const ok = p > .70 + (f.k / G.sortedCount) * .14;
+    f.rs.classList.toggle('ok', ok);
+    f.el.style.zIndex = t > 0 ? 100 + f.k : '';
+  });
+  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.9, .97, p) * .7); e.lastElementChild.textContent = landedLane[i]; });
+  // counter answers itself
+  if (frozen !== null) {
+    const left = Math.round(frozen * (1 - landed / G.sortedCount));
+    cnt.textContent = String(left).padStart(4, '0');
+    cnt.classList.toggle('zero', left === 0);
+    cntL.textContent = left === 0 ? 'كل الرسايل اترد عليها ✓' : 'رسالة مستنية رد';
+  } else { cnt.classList.remove('zero'); cntL.textContent = 'رسالة مستنية رد'; }
+  $('#counter').style.opacity = 1 - ss(.55, .6, p);
+  // captions
+  cap1.style.opacity = ss(.1, .16, p) * (1 - ss(.46, .52, p));
+  cap2.style.opacity = ss(.54, .6, p) * (1 - ss(.84, .88, p));
+  // wires + nodes
+  const wp = ss(.52, .68, p);
+  wirePaths.forEach((w, i) => { const local = clamp(wp * 1.6 - (i % 3) * .2 - (i >= 3 ? .35 : 0)); w.style.strokeDashoffset = 1 - local; });
+  nodeSrc.style.opacity = ss(.5, .56, p) * (1 - ss(.9, .97, p) * .8);
+  nodeOut.style.opacity = ss(.62, .68, p) * (1 - ss(.9, .97, p) * .8);
+  G.packets = p > .66 && p < .95 && !REDUCED;
+  // finale
+  const fo = ss(.88, .95, p);
+  pile.style.opacity = 1 - fo * .82; wires.style.opacity = 1 - fo * .8;
+  stage.style.transform = '';
+  finale.style.opacity = fo; finale.firstElementChild.style.transform = `translateY(${(1 - fo) * 40}px)`;
+}
+function tickPackets(now) {
+  if (G.packets && packets.length) {
+    packets.forEach(k => { const u = ((now * .00018) + k.off) % 1; const pt = k.p.getPointAtLength(u * k.len); k.c.setAttribute('cx', pt.x); k.c.setAttribute('cy', pt.y); k.c.style.opacity = Math.sin(u * Math.PI); });
+  } else packets.forEach(k => k.c.style.opacity = 0);
+}
+
+/* =========================================================
+   ACT 2 — the work: real code graphs, anonymous by design
+   ========================================================= */
+const CATS = { bots: 'بوتات', sites: 'مواقع', systems: 'سيستمات على المقاس', ai: 'ذكاء اصطناعي' };
+const WORK = [
+  { intro: true },
+  { key: 'resto-bots', client: true, cat: 'bots', sec: 'مطاعم · مصر', title: 'بوت أوردرات لسلسلة مطاعم',
+    prob: 'وقت الذروة الرسايل والكومنتات بتبقى بالمئات، والرد اليدوي بيوقّع أوردرات.',
+    built: 'بوت على الماسنجر والكومنتات بيفهم المصري، حتى الفويس نوت، وبياخد الأوردر كامل. والمطبخ بيشوفه على لوحة بتنبّه بصوت وبتطبع الفاتورة.',
+    fact: ['24/7', 'بيرد على الرسايل والكومنتات ويسجّل الأوردر، من غير ما حد يمسك الموبايل'] },
+  { key: 'salon-os', client: true, cat: 'sites', sec: 'صالونات · السعودية', title: 'صالون بيحجز لوحده',
+    prob: 'الحجوزات كانت على الواتساب والدفتر: رسايل بتتنسي، ومعاد بيتحجز مرتين.',
+    built: 'موقع العميلة بتحجز منه وتدفع العربون، ومساعد على الواتساب والإنستجرام بيحجز في نفس المواعيد، ولوحة واحدة للصالون بكل فروعه.',
+    fact: ['3', 'طرق حجز في جدول واحد: الموقع والواتساب والإنستجرام'] },
+  { key: 'ai-shop', client: true, cat: 'ai', sec: 'تجارة إلكترونية', title: 'مساعد مبيعات بيفهم العميل',
+    prob: 'العميل بيسأل عن منتج ومحدش بيرد بسرعة، فبيقفل الصفحة ويشتري من حد تاني.',
+    built: 'مساعد على الواتساب بيفهم السؤال بالمعنى، ويرشّح من المنتجات الموجودة فعلاً، وياخد الأوردر ويبعت لينك الدفع. والفريق يقدر يدخل في أي محادثة.',
+    fact: ['+700', 'منتج المساعد بيدوّر فيهم بالمعنى، مش بالكلمة'] },
+  { key: 'gcc-hiring', cat: 'sites', sec: 'توظيف · الخليج', title: 'خدمة بتوصّل السي في للشركات',
+    prob: 'اللي بيدوّر على شغل في الخليج بيبعت السي في لشركة شركة، ومايعرفش حد فتحه ولا لأ.',
+    built: 'موقع بيدفع فيه الباحث عن شغل مرة واحدة، والسي في بيوصل لأقسام التوظيف في مئات الشركات، ويتابع اللي حصل من صفحة تتبّع. وجنبه بورد وظايف بيتحدّث لوحده.',
+    fact: ['+2,700', 'شركة في الدليل، في الإمارات والسعودية وقطر والكويت'] },
+  { key: 'wallet-pay', cat: 'systems', st: 'قيد التطوير', sec: 'مدفوعات · مصر', title: 'تأكيد تحويلات المحافظ لوحده',
+    prob: 'التحويلات بتتأكد بسكرين شوت، وده باب مفتوح للتلاعب.',
+    built: 'تطبيق أندرويد بيقرا رسالة التحويل، والسيرفر بيطابقها بالأوردر بتاعها ويبلّغ سيستم المحل في نفس اللحظة. والرسالة بتتفحص قبل ما التحويل يتأكد.',
+    fact: ['500.14', 'مبلغ مختلف بالقرش لكل أوردر، فالتحويل بيلاقي أوردره لوحده'] },
+  { key: 'legal-tech', client: true, cat: 'systems', sec: 'قانون · السعودية', title: 'منصة قانونية بتفهم الأنظمة',
+    prob: 'المكاتب شغالة بين الورق والإيميل والواتساب، والبحث عن مادة واحدة في الأنظمة بياخد ساعات.',
+    built: 'منصة للمكاتب والمحامين والعملا فيها القضايا والجلسات والفواتير، ومكتبة أنظمة متوصّلة ببعضها، ومساعد بيجاوب ومعاه المادة اللي اعتمد عليها.',
+    fact: ['+40,000', 'مادة نظامية في مكتبة المنصة، متوصّلة ببعضها'] },
+  { outro: true }
+];
+let field = null, shapes = [], workS = 0, workActive = false, mobN = false;
+const panelsEl = $('#panels'), ticksEl = $('#ticks'), readN = $('#readN'), readL = $('#readL');
+const U = WORK.length - 1 + .5; // scroll units
+
+function buildPanels() {
+  panelsEl.innerHTML = WORK.map((w, j) => {
+    if (w.intro) return `<div class="panel intro"><div class="ix">02 — الشغل</div><h2>الأسامي مستخبية.<br><em>الشغل لأ.</em></h2><p>بوتات ومواقع وسيستمات وذكاء اصطناعي، لعملا في مصر والسعودية والإمارات. مش هنكتب أسامي حد، بس كل مشروع ليه صفحة بتشرح هو بيعمل إيه بالظبط، ومعاها خريطة الكود بتاعه.</p></div>`;
+    if (w.outro) return `<div class="panel outro"><h2 class="cats">${Object.entries(CATS).map(([k, v]) => `<a href="#${k}">${v}</a>`).join(' <i>·</i> ')}</h2><p>وكلهم بيقولوا نفس الكلمة.</p></div>`;
+    return `<div class="panel"><div class="ix cat">${CATS[w.cat]}</div><div class="tags"><span class="sec">${w.sec}</span>${w.st ? `<span class="st">${w.st}</span>` : ''}</div><h3>${w.title}</h3><dl><div><dt>المشكلة</dt><dd>${w.prob}</dd></div><div><dt>اللي بنيناه</dt><dd>${w.built}</dd></div></dl><a class="go" href="#work/${w.key}">شوف المشروع <span aria-hidden="true">←</span></a>${w.client ? `<div class="lock">اسم العميل مخفي، والشغل حقيقي.</div>` : ''}</div>`;
+  }).join('');
+  ticksEl.innerHTML = WORK.slice(1, -1).map((w, i) => `<li><button data-j="${i + 1}" aria-label="${w.title}"><i></i>${String(i + 1).padStart(2, '0')}</button></li>`).join('');
+  ticksEl.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { const j = +b.dataset.j; const st = workST; if (!st) return; const y = st.start + ((j + .25) / U) * (st.end - st.start); lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y); }));
+}
+
+function shapeParams(j) {
+  const mob = G.mob;
+  if (j === 0) return { offX: mob ? 0 : -.28, offY: mob ? .36 : 0, scale: mob ? .56 : .74, px: mob ? 1.4 : 2.2 };
+  if (j === WORK.length - 1) return { offX: 0, offY: mob ? .3 : .14, scale: mob ? .55 : .82, px: mob ? 1.3 : 1.7 };
+  const big = !!WORK[j] && WORK[j].key === 'legal-tech';
+  return { offX: mob ? 0 : -.3, offY: mob ? .4 : 0, scale: (mob ? .5 : .84) * (big ? 1.1 : 1), px: (mob ? .62 : 1) * (big ? 2.2 : 2.3) };
+}
+
+function initField() {
+  const cv = $('#field');
+  mobN = innerWidth < 760;
+  const N = mobN ? 7000 : 16000;
+  field = window.CONSTELLATION.createField(cv, { maxPoints: N, px: 1.6 });
+  if (!field) { cv.style.display = 'none'; return; }
+  shapes.push(field.addDust(mobN ? 900 : 2400));
+  const P = window.CONSTELLATION.PROJECTS;
+  WORK.slice(1, -1).forEach(w => shapes.push(field.addProject(P.findIndex(p => p.key === w.key))));
+  shapes.push(field.addWord('حلول', '900 380px Alexandria'));
+  field.setPair(0, 1);
+}
+let lastSeg = -1, lastPanelState = '';
+function renderWork(now) {
+  if (!field) return;
+  const s = clamp(workS, 0, U);
+  const j = Math.min(Math.floor(s), WORK.length - 2), f = s - j;
+  let mix = ss(.5, 1, f);
+  if (REDUCED) mix = f < .75 ? 0 : 1;
+  if (s >= WORK.length - 1) mix = 1;
+  field.setPair(j, j + 1);
+  const A = shapeParams(j), B = shapeParams(j + 1), st = field.state;
+  st.mix = mix; st.offX = lerp(A.offX, B.offX, mix); st.offY = lerp(A.offY, B.offY, mix); st.scale = lerp(A.scale, B.scale, mix); st.px = lerp(A.px, B.px, mix);
+  const drift = REDUCED ? 0 : now * .00011;
+  let ry = .5 + s * .55 + drift, rx = -.42 + Math.sin(s * .9) * .1;
+  const wk = ss(WORK.length - 1.5, WORK.length - 1, s);
+  const tgt = Math.round(ry / (Math.PI * 2)) * Math.PI * 2;
+  st.rotY = lerp(ry, tgt, wk); st.rotX = lerp(rx, 0, wk);
+  field.draw(now);
+  // panels
+  panelsEl.querySelectorAll('.panel').forEach((el, k) => {
+    const o = (k === 0 ? 1 : ss(k - .2, k - .03, s)) * (k === WORK.length - 1 ? 1 : 1 - ss(k + .5, k + .62, s));
+    el.style.opacity = o;
+    el.style.visibility = o < .01 ? 'hidden' : 'visible';
+    const lift = (1 - o) * 18;
+    if (!el.classList.contains('outro')) el.style.marginTop = (k > 0 && s < k ? lift : -lift * .5) + 'px';
+  });
+  panelsEl.style.setProperty('--bg', 1 - ss(WORK.length - 1.45, WORK.length - 1.1, s));
+  // readout: the project's headline fact (swaps while the dots are mid-morph)
+  const cur = mix > .5 ? j + 1 : j, fw = WORK[cur], fa = fw && fw.fact;
+  if (fa && readN.dataset.k !== fw.key) { readN.textContent = fa[0]; readL.textContent = fa[1]; readN.dataset.k = fw.key; }
+  const swap = REDUCED ? 1 : ss(0, .35, Math.abs(mix - .5) * 2);
+  $('.readout').style.opacity = (fa ? 1 : 0) * swap * ss(.15, .4, s) * (1 - ss(WORK.length - 1.45, WORK.length - 1.2, s));
+  // ticks
+  const active = Math.round(s - .25);
+  ticksEl.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i + 1 === active));
+  ticksEl.style.opacity = ss(.3, .6, s) * (1 - ss(WORK.length - 1.6, WORK.length - 1.2, s));
+}
+
+/* =========================================================
+   wiring: Lenis + ScrollTrigger on one clock
+   ========================================================= */
+gsap.registerPlugin(ScrollTrigger);
+let lenis = null, workST = null;
+if (!REDUCED) {
+  lenis = new Lenis({ lerp: .085, smoothWheel: true });
+  window.lenis = lenis;
+  lenis.on('scroll', ScrollTrigger.update);
+  gsap.ticker.add((t) => lenis.raf(t * 1000));
+  gsap.ticker.lagSmoothing(0);
+}
+document.querySelectorAll('[data-go]').forEach(a => a.addEventListener('click', (e) => { e.preventDefault(); const t = $(a.dataset.go); lenis ? lenis.scrollTo(t, { duration: 1.6 }) : t.scrollIntoView(); }));
+
+const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'المعمل'], ['04', 'ابدأ']];
+function setChapter(i) { $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1]; }
+
+function boot() {
+  buildDeck(); layoutDeck(); startDeal();
+  buildPanels(); initField();
+  ScrollTrigger.create({ trigger: '#act-chaos', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1,
+    onUpdate: (self) => { chaosP = REDUCED ? (self.progress < .35 ? 0 : self.progress < .8 ? .8 : 1) : self.progress; renderChaos(chaosP); },
+    onToggle: (self) => self.isActive && setChapter(0) });
+  workST = ScrollTrigger.create({ trigger: '#act-work', start: 'top top', end: () => '+=' + Math.round(innerHeight * .62 * U), pin: true, anticipatePin: 1,
+    onUpdate: (self) => { workS = self.progress * U; },
+    onToggle: (self) => { if (self.isActive) setChapter(1); } });
+  ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: (self) => self.isActive && setChapter(2) });
+  ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: (self) => self.isActive && setChapter(3) });
+  ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; } });
+  // single clock for canvas + packets
+  gsap.ticker.add(() => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); });
+  // finale field: the project's own ArcLight
+  const arcRoot = $('#act-start');
+  const arc = window.ArcLight && window.ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
+  if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
+  let rT; addEventListener('resize', () => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); ScrollTrigger.refresh(); }, 150); });
+  ScrollTrigger.refresh();
+  renderChaos(0); workActive = true; renderWork(performance.now()); workActive = false;
+  window.__journey = { renderChaos, renderWork, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
+}
+Promise.all([document.fonts.load('900 120px "Alexandria"', 'حلول'), document.fonts.load('400 20px "Aref Ruqaa"', 'مين'), document.fonts.ready]).then(boot, boot);
+})();
+</script>
+</body>
+</html>
