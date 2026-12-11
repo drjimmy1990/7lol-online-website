@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-// What pages may load: only this site, plus YouTube and Vimeo frames for lab articles. Scripts
+// What pages may load: this site, YouTube and Vimeo frames for lab articles, and https images (a
+// post's cover may live elsewhere, which the post validator allows). Scripts
 // keep 'unsafe-inline' because Next's own bootstrap scripts are inline; nonces instead would make
 // every page render per request. Development needs eval and the hot-reload socket, so it goes
 // without.
@@ -8,7 +9,7 @@ const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   "connect-src 'self'",
   "media-src 'self' https:",
