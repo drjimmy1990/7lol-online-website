@@ -259,15 +259,23 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
       }
       setAway(gone);
     };
+    // at most every 150 ms while scrolling (and once more after it stops): on a slow phone one check
+    // can take several milliseconds, too much for every frame, and the lift eases in over 0.35 s anyway
+    let wait = 0;
     const kick = () => {
-      if (!raf) raf = requestAnimationFrame(check);
+      if (wait) return;
+      wait = window.setTimeout(() => {
+        wait = 0;
+        if (!raf) raf = requestAnimationFrame(check);
+      }, 150);
     };
-    kick();
+    raf = requestAnimationFrame(check);
     window.addEventListener("scroll", kick, { passive: true });
     window.addEventListener("resize", kick);
     const every = window.setInterval(kick, 1500);
     return () => {
       cancelAnimationFrame(raf);
+      window.clearTimeout(wait);
       window.removeEventListener("scroll", kick);
       window.removeEventListener("resize", kick);
       window.clearInterval(every);
@@ -586,7 +594,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
               أو كمّل مع محمد على الواتساب
             </a>
           )}
-          {live && status !== "human" && !form && msgs.length > 0 && (
+          {live && status !== "human" && !form && (
             <div className="ask-chips">
               <button type="button" onClick={() => setForm(true)}>
                 عايز أكلم محمد

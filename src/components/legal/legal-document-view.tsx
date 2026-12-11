@@ -18,11 +18,11 @@ export function LegalDocumentView({
         ? {
             kicker: "الخصوصية وحماية البيانات",
             title: "سياسة الخصوصية — حلول أونلاين (7lol.online)",
-            updated: "آخر تحديث: نوفمبر 2026",
+            updated: "آخر تحديث: ديسمبر 2026",
             sections: [
               {
                 h: "1. البيانات التي نجمعها",
-                p: "نجمع فقط البيانات التي تُدخلها طواعيةً عبر نموذج تحديد نطاق المشروع (/start)، مثل الاسم، رقم الهاتف أو البريد الإلكتروني، مجال العمل، والوصف المختصر لمشروعك. لا نبيع بياناتك لأي طرف ثالث ولا نستخدم أدوات تتبع إعلانية متطفلة.",
+                p: "نجمع فقط البيانات التي تُدخلها طواعيةً عبر نموذج تحديد نطاق المشروع (/start)، مثل الاسم، رقم الهاتف أو البريد الإلكتروني، مجال العمل، والوصف المختصر لمشروعك. وعبر نافذة «اسألني» في الموقع نحفظ سؤالك أو رسائلك، واسمك، ورقمك على واتساب، وبريدك الإلكتروني إن أضفته، في قاعدة بيانات الموقع، لتصل إلى محمد جمال فيرد عليك بنفسه. لا نبيع بياناتك لأي طرف ثالث ولا نستخدم أدوات تتبع إعلانية متطفلة.",
               },
               {
                 h: "2. كيف نستخدم بياناتك",
@@ -41,11 +41,11 @@ export function LegalDocumentView({
         : {
             kicker: "PRIVACY & DATA PROTECTION",
             title: "Privacy Policy — 7lol.online",
-            updated: "Last updated: November 2026",
+            updated: "Last updated: December 2026",
             sections: [
               {
                 h: "1. Information We Collect",
-                p: "We only collect details you voluntarily submit through the project scoping form (/start), including your name, phone number or email address, project category, and notes. We never sell client information or run intrusive cross-site ad trackers.",
+                p: "We only collect details you voluntarily submit through the project scoping form (/start), including your name, phone number or email address, project category, and notes. Through the «Ask me» chat on the site, we also keep your question or messages, your name, your WhatsApp number, and your email if you add one, in the site's database, so Mohamed Gamal can reply to you himself. We never sell client information or run intrusive cross-site ad trackers.",
               },
               {
                 h: "2. How We Use Information",
