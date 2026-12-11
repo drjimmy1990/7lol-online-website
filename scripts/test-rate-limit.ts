@@ -22,4 +22,14 @@ assert.equal(clientIp(req({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1,
 assert.equal(clientIp(req({ "x-forwarded-for": "1.1.1.1, 8.8.8.8" })), "8.8.8.8", "the proxy's entry, not the client's");
 assert.equal(clientIp(req({})), "local");
 
+// behind Cloudflare
+const visitor = "41.33.10.20";
+assert.equal(clientIp(req({ "x-real-ip": "172.70.1.2", "cf-connecting-ip": visitor })), visitor, "Cloudflare IPv4 edge → the visitor");
+assert.equal(clientIp(req({ "x-real-ip": "2a06:98c1::5", "cf-connecting-ip": visitor })), visitor, "Cloudflare IPv6 edge → the visitor");
+assert.equal(clientIp(req({ "x-forwarded-for": "6.6.6.6, 104.16.5.5", "cf-connecting-ip": visitor })), visitor, "edge found through X-Forwarded-For too");
+assert.equal(clientIp(req({ "x-real-ip": "9.9.9.9", "cf-connecting-ip": "1.2.3.4" })), "9.9.9.9", "a forged header from outside Cloudflare is ignored");
+assert.equal(clientIp(req({ "x-real-ip": "172.70.1.2", "cf-connecting-ip": "not-an-ip" })), "172.70.1.2", "a broken header is ignored");
+assert.equal(clientIp(req({ "x-real-ip": "172.70.1.2" })), "172.70.1.2", "an edge without the header stays itself");
+assert.equal(clientIp(req({ "x-real-ip": "172.80.0.1", "cf-connecting-ip": visitor })), "172.80.0.1", "just outside 172.64.0.0/13");
+
 console.log("rate-limit: all passed");
