@@ -1,4 +1,4 @@
-/* «أنا مين»: his photo, tinted from deep brown to cream, seen through a grid of squares.
+/* «أنا مين»: his photo, tinted from warm brown to cream, seen through a grid of big squares.
  * Each square is as big as that spot of the photo is bright, and shows the photo itself inside it,
  * so the eyes, brows and beard keep their detail instead of turning into flat blocks.
  * As the card comes up the screen the squares fly in and lock into the face, shoulders first, hair last.
@@ -7,17 +7,39 @@ import gsap from 'gsap';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const EMBER = [255, 98, 40];
-const CONTRAST = 1.2, GAMMA = .85; // a little more light in the shadowed half of the face
-const GAP = .2, MINF = .34; // a bright square fills 80% of its cell, a dark one 34%
-const lift = (v) => Math.pow(clamp(.5 + (v - .5) * CONTRAST), GAMMA);
-// brightness 0..255 → deep brown, warm brown, cream
-const STOPS = [[0, 22, 12, 8], [.45, 120, 70, 48], [.8, 222, 196, 176], [1, 247, 236, 222]];
+const COLS = 25; // big squares: the card is always 25 across, whatever its width
+const GAP = .18, MINF = .45; // a bright square fills 82% of its cell, a dark one 45%
+// a little more contrast, with a floor under the darks so they stay warm brown, never black
+// (the shadows under the eyes are already lifted in the photo itself)
+const FLOOR = .1, lift = (v) => FLOOR + (1 - FLOOR) * clamp(.5 + (v - .5) * 1.2);
+// brightness 0..255 → warm brown, light brown, cream
+const STOPS = [[0, 40, 24, 16], [.38, 128, 80, 56], [.74, 226, 200, 180], [1, 248, 238, 225]];
 const TONE = new Uint8ClampedArray(256 * 3);
 for (let k = 0; k < 256; k++) {
   const v = k / 255; let j = 1;
   while (j < STOPS.length - 1 && v > STOPS[j][0]) j++;
   const a = STOPS[j - 1], b = STOPS[j], f = (v - a[0]) / (b[0] - a[0]);
   for (let c = 0; c < 3; c++) TONE[k * 3 + c] = a[c + 1] + (b[c + 1] - a[c + 1]) * f;
+}
+
+/** The photo's brightness, softened a little (two box passes each way), so the features read gently. */
+function softLight(p, W, H, r) {
+  const N = W * H, a = new Float32Array(N), b = new Float32Array(N);
+  for (let i = 0; i < N; i++) a[i] = (.2126 * p[i * 4] + .7152 * p[i * 4 + 1] + .0722 * p[i * 4 + 2]) / 255;
+  const pass = (src, dst, step, len, lines, lineStep) => {
+    for (let l = 0; l < lines; l++) {
+      const base = l * lineStep; let acc = 0, n = 0;
+      for (let k = -r; k <= r; k++) if (k >= 0 && k < len) { acc += src[base + k * step]; n++; }
+      for (let k = 0; k < len; k++) {
+        dst[base + k * step] = acc / n;
+        const out = k - r, inn = k + r + 1;
+        if (out >= 0) { acc -= src[base + out * step]; n--; }
+        if (inn < len) { acc += src[base + inn * step]; n++; }
+      }
+    }
+  };
+  for (let t = 0; t < 2; t++) { pass(a, b, 1, W, H, W); pass(b, a, W, H, W, 1); }
+  return a;
 }
 
 /** Draws into a canvas over the figure's <img>. Returns a teardown. */
@@ -38,7 +60,7 @@ export function squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) {
     if (!r.width || !img.naturalWidth) return;
     W = r.width; H = r.height; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    cell = isMob() ? 6 : 7;
+    cell = Math.max(10, W / COLS);
     const cols = Math.floor(W / cell), rows = Math.floor(H / cell), ox = (W - cols * cell) / 2, oy = (H - rows * cell) / 2;
     // object-fit: cover, anchored at the top so the head stays in frame
     const ir = img.naturalWidth / img.naturalHeight, cr = cols / rows;
@@ -67,13 +89,13 @@ export function squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) {
     tg.drawImage(img, sx, 0, sw, sh, ox * dpr, oy * dpr, cols * cell * dpr, rows * cell * dpr);
     const px = tg.getImageData(0, 0, PW, PH), p = px.data;
     const sum = new Float32Array(M * 4); // per cell: r, g, b, weight
-    const cpx = cell * dpr;
+    const cpx = cell * dpr, Lb = softLight(p, PW, PH, Math.max(1, Math.round(dpr)));
     for (let y = 0; y < PH; y++) {
       const warm = clamp((y / PH - .66) * 1.8, 0, .55), cy = Math.floor((y - oy * dpr) / cpx);
       for (let x = 0; x < PW; x++) {
         const o = (y * PW + x) * 4, al = p[o + 3];
         if (!al) continue;
-        const v = lift(((.2126 * p[o] + .7152 * p[o + 1] + .0722 * p[o + 2]) / 255 - lo) / span), k = Math.round(v * 255) * 3;
+        const v = lift((Lb[y * PW + x] - lo) / span), k = Math.round(v * 255) * 3;
         const w = warm * (.35 + .65 * v);
         const rr = TONE[k] * (1 - warm) + EMBER[0] * w, gg = TONE[k + 1] * (1 - warm) + EMBER[1] * w, bb = TONE[k + 2] * (1 - warm) + EMBER[2] * w;
         p[o] = rr; p[o + 1] = gg; p[o + 2] = bb;

@@ -21,24 +21,26 @@ function portraitShape(img, N) {
   const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0, w, h);
   const d = g.getImageData(0, 0, w, h).data, M = w * h;
   const raw = (i) => (.2126 * d[i * 4] + .7152 * d[i * 4 + 1] + .0722 * d[i * 4 + 2]) / 255;
-  // stretch the light over the photo's own range, so the face reads whatever the exposure
+  // stretch the light over the photo's own range, so the face reads whatever the exposure, and lift the
+  // mid-tones a little, so a face in soft shadow still fills with dots instead of leaving holes
   const seen = []; for (let i = 0; i < M; i += 3) if (d[i * 4 + 3] > 128) seen.push(raw(i));
   seen.sort((a, b) => a - b);
   const lo = seen[Math.floor(seen.length * .04)] || 0, hi = seen[Math.floor(seen.length * .97)] || 1;
-  const lum = (i) => clamp((raw(i) - lo) / (hi - lo || 1));
+  const lum = (i) => Math.pow(clamp((raw(i) - lo) / (hi - lo || 1)), .75);
   const cdf = new Float32Array(M); let acc = 0;
   for (let i = 0; i < M; i++) {
     const px = (i % w) / w - .5, py = Math.floor(i / w) / h - .5, vig = clamp(1.3 - Math.hypot(px * 1.1, py) * 1.6);
     acc += (d[i * 4 + 3] / 255) * (.1 + Math.pow(lum(i), 1.6)) * vig; cdf[i] = acc;
   }
   let s = 17; const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-  const pos = new Float32Array(N * 3), br = new Float32Array(N), S = 1.7 / h; // 1.7 units tall
+  // 1.3 units tall and raised a little: the photo is cropped close to the face, so a smaller head keeps the dots dense
+  const pos = new Float32Array(N * 3), br = new Float32Array(N), S = 1.3 / h, Y0 = .1;
   for (let k = 0; k < N; k++) {
     const u = r() * acc; let lo = 0, hi = M - 1;
     while (lo < hi) { const m = (lo + hi) >> 1; if (cdf[m] < u) lo = m + 1; else hi = m; }
     const L = lum(lo), x = (lo % w) + r() - .5, y = Math.floor(lo / w) + r() - .5;
-    pos[k * 3] = (x - w / 2) * S; pos[k * 3 + 1] = -(y - h / 2) * S; pos[k * 3 + 2] = (L - .5) * .18 + (r() - .5) * .02;
-    br[k] = .28 + 1.3 * L;
+    pos[k * 3] = (x - w / 2) * S; pos[k * 3 + 1] = -(y - h / 2) * S + Y0; pos[k * 3 + 2] = (L - .5) * .18 + (r() - .5) * .02;
+    br[k] = .34 + 1.25 * L;
   }
   return { pos, br, lines: [], gain: .9, real: N };
 }

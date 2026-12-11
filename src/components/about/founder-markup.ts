@@ -5,7 +5,7 @@ import { kitStripHTML } from "@/components/work/project-tools";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** /about: the founder's page; rendered on the server. The portrait is public/about/founder.webp (a cut-out on a transparent background). */
+/** /about: the founder's page; rendered on the server. The portrait is public/about/founder.webp (a cut-out on a transparent background, the shadows under the eyes lifted). */
 export function founderMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   const withPage = PROJECT_PAGE_SLUGS.map((s) => FEATURED_PROJECTS.find((p) => p.slug === s)!).filter(Boolean);
   const sum = (k: "parts" | "files" | "flows") => FEATURED_PROJECTS.reduce((s, p) => s + p.code[k], 0);
@@ -61,7 +61,7 @@ ${headerHTML("about")}
       <p>وبشتغل مع عملا في مصر والسعودية والإمارات.</p>
     </div>
   </div>
-  <figure class="fd-photo rv"><img src="/about/founder.webp" alt="محمد جمال" width="600" height="760" loading="lazy" decoding="async"><figcaption><b>محمد جمال</b><span>المؤسس، حلول أونلاين</span></figcaption></figure>
+  <figure class="fd-photo rv"><img src="/about/founder.webp" alt="محمد جمال" width="430" height="446" loading="lazy" decoding="async"><figcaption><b>محمد جمال</b><span>المؤسس، حلول أونلاين</span></figcaption></figure>
 </section>
 
 <!-- 3. the work, counted -->
