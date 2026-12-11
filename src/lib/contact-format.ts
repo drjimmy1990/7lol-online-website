@@ -12,5 +12,30 @@ export function normalizeContact(raw: string): string | null {
   return null;
 }
 
+/**
+ * A mobile number for the contact form: Egypt, Saudi Arabia or the UAE, written any common way
+ * (spaces, dashes, 00 or +, Arabic digits). Returns it in full international form, so the
+ * «كلّمه على واتساب» link always works. A Saudi and an Emirati local number look the same
+ * (05 and 8 digits), so a bare one asks for the country code instead of guessing.
+ */
+export function normalizePhone(raw: string): { phone: string } | { error: "format" | "country" } {
+  let s = toLatinDigits(raw.trim()).replace(/[\s\-().]/g, "");
+  if (s.startsWith("00")) s = "+" + s.slice(2);
+  const digits = s.replace(/^\+/, "");
+  if (!/^\d+$/.test(digits)) return { error: "format" };
+  if (/^201[0125]\d{8}$/.test(digits)) return { phone: "+" + digits };
+  if (/^01[0125]\d{8}$/.test(digits)) return { phone: "+2" + digits };
+  if (/^(966|971)5\d{8}$/.test(digits)) return { phone: "+" + digits };
+  if (/^0?5\d{8}$/.test(digits)) return { error: "country" };
+  return { error: "format" };
+}
+
+/** An optional email: "" when left empty, null when it is not an address. */
+export function normalizeEmail(raw: string): string | null {
+  const s = raw.trim().toLowerCase();
+  if (!s) return "";
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s) && s.length <= 160 ? s : null;
+}
+
 /** The shortest question /api/ask accepts; the widget checks it before sending. */
 export const QUESTION_MIN = 3;

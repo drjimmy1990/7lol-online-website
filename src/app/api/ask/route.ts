@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { askSchema, normalizeContact } from "@/lib/ask";
+import { askSchema, normalizeEmail, normalizePhone } from "@/lib/ask";
 import { createLead } from "@/lib/cms/repository";
 import { notifyN8n } from "@/lib/n8n-notify";
 
@@ -52,8 +52,11 @@ export async function POST(request: Request) {
   // Bots fill the hidden field. Answer as if it worked and keep nothing.
   if (website) return NextResponse.json({ ok: true }, { status: 201 });
 
-  const contact = normalizeContact(parsed.data.contact);
-  if (!contact) return NextResponse.json({ error: "contact" }, { status: 400 });
+  const phone = normalizePhone(parsed.data.contact);
+  if (!("phone" in phone)) return NextResponse.json({ error: "contact", reason: phone.error }, { status: 400 });
+  const contact = phone.phone;
+  const email = normalizeEmail(parsed.data.email ?? "");
+  if (email === null) return NextResponse.json({ error: "email" }, { status: 400 });
 
   if (limited(clientIp(request), Date.now())) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429 });
@@ -67,12 +70,12 @@ export async function POST(request: Request) {
       timeline: "-",
       name,
       contact,
-      notes: question,
+      notes: email ? `${question}\n\nالإيميل: ${email}` : question,
       locale: "ar",
     });
     void notifyN8n(process.env.N8N_ASK_WEBHOOK_URL || process.env.N8N_LEAD_WEBHOOK_URL, {
       event: "question.created",
-      question: { id: lead.id, name, contact, question, page, createdAt: lead.createdAt },
+      question: { id: lead.id, name, contact, email: email || null, question, page, createdAt: lead.createdAt },
     });
     return NextResponse.json({ ok: true }, { status: 201 });
   } catch (err) {

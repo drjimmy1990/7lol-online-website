@@ -2,58 +2,206 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { QUESTION_MIN, normalizeContact } from "@/lib/contact-format";
+import { QUESTION_MIN, normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import "./ask-widget.css";
 
-type Step = "question" | "name" | "contact" | "sending" | "done" | "failed";
+/**
+ * «اسألني»: Mohamed's face in squares on a floating button, and a chat behind it.
+ * Off (the bot isn't connected): the visitor writes a question, leaves a name and a WhatsApp number,
+ * and it lands in the leads inbox through /api/ask. Live (GET /api/chat says so): an assistant
+ * answers through /api/chat, always labelled «رد آلي», and hands the visitor to Mohamed when needed;
+ * his replies come back here, labelled «محمد».
+ */
+
+type From = "you" | "bot" | "human" | "us";
 interface Msg {
-  from: "us" | "you";
+  id: string;
+  from: From;
   text: string;
   link?: { href: string; label: string };
 }
+interface Who {
+  name: string;
+  phone: string;
+  email: string;
+}
+type Status = "bot" | "human" | "closed";
+type FieldErr = Partial<Record<"name" | "phone" | "email", string>>;
 
 const HIDDEN_ON = ["/admin", "/start"];
 const STARTERS = ["محتاج سيستم لشغلي", "عايز موقع أو تطبيق", "عندي سؤال عن مقال"];
+const SUB_OFF = "محمد بيرد عليك بنفسه";
+const SUB_LIVE = "رد على طول، ومحمد بنفسه لو احتجت";
+const HELLO_OFF = "اكتب سؤالك عن مشروعك، أو عن أي حاجة قريتها هنا، ومحمد هيرد عليك.";
+const HELLO_LIVE = "أهلاً، أنا مساعد آلي لحلول أونلاين. اسألني عن أي حاجة، ولو محتاج محمد بنفسه هوصّلك بيه.";
+const LABEL: Partial<Record<From, string>> = { bot: "رد آلي", human: "محمد" };
+const TOKEN_KEY = "ask.chat";
+const WHO_KEY = "ask.who";
+const OPENED_KEY = "ask.opened";
+const NUDGED_KEY = "ask.nudged";
 // keeps a phone number or email in its own direction inside an Arabic sentence
-const iso = (s: string) => `\u2066${s}\u2069`;
-const FIRST: Msg = { from: "us", text: "اكتب سؤالك عن مشروعك، أو عن أي حاجة قريتها هنا." };
+const iso = (s: string) => `⁦${s}⁩`;
+let uid = 0;
+const mk = (from: From, text: string, link?: Msg["link"]): Msg => ({ id: `m${++uid}`, from, text, link });
 
-const PLACEHOLDER: Record<Step, string> = {
-  question: "اكتب سؤالك…",
-  name: "اسمك",
-  contact: "رقم واتساب أو إيميل",
-  sending: "",
-  done: "",
-  failed: "",
+const store = {
+  get(k: string, session = false) {
+    try {
+      return (session ? sessionStorage : localStorage).getItem(k);
+    } catch {
+      return null;
+    }
+  },
+  set(k: string, v: string | null, session = false) {
+    try {
+      const s = session ? sessionStorage : localStorage;
+      if (v === null) s.removeItem(k);
+      else s.setItem(k, v);
+    } catch {
+      /* private mode */
+    }
+  },
 };
 
-/**
- * «عندك سؤال؟»: a small chat that takes a question, a name and a way to reply, then sends it
- * to /api/ask. People on the team answer; nothing here pretends to be an assistant.
- */
+interface Wire {
+  seq: number;
+  sender: "visitor" | "bot" | "human";
+  text: string;
+}
+const fromWire = (m: Wire): Msg => mk(m.sender === "visitor" ? "you" : m.sender, m.text);
+
 export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
   const pathname = usePathname() || "/";
+  const hidden = HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(p + "/"));
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<Step>("question");
-  const [msgs, setMsgs] = useState<Msg[]>([FIRST]);
+  const [live, setLive] = useState<boolean | null>(null);
+  const [msgs, setMsgs] = useState<Msg[]>([]);
   const [draft, setDraft] = useState("");
   const [trap, setTrap] = useState("");
-  const answers = useRef({ question: "", name: "", contact: "" });
+  const [busy, setBusy] = useState(false);
+  const [form, setForm] = useState(false); // the contact card is showing
+  const [retry, setRetry] = useState(false); // the last question didn't go through
+  const [status, setStatus] = useState<Status>("bot");
+  const [token, setToken] = useState<string | null>(null);
+  const [unread, setUnread] = useState(false);
+  const [nudge, setNudge] = useState(false);
+  const [lift, setLift] = useState(0);
+  const [away, setAway] = useState(false);
+  const [who, setWho] = useState<Who>(() => {
+    const blank = { name: "", phone: "", email: "" };
+    try {
+      return { ...blank, ...JSON.parse(store.get(WHO_KEY, true) || "{}") };
+    } catch {
+      return blank;
+    }
+  });
+  const [errs, setErrs] = useState<FieldErr>({});
+  const [pending, setPending] = useState(""); // the question waiting for the contact card (off mode)
+  const lastSeq = useRef(0);
+  const openRef = useRef(false);
+  const probing = useRef<Promise<boolean> | null>(null);
   const panelId = useId();
+  const root = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const log = useRef<HTMLDivElement>(null);
 
   const say = useCallback((...m: Msg[]) => setMsgs((list) => [...list, ...m]), []);
 
+  /* is the assistant connected? asked once, at run time (the pages are prerendered) */
+  const probe = useCallback(() => {
+    if (!probing.current) {
+      probing.current = fetch("/api/chat", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : { live: false }))
+        .then((j: { live?: boolean }) => j.live === true)
+        .catch(() => false)
+        .then((on) => {
+          setLive(on);
+          return on;
+        });
+    }
+    return probing.current;
+  }, []);
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => void probe(), 2500);
+    return () => window.clearTimeout(t);
+  }, [probe]);
+
+  /* live: bring back a conversation from an earlier visit on this device */
+  useEffect(() => {
+    if (!live) return;
+    const saved = store.get(TOKEN_KEY);
+    if (!saved) return;
+    fetch("/api/chat", { headers: { "x-chat-token": saved }, cache: "no-store" })
+      .then(async (r) => {
+        if (r.status === 404) return store.set(TOKEN_KEY, null);
+        if (!r.ok) return;
+        const j = (await r.json()) as { status: Status; messages: Wire[] };
+        setToken(saved);
+        setStatus(j.status);
+        if (j.messages.length) {
+          lastSeq.current = j.messages[j.messages.length - 1].seq;
+          setMsgs(j.messages.map(fromWire));
+        }
+      })
+      .catch(() => {});
+  }, [live]);
+
+  /* live, after the handoff: look for Mohamed's replies (often while open, rarely while closed) */
+  useEffect(() => {
+    if (!live || status !== "human" || !token) return;
+    let timer = 0;
+    let stop = false;
+    const tick = async () => {
+      if (!document.hidden) {
+        try {
+          const r = await fetch(`/api/chat?after=${lastSeq.current}`, { headers: { "x-chat-token": token }, cache: "no-store" });
+          if (r.status === 404) {
+            store.set(TOKEN_KEY, null);
+            setToken(null);
+            return;
+          }
+          if (r.ok) {
+            const j = (await r.json()) as { status: Status; messages: Wire[] };
+            const fresh = j.messages.filter((m) => m.seq > lastSeq.current);
+            if (fresh.length) {
+              lastSeq.current = fresh[fresh.length - 1].seq;
+              const theirs = fresh.filter((m) => m.sender !== "visitor");
+              if (theirs.length) {
+                say(...theirs.map(fromWire));
+                if (!openRef.current) setUnread(true);
+              }
+            }
+            if (j.status !== "human") setStatus(j.status);
+          }
+        } catch {
+          /* try again next tick */
+        }
+      }
+      if (!stop) timer = window.setTimeout(tick, openRef.current ? 4000 : 30000);
+    };
+    timer = window.setTimeout(tick, open ? 4000 : 30000);
+    return () => {
+      stop = true;
+      window.clearTimeout(timer);
+    };
+  }, [live, status, token, open, say]);
+
   useEffect(() => {
     log.current?.scrollTo({ top: log.current.scrollHeight });
-  }, [msgs, step]);
+  }, [msgs, form, busy]);
 
   useEffect(() => {
     if (!open) return;
+    store.set(OPENED_KEY, "1");
+    void probe();
     // a phone keyboard would cover the conversation, so only fine pointers get the focus
-    if (window.matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true });
+    if (window.matchMedia("(pointer: fine)").matches && !form) input.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setOpen(false);
@@ -62,110 +210,298 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, step]);
+  }, [open, form, probe]);
 
-  if (HIDDEN_ON.some((p) => pathname === p || pathname.startsWith(p + "/"))) return null;
+  /* keep the launcher off whatever is under it: lift it above, or step aside when there's no room */
+  useEffect(() => {
+    if (hidden) return;
+    let raf = 0;
+    let cur = 0;
+    const HIT = "a, button, input, select, textarea, [role='button'], .chapter";
+    // the top edge of the highest link or button the launcher's box would cover, lifted by dy
+    const blockerTop = (rest: DOMRect, dy: number) => {
+      const t = rest.top - dy - 6, btm = rest.bottom - dy + 6, l = rest.left - 6, rr = rest.right + 6;
+      let top = Infinity;
+      for (const el of document.querySelectorAll(HIT)) {
+        if (root.current?.contains(el)) continue;
+        const box = el.getBoundingClientRect();
+        if (!box.width || !box.height || box.bottom <= t || box.top >= btm || box.right <= l || box.left >= rr) continue;
+        // a link that wraps is several boxes, one per line; check each
+        for (const r of el.getClientRects()) {
+          if (!r.width || !r.height || r.bottom <= t || r.top >= btm || r.right <= l || r.left >= rr) continue;
+          // only if it is really there to tap: on screen at that spot, not hidden or covered
+          const x = (Math.max(r.left, l) + Math.min(r.right, rr)) / 2, y = (Math.max(r.top, t) + Math.min(r.bottom, btm)) / 2;
+          const at = document.elementsFromPoint(x, y).find((e) => !root.current?.contains(e));
+          if (at && (at === el || el.contains(at))) top = Math.min(top, box.top);
+        }
+      }
+      return top;
+    };
+    const check = () => {
+      raf = 0;
+      const fab = launcher.current, host = root.current;
+      if (!fab || !host || openRef.current) return;
+      // where the launcher sits with no lift, from its fixed position (the lift is a transform, and
+      // mid-transition the box is somewhere in between)
+      const r = fab.getBoundingClientRect(), h = fab.offsetHeight;
+      const rest = new DOMRect(r.left, innerHeight - parseFloat(getComputedStyle(host).bottom) - h, r.width, h);
+      let want = 0;
+      for (let k = 0; k < 4; k++) {
+        const top = blockerTop(rest, want);
+        if (top === Infinity) break;
+        want = rest.bottom - top + 12;
+      }
+      const gone = want > innerHeight * 0.45;
+      const next = gone ? 0 : Math.round(want);
+      if (next !== cur) {
+        cur = next;
+        setLift(next);
+      }
+      setAway(gone);
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(check);
+    };
+    kick();
+    window.addEventListener("scroll", kick, { passive: true });
+    window.addEventListener("resize", kick);
+    const every = window.setInterval(kick, 1500);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", kick);
+      window.removeEventListener("resize", kick);
+      window.clearInterval(every);
+    };
+  }, [hidden, pathname]);
 
-  async function send() {
-    const a = answers.current;
-    setStep("sending");
+  /* one small nudge per visitor, once they've scrolled a little */
+  useEffect(() => {
+    if (hidden || store.get(NUDGED_KEY) || store.get(OPENED_KEY)) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const onScroll = () => {
+      if (scrollY < innerHeight * 0.35) return;
+      window.removeEventListener("scroll", onScroll);
+      store.set(NUDGED_KEY, "1");
+      setNudge(true);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [hidden]);
+
+  if (hidden) return null;
+
+  const question = pending || [...msgs].reverse().find((m) => m.from === "you")?.text || "";
+  const waHref = whatsapp ? `${whatsapp}?text=${encodeURIComponent(question)}` : null;
+
+  function toggle(next: boolean) {
+    setOpen(next);
+    if (next) {
+      setNudge(false);
+      setUnread(false);
+    }
+  }
+
+  function remember(w: Who) {
+    setWho(w);
+    store.set(WHO_KEY, JSON.stringify(w), true);
+  }
+
+  async function sendQuestion(q: string, w: Who) {
+    setBusy(true);
+    setRetry(false);
     try {
       const res = await fetch("/api/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...a, page: pathname, website: trap }),
+        body: JSON.stringify({ question: q, name: w.name, contact: w.phone, email: w.email, page: pathname, website: trap }),
       });
       if (res.ok) {
-        say({ from: "us", text: `وصل سؤالك. هنرد عليك على ${iso(a.contact)} في أقرب وقت.` });
-        setStep("done");
+        setPending("");
+        say(mk("us", `وصل سؤالك. محمد هيرد عليك على ${iso(w.phone)} في أقرب وقت.`));
         return;
       }
       if (res.status === 429) {
-        say({ from: "us", text: "بعتّ أسئلة كتير ورا بعض. استنى شوية وجرّب تاني." });
-        setStep("done");
+        say(mk("us", "بعتّ أسئلة كتير ورا بعض. استنى شوية وجرّب تاني."));
         return;
       }
       throw new Error(String(res.status));
     } catch {
-      const wa = whatsapp
-        ? { href: `${whatsapp}?text=${encodeURIComponent(a.question)}`, label: "ابعته على الواتساب" }
-        : undefined;
-      say({ from: "us", text: "السؤال موصلش، فيه مشكلة عندنا. جرّب تاني بعد شوية.", link: wa });
-      setStep("failed");
+      setRetry(true);
+      say(
+        mk(
+          "us",
+          "السؤال موصلش، فيه مشكلة عندنا. جرّب تاني بعد شوية.",
+          whatsapp ? { href: `${whatsapp}?text=${encodeURIComponent(q)}`, label: "ابعته على الواتساب" } : undefined,
+        ),
+      );
+    } finally {
+      setBusy(false);
     }
+  }
+
+  async function sendLive(text: string) {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "x-chat-token": token } : {}) },
+        body: JSON.stringify({ text, page: pathname, website: trap }),
+      });
+      if (res.status === 429) {
+        say(mk("us", "بعتّ رسايل كتير ورا بعض. استنى شوية وجرّب تاني."));
+        return;
+      }
+      if (!res.ok) throw new Error(String(res.status));
+      const j = (await res.json()) as {
+        live?: boolean;
+        token?: string;
+        seq?: number;
+        replySeq?: number;
+        reply?: string;
+        handoff?: boolean;
+        fallback?: boolean;
+        status?: Status;
+      };
+      if (j.live === false) {
+        // the assistant was switched off since the page loaded: back to the plain question
+        setLive(false);
+        offQuestion(text);
+        return;
+      }
+      if (j.token && j.token !== token) {
+        setToken(j.token);
+        store.set(TOKEN_KEY, j.token);
+      }
+      lastSeq.current = Math.max(lastSeq.current, j.seq ?? 0, j.replySeq ?? 0);
+      if (j.status) setStatus(j.status);
+      if (j.reply) say(mk("bot", j.reply));
+      if (j.handoff) {
+        say(
+          mk(
+            "us",
+            j.fallback
+              ? "مش قادر أرد دلوقتي. سيب اسمك ورقمك، ومحمد هيرد عليك بنفسه."
+              : "محمد يقدر يكمّل معاك بنفسه. سيب اسمك ورقمك، وهو هيرد عليك هنا أو على الواتساب.",
+          ),
+        );
+        setForm(true);
+      }
+    } catch {
+      say(mk("us", "الرسالة موصلتش، فيه مشكلة عندنا. جرّب تاني بعد شوية."));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function offQuestion(q: string) {
+    setPending(q);
+    if (who.name && who.phone) {
+      void sendQuestion(q, who);
+      return;
+    }
+    say(mk("us", "تمام. سيب اسمك ورقمك عشان محمد يرد عليك."));
+    setForm(true);
   }
 
   function submit(text: string) {
     const value = text.trim();
-    if (!value || step === "sending" || step === "done" || step === "failed") return;
+    if (!value || busy) return;
+    if (value.length < QUESTION_MIN) {
+      say(mk("us", "اكتب سؤالك بتفاصيل أكتر شوية."));
+      return;
+    }
     setDraft("");
-    const a = answers.current;
+    say(mk("you", value));
+    if (live) void sendLive(value);
+    else offQuestion(value);
+  }
 
-    if (step === "question") {
-      if (value.length < QUESTION_MIN) {
-        say({ from: "us", text: "اكتب سؤالك بتفاصيل أكتر شوية." });
-        setDraft(value); // keep what they typed so they can add to it
-        return;
-      }
-      a.question = value;
-      say({ from: "you", text: value });
-      if (a.name && a.contact) {
-        void send();
-        return;
-      }
-      say({ from: "us", text: "تمام. اسمك إيه؟" });
-      setStep("name");
+  async function submitCard(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const data = new FormData(e.currentTarget);
+    const name = String(data.get("name") || "").trim().slice(0, 80);
+    const phone = normalizePhone(String(data.get("phone") || ""));
+    const email = normalizeEmail(String(data.get("email") || ""));
+    const bad: FieldErr = {};
+    if (name.length < 2) bad.name = "اكتب اسمك.";
+    if (!("phone" in phone))
+      bad.phone =
+        phone.error === "country"
+          ? `اكتب الرقم بكود البلد: ${iso("+966")} للسعودية أو ${iso("+971")} للإمارات.`
+          : "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك.";
+    if (email === null) bad.email = "الإيميل ده مش مظبوط، أو سيبه فاضي.";
+    setErrs(bad);
+    if (Object.keys(bad).length || !("phone" in phone) || email === null) return;
+    const w = { name, phone: phone.phone, email };
+    remember(w);
+
+    if (!live) {
+      setForm(false);
+      await sendQuestion(question, w);
       return;
     }
-    if (step === "name") {
-      if (value.length < 2) {
-        say({ from: "us", text: "اكتب اسمك، حرفين على الأقل." });
-        setDraft(value); // keep what they typed so they can add to it
+    setBusy(true);
+    try {
+      const res = await fetch("/api/chat/handoff", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(token ? { "x-chat-token": token } : {}) },
+        body: JSON.stringify({ name: w.name, phone: w.phone, email: w.email, page: pathname, website: trap }),
+      });
+      if (res.status === 429) {
+        say(mk("us", "بعتّ كتير ورا بعض. استنى شوية وجرّب تاني."));
         return;
       }
-      a.name = value.slice(0, 80);
-      say({ from: "you", text: a.name }, { from: "us", text: `أهلاً يا ${a.name}. نرد عليك فين؟ اكتب رقم واتساب أو إيميل.` });
-      setStep("contact");
-      return;
-    }
-    if (step === "contact") {
-      const contact = normalizeContact(value);
-      say({ from: "you", text: value });
-      if (!contact) {
-        say({ from: "us", text: "الرقم أو الإيميل ده مش مظبوط. اكتبه تاني." });
-        return;
+      if (!res.ok) throw new Error(String(res.status));
+      const j = (await res.json()) as { token?: string };
+      if (j.token && j.token !== token) {
+        setToken(j.token);
+        store.set(TOKEN_KEY, j.token);
       }
-      a.contact = contact;
-      void send();
+      setForm(false);
+      setStatus("human");
+      say(mk("us", `وصّلتك بمحمد. هيرد عليك هنا، أو على الواتساب على ${iso(w.phone)}.`));
+    } catch {
+      say(
+        mk(
+          "us",
+          "موصلتش لمحمد، فيه مشكلة عندنا. جرّب تاني، أو كلّمه على الواتساب.",
+          waHref ? { href: waHref, label: "كلّمه على الواتساب" } : undefined,
+        ),
+      );
+    } finally {
+      setBusy(false);
     }
   }
 
-  function another() {
-    answers.current.question = "";
-    say({ from: "us", text: "اكتب سؤالك الجديد." });
-    setStep("question");
+  function close() {
+    setOpen(false);
+    launcher.current?.focus();
   }
 
-  const busy = step === "sending";
+  const sub = live ? SUB_LIVE : SUB_OFF;
+  const avatar = (size: number) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src="/chat/face.webp" srcSet="/chat/face.webp 1x, /chat/face@2x.webp 2x" alt="" width={size} height={size} />
+  );
 
   return (
-    <div className="ask" data-open={open || undefined}>
+    <div
+      ref={root}
+      className="ask"
+      data-open={open || undefined}
+      data-away={(away && !open) || undefined}
+      style={{ "--a-lift": `${open ? 0 : lift}px` } as React.CSSProperties}
+    >
       {open && (
-        <div className="ask-panel" id={panelId} role="dialog" aria-label="اسألنا" data-lenis-prevent>
+        <div className="ask-panel" id={panelId} role="dialog" aria-label="اسأل محمد" data-lenis-prevent>
           <div className="ask-head">
+            <span className="ask-ava">{avatar(40)}</span>
             <div>
-              <b>اسألنا</b>
-              <span>بيرد عليك حد من الفريق بنفسه.</span>
+              <b>محمد جمال</b>
+              <span>{sub}</span>
             </div>
-            <button
-              type="button"
-              className="ask-x"
-              aria-label="اقفل"
-              onClick={() => {
-                setOpen(false);
-                launcher.current?.focus();
-              }}
-            >
+            <button type="button" className="ask-x" aria-label="اقفل" onClick={close}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M6 6l12 12M18 6L6 18" />
               </svg>
@@ -173,8 +509,13 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
           </div>
 
           <div className="ask-log" ref={log} aria-live="polite" data-lenis-prevent>
-            {msgs.map((m, i) => (
-              <p key={i} className={`ask-msg ${m.from}`} dir={m.from === "you" ? "auto" : undefined}>
+            <p className={`ask-msg ${live ? "bot" : "us"}`}>
+              {live && <small>{LABEL.bot}</small>}
+              {live ? HELLO_LIVE : HELLO_OFF}
+            </p>
+            {msgs.map((m) => (
+              <p key={m.id} className={`ask-msg ${m.from}`} dir={m.from === "you" ? "auto" : undefined}>
+                {LABEL[m.from] && <small>{LABEL[m.from]}</small>}
                 {m.text}
                 {m.link && (
                   <a href={m.link.href} target="_blank" rel="noopener noreferrer">
@@ -190,7 +531,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
                 <i />
               </p>
             )}
-            {step === "question" && msgs.length === 1 && (
+            {!msgs.length && !form && (
               <div className="ask-starters">
                 {STARTERS.map((s) => (
                   <button key={s} type="button" onClick={() => submit(s)}>
@@ -199,59 +540,125 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
                 ))}
               </div>
             )}
+            {form && (
+              <form className="ask-card" onSubmit={submitCard} noValidate>
+                <label>
+                  <span>اسمك</span>
+                  <input name="name" defaultValue={who.name} autoComplete="name" maxLength={80} aria-invalid={!!errs.name || undefined} />
+                  {errs.name && <em>{errs.name}</em>}
+                </label>
+                <label>
+                  <span>رقمك على الواتساب</span>
+                  <input
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    dir="ltr"
+                    defaultValue={who.phone}
+                    autoComplete="tel"
+                    maxLength={24}
+                    placeholder="01xxxxxxxxx"
+                    aria-invalid={!!errs.phone || undefined}
+                  />
+                  {errs.phone && <em>{errs.phone}</em>}
+                </label>
+                <label>
+                  <span>
+                    إيميلك <i>(لو حابب)</i>
+                  </span>
+                  <input name="email" type="email" dir="ltr" defaultValue={who.email} autoComplete="email" maxLength={160} aria-invalid={!!errs.email || undefined} />
+                  {errs.email && <em>{errs.email}</em>}
+                </label>
+                <button type="submit" className="ask-go" disabled={busy}>
+                  ابعت لمحمد
+                </button>
+                {waHref && (
+                  <a className="ask-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+                    أو كلّمنا على الواتساب على طول
+                  </a>
+                )}
+              </form>
+            )}
           </div>
 
-          {step === "done" || step === "failed" ? (
+          {live && status === "human" && waHref && (
+            <a className="ask-wa ask-wa-foot" href={waHref} target="_blank" rel="noopener noreferrer">
+              أو كمّل مع محمد على الواتساب
+            </a>
+          )}
+          {live && status !== "human" && !form && msgs.length > 0 && (
+            <div className="ask-chips">
+              <button type="button" onClick={() => setForm(true)}>
+                عايز أكلم محمد
+              </button>
+            </div>
+          )}
+          {retry && !busy ? (
             <div className="ask-foot">
-              <button type="button" className="ask-again" onClick={step === "done" ? another : () => void send()}>
-                {step === "done" ? "سؤال تاني" : "جرّب تاني"}
+              <button type="button" className="ask-again" onClick={() => void sendQuestion(question, who)}>
+                جرّب تاني
               </button>
             </div>
           ) : (
-            <form
-              className="ask-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                submit(draft);
-              }}
-            >
-              <label className="ask-sr" htmlFor={`${panelId}-in`}>
-                {PLACEHOLDER[step] || "رسالتك"}
-              </label>
-              <textarea
-                id={`${panelId}-in`}
-                ref={input}
-                rows={1}
-                value={draft}
-                disabled={busy}
-                placeholder={PLACEHOLDER[step]}
-                maxLength={step === "question" ? 1500 : 120}
-                autoComplete={step === "name" ? "name" : "off"}
-                dir="auto"
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                    e.preventDefault();
-                    submit(draft);
-                  }
+            !form && (
+              <form
+                className="ask-form"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  submit(draft);
                 }}
-              />
-              <input
-                className="ask-trap"
-                tabIndex={-1}
-                autoComplete="off"
-                aria-hidden="true"
-                name="website"
-                value={trap}
-                onChange={(e) => setTrap(e.target.value)}
-              />
-              <button type="submit" className="ask-send" aria-label="ابعت" disabled={busy || !draft.trim()}>
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M19 12H5M11 6l-6 6 6 6" />
-                </svg>
-              </button>
-            </form>
+              >
+                <label className="ask-sr" htmlFor={`${panelId}-in`}>
+                  رسالتك
+                </label>
+                <textarea
+                  id={`${panelId}-in`}
+                  ref={input}
+                  rows={1}
+                  value={draft}
+                  disabled={busy}
+                  placeholder={live ? "اكتب رسالتك…" : "اكتب سؤالك…"}
+                  maxLength={1500}
+                  autoComplete="off"
+                  dir="auto"
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                      e.preventDefault();
+                      submit(draft);
+                    }
+                  }}
+                />
+                <input
+                  className="ask-trap"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  name="website"
+                  value={trap}
+                  onChange={(e) => setTrap(e.target.value)}
+                />
+                <button type="submit" className="ask-send" aria-label="ابعت" disabled={busy || !draft.trim()}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M19 12H5M11 6l-6 6 6 6" />
+                  </svg>
+                </button>
+              </form>
+            )
           )}
+        </div>
+      )}
+
+      {nudge && !open && (
+        <div className="ask-nudge" role="status">
+          <button type="button" className="ask-nudge-t" onClick={() => toggle(true)}>
+            عندك سؤال عن مشروعك؟ اسألني هنا.
+          </button>
+          <button type="button" className="ask-nudge-x" aria-label="اقفل" onClick={() => setNudge(false)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
       )}
 
@@ -261,16 +668,19 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         className="ask-fab"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        aria-label={open ? "اقفل الشات" : undefined}
+        tabIndex={away && !open ? -1 : undefined}
+        onClick={() => toggle(!open)}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          {open ? (
-            <path d="M6 6l12 12M18 6L6 18" />
-          ) : (
-            <path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z" />
-          )}
-        </svg>
-        <span>عندك سؤال؟</span>
+        <span className="ask-ava">
+          {avatar(36)}
+          <i className="ask-on" aria-hidden="true" />
+        </span>
+        <span className="ask-fab-t">
+          <b>{open ? "اقفل" : "اسألني"}</b>
+          <small>{sub}</small>
+        </span>
+        {unread && !open && <i className="ask-badge" aria-label="محمد رد عليك" />}
       </button>
     </div>
   );
