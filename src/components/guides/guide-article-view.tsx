@@ -16,6 +16,8 @@ import {
 import { formatCmsDate } from "@/lib/cms/format";
 import { localeHref } from "@/lib/seo/config";
 
+const VIDEO_ID = /^[\w-]{6,20}$/;
+
 function resolveVideoEmbed(rawUrl: string): {
   kind: "iframe" | "video";
   src: string;
@@ -24,7 +26,10 @@ function resolveVideoEmbed(rawUrl: string): {
   const url = rawUrl.trim();
   if (!url) return null;
 
-  if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || url.startsWith("/")) {
+  // Only a file on this site or an http(s) address ever reaches a src.
+  const sitePath = /^\/(?![/\\])/.test(url);
+  if (!sitePath && !/^https?:\/\//i.test(url)) return null;
+  if (sitePath || /\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
     return { kind: "video", src: url, vertical: false };
   }
 
@@ -35,18 +40,18 @@ function resolveVideoEmbed(rawUrl: string): {
     if (host === "youtube.com" || host === "m.youtube.com") {
       if (parsed.pathname.startsWith("/shorts/")) {
         const id = parsed.pathname.split("/")[2];
-        if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}`, vertical: true };
+        if (id && VIDEO_ID.test(id)) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}`, vertical: true };
       }
       const v = parsed.searchParams.get("v");
-      if (v) return { kind: "iframe", src: `https://www.youtube.com/embed/${v}`, vertical: false };
-      if (parsed.pathname.startsWith("/embed/")) {
-        return { kind: "iframe", src: url, vertical: false };
+      if (v && VIDEO_ID.test(v)) return { kind: "iframe", src: `https://www.youtube.com/embed/${v}`, vertical: false };
+      if (parsed.pathname.startsWith("/embed/") && VIDEO_ID.test(parsed.pathname.split("/")[2] ?? "")) {
+        return { kind: "iframe", src: `https://www.youtube.com${parsed.pathname}${parsed.search}`, vertical: false };
       }
     }
 
     if (host === "youtu.be") {
       const id = parsed.pathname.replace(/^\//, "");
-      if (id) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}`, vertical: false };
+      if (VIDEO_ID.test(id)) return { kind: "iframe", src: `https://www.youtube.com/embed/${id}`, vertical: false };
     }
 
     if (host === "vimeo.com") {

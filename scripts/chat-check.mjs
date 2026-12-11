@@ -196,10 +196,15 @@ async function live() {
     assert.equal((await hook(body, { signature: "sha256=" + "0".repeat(64) })).status, 401, "badly signed");
     assert.equal((await hook(body, { ts: Date.now() - 6 * 60 * 1000 })).status, 401, "stale");
     assert.equal((await hook(body, { ts: Date.now() + 6 * 60 * 1000 })).status, 401, "from the future");
+    const once = { action: "reply", replyTo: tg, text: "مرة واحدة بس" };
+    const onceTs = Date.now();
+    assert.equal((await hook(once, { ts: onceTs })).status, 200, "a signed call works the first time");
+    assert.equal((await hook(once, { ts: onceTs })).status, 401, "the same signed call sent again is refused");
     const after6 = await call("GET", "/api/chat", { token });
     assert.ok(!after6.j.messages.some((m) => m.text === "مزوّر"), "none of them changed anything");
+    assert.equal(after6.j.messages.filter((m) => m.text === "مرة واحدة بس").length, 1, "the replay added nothing");
     assert.equal((await call("GET", "/api/chat", { token: "f".repeat(32) })).status, 404, "an unknown token");
-    pass("6  unsigned, badly signed and stale hook calls get 401");
+    pass("6  unsigned, badly signed, stale and replayed hook calls get 401");
 
     // 7
     const t0 = Date.now();
