@@ -2,40 +2,13 @@ import { NextResponse } from "next/server";
 import { askSchema, normalizeEmail, normalizePhone } from "@/lib/ask";
 import { createLead } from "@/lib/cms/repository";
 import { notifyN8n } from "@/lib/n8n-notify";
+import { clientIp, rateLimiter } from "@/lib/rate-limit";
 
 // Questions from the chat widget. Kept in the leads inbox (track "question") and sent to n8n as
 // `question.created`, which can forward them to Telegram.
 
-const WINDOW_MS = 10 * 60 * 1000;
-const PER_IP = 5; // questions per visitor per window
-const OVERALL = 60; // questions from everyone per window, so a flood can't bury the inbox
-const hits = new Map<string, number[]>();
-let overall: number[] = [];
-
-/** The client address. Nginx overwrites X-Real-IP with the connecting address; X-Forwarded-For's
- *  rightmost entry is the one our proxy added. The leftmost entries are whatever the client sent. */
-function clientIp(request: Request): string {
-  const real = request.headers.get("x-real-ip")?.trim();
-  if (real) return real;
-  const chain = request.headers.get("x-forwarded-for")?.split(",").map((s) => s.trim()).filter(Boolean);
-  return chain?.length ? chain[chain.length - 1] : "local";
-}
-
-function limited(ip: string, now: number): boolean {
-  overall = overall.filter((t) => now - t < WINDOW_MS);
-  const mine = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (mine.length >= PER_IP || overall.length >= OVERALL) {
-    hits.set(ip, mine);
-    return true;
-  }
-  mine.push(now);
-  overall.push(now);
-  hits.set(ip, mine);
-  if (hits.size > 5000) {
-    for (const [k, v] of hits) if (!v.some((t) => now - t < WINDOW_MS)) hits.delete(k);
-  }
-  return false;
-}
+// 5 questions per visitor and 60 from everyone per 10 minutes, so a flood can't bury the inbox
+const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5, overall: 60 });
 
 export async function POST(request: Request) {
   let body: unknown;

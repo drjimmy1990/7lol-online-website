@@ -1,0 +1,25 @@
+// npx tsx scripts/test-rate-limit.ts
+import assert from "node:assert/strict";
+import { clientIp, rateLimiter } from "../src/lib/rate-limit";
+
+const MIN = 60_000;
+const a = rateLimiter({ windowMs: 10 * MIN, perIp: 5, overall: 60 });
+const b = rateLimiter({ windowMs: 10 * MIN, perIp: 5, overall: 60 });
+const t0 = 1_000_000;
+
+for (let i = 0; i < 5; i++) assert.equal(a("1.1.1.1", t0 + i), false, `call ${i + 1} passes`);
+assert.equal(a("1.1.1.1", t0 + 5), true, "the 6th call from one address is limited");
+assert.equal(a("2.2.2.2", t0 + 6), false, "another address still passes");
+assert.equal(b("1.1.1.1", t0 + 7), false, "a second limiter keeps its own count");
+assert.equal(a("1.1.1.1", t0 + 10 * MIN + 5), false, "the window moves on");
+
+const flood = rateLimiter({ windowMs: MIN, perIp: 100, overall: 3 });
+for (let i = 0; i < 3; i++) assert.equal(flood(`10.0.0.${i}`, t0), false);
+assert.equal(flood("10.0.0.9", t0), true, "the overall cap stops a flood from many addresses");
+
+const req = (h: Record<string, string>) => new Request("http://x/", { headers: h });
+assert.equal(clientIp(req({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1, 8.8.8.8" })), "9.9.9.9");
+assert.equal(clientIp(req({ "x-forwarded-for": "1.1.1.1, 8.8.8.8" })), "8.8.8.8", "the proxy's entry, not the client's");
+assert.equal(clientIp(req({})), "local");
+
+console.log("rate-limit: all passed");
