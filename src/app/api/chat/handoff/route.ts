@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import { createLead } from "@/lib/cms/repository";
-import { chatEvent } from "@/lib/chat/n8n";
+import { chatEvent, chatLive } from "@/lib/chat/n8n";
 import { createConversation, findConversationByToken, listMessages, updateConversation } from "@/lib/chat/store";
 import type { ChatConversation, ChatSender } from "@/lib/chat/types";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
@@ -14,7 +14,8 @@ import { clientIp, rateLimiter } from "@/lib/rate-limit";
  */
 export const dynamic = "force-dynamic";
 
-const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5 });
+// 5 per visitor and 60 from everyone per 10 minutes, so many addresses can't flood the inbox
+const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5, overall: 60 });
 const NO_STORE = { "Cache-Control": "no-store" };
 const LABEL: Record<ChatSender, string> = { visitor: "زائر", bot: "رد آلي", human: "محمد" };
 
@@ -29,6 +30,9 @@ const schema = z.object({
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
 
 export async function POST(request: Request) {
+  // off means phase 1: the widget sends questions to /api/ask, and nothing is stored here
+  if (!chatLive()) return json({ live: false }, 409);
+
   let body: unknown;
   try {
     body = await request.json();

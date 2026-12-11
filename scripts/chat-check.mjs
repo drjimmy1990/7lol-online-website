@@ -227,6 +227,15 @@ async function off() {
   const after = fs.existsSync(file) ? fs.statSync(file).mtimeMs : null;
   assert.equal(after, before, "nothing was stored");
   pass("8  off: GET and POST say { live: false } and nothing is stored");
+  const leads = path.join(process.cwd(), "data", "cms-store.json");
+  const leadCount = () => (fs.existsSync(leads) ? JSON.parse(fs.readFileSync(leads, "utf8")).leads?.length ?? 0 : 0);
+  const n0 = leadCount();
+  const ho = await call("POST", "/api/chat/handoff", { body: { name: "تجربة", phone: "01012345678", page: "/" } });
+  assert.equal(ho.status, 409);
+  assert.deepEqual(ho.j, { live: false });
+  assert.equal(leadCount(), n0, "no lead");
+  assert.equal(fs.existsSync(file) ? fs.statSync(file).mtimeMs : null, before, "no conversation");
+  pass("8c off: a handoff is refused and nothing is stored");
   const raw = JSON.stringify({ action: "close", conversationId: crypto.randomUUID(), ts: Date.now() });
   const h = await call("POST", "/api/chat/hook", { body: raw, headers: { "x-7lol-signature": sign(raw) } });
   assert.equal(h.status, 401);

@@ -258,6 +258,9 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         setLift(next);
       }
       setAway(gone);
+      // the nudge is wider than the launcher: if it lands on a link or a button, it goes
+      const tip = host.querySelector(".ask-nudge");
+      if (tip && (gone || blockerTop(tip.getBoundingClientRect(), 0) !== Infinity)) setNudge(false);
     };
     // at most every 150 ms while scrolling (and once more after it stops): on a slow phone one check
     // can take several milliseconds, too much for every frame, and the lift eases in over 0.35 s anyway
@@ -286,14 +289,20 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
   useEffect(() => {
     if (hidden || store.get(NUDGED_KEY) || store.get(OPENED_KEY)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let gone = 0;
     const onScroll = () => {
       if (scrollY < innerHeight * 0.35) return;
       window.removeEventListener("scroll", onScroll);
       store.set(NUDGED_KEY, "1");
       setNudge(true);
+      // it says its line and goes; it never stays over the page
+      gone = window.setTimeout(() => setNudge(false), 8000);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.clearTimeout(gone);
+    };
   }, [hidden]);
 
   if (hidden) return null;
@@ -458,6 +467,14 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
       });
       if (res.status === 429) {
         say(mk("us", "بعتّ كتير ورا بعض. استنى شوية وجرّب تاني."));
+        return;
+      }
+      if (res.status === 409) {
+        // the assistant was switched off since the page loaded: the question goes to /api/ask instead
+        setLive(false);
+        setForm(false);
+        if (question.trim().length >= QUESTION_MIN) await sendQuestion(question, w);
+        else say(mk("us", "اكتب سؤالك هنا، ومحمد هيرد عليك."));
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
