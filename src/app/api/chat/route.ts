@@ -4,6 +4,7 @@ import { askBot, chatEvent, chatLive } from "@/lib/chat/n8n";
 import { addMessage, createConversation, findConversationByToken, listMessages, updateConversation } from "@/lib/chat/store";
 import type { ChatConversation } from "@/lib/chat/types";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
+import { readJsonBody } from "@/lib/request-body";
 
 /**
  * The site chat. GET without a token: is the assistant on? GET with `x-chat-token`: the
@@ -16,9 +17,10 @@ export const dynamic = "force-dynamic";
 
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_AI_TURNS = 6;
-// polling every 4 s with the panel open is 150 calls per 10 minutes, so this leaves room
-const readLimited = rateLimiter({ windowMs: WINDOW_MS, perIp: 240 });
-const sendLimited = rateLimiter({ windowMs: WINDOW_MS, perIp: 20, overall: 300 });
+// Roomy on purpose: many phones share one address. Polling every 4 s with the panel open is 150
+// reads per 10 minutes, so 1200 covers several visitors behind one address.
+const readLimited = rateLimiter({ windowMs: WINDOW_MS, perIp: 1200 });
+const sendLimited = rateLimiter({ windowMs: WINDOW_MS, perIp: 60, overall: 1000 });
 const NO_STORE = { "Cache-Control": "no-store" };
 
 const sendSchema = z.object({
@@ -50,12 +52,9 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   if (!chatLive()) return json({ live: false });
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "bad_request" }, 400);
-  }
+  const read = await readJsonBody(request, 16 * 1024);
+  if (!read.ok) return json({ error: "bad_request" }, read.status);
+  const body = read.value;
   const parsed = sendSchema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid" }, 400);
   const { text, page, website } = parsed.data;

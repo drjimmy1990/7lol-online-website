@@ -6,6 +6,7 @@ import { chatEvent, chatLive } from "@/lib/chat/n8n";
 import { createConversation, findConversationByToken, listMessages, updateConversation } from "@/lib/chat/store";
 import type { ChatConversation, ChatSender } from "@/lib/chat/types";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
+import { readJsonBody } from "@/lib/request-body";
 
 /**
  * The visitor asks for Mohamed himself: leaves a name, a WhatsApp number and maybe an email.
@@ -14,8 +15,9 @@ import { clientIp, rateLimiter } from "@/lib/rate-limit";
  */
 export const dynamic = "force-dynamic";
 
-// 5 per visitor and 60 from everyone per 10 minutes, so many addresses can't flood the inbox
-const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5, overall: 60 });
+// 20 per address and 300 from everyone per 10 minutes: roomy for phones sharing an address,
+// while many addresses still can't flood the inbox
+const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 20, overall: 300 });
 const NO_STORE = { "Cache-Control": "no-store" };
 const LABEL: Record<ChatSender, string> = { visitor: "زائر", bot: "رد آلي", human: "محمد" };
 
@@ -33,12 +35,9 @@ export async function POST(request: Request) {
   // off means phase 1: the widget sends questions to /api/ask, and nothing is stored here
   if (!chatLive()) return json({ live: false }, 409);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: "bad_request" }, 400);
-  }
+  const read = await readJsonBody(request, 16 * 1024);
+  if (!read.ok) return json({ error: "bad_request" }, read.status);
+  const body = read.value;
   const parsed = schema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid" }, 400);
   const { name, page, website } = parsed.data;

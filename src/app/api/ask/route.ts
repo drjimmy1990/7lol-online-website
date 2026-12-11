@@ -3,20 +3,19 @@ import { askSchema, normalizeEmail, normalizePhone } from "@/lib/ask";
 import { createLead } from "@/lib/cms/repository";
 import { notifyN8n } from "@/lib/n8n-notify";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
+import { readJsonBody } from "@/lib/request-body";
 
 // Questions from the chat widget. Kept in the leads inbox (track "question") and sent to n8n as
 // `question.created`, which can forward them to Telegram.
 
-// 5 questions per visitor and 60 from everyone per 10 minutes, so a flood can't bury the inbox
-const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5, overall: 60 });
+// 20 questions per address and 300 from everyone per 10 minutes: roomy, since many phones in
+// Egypt share one address, but a flood still can't bury the inbox
+const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 20, overall: 300 });
 
 export async function POST(request: Request) {
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "bad_request" }, { status: 400 });
-  }
+  const read = await readJsonBody(request, 16 * 1024);
+  if (!read.ok) return NextResponse.json({ error: "bad_request" }, { status: read.status });
+  const body = read.value;
 
   const parsed = askSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400 });
