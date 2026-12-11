@@ -9,9 +9,9 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const EMBER = [255, 98, 40];
 const COLS = 25; // big squares: the card is always 25 across, whatever its width
 const GAP = .18, MINF = .45; // a bright square fills 82% of its cell, a dark one 45%
-// a little more contrast, with a floor under the darks so they stay warm brown, never black
-// (the shadows under the eyes are already lifted in the photo itself)
-const FLOOR = .1, lift = (v) => FLOOR + (1 - FLOOR) * clamp(.5 + (v - .5) * 1.2);
+// a floor under the darks so they stay warm brown, never black, and a soft knee over the highlights
+// so the lit side of the face keeps its shading instead of going flat cream
+const FLOOR = .1, KNEE = .6, lift = (v) => { v = clamp(v); if (v > KNEE) v = KNEE + (v - KNEE) * .65; return FLOOR + (1 - FLOOR) * v; };
 // brightness 0..255 → warm brown, light brown, cream
 const STOPS = [[0, 40, 24, 16], [.38, 128, 80, 56], [.74, 226, 200, 180], [1, 248, 238, 225]];
 const TONE = new Uint8ClampedArray(256 * 3);

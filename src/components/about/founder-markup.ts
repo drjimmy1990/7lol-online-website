@@ -5,9 +5,8 @@ import { kitStripHTML } from "@/components/work/project-tools";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** /about: the founder's page; rendered on the server. The dots portrait is drawn from public/about/founder-dots.webp
- *  (the photo as it is, cut out on a transparent background); the «أنا مين» squares use public/about/founder.webp
- *  (the same photo with the shadows under the eyes lifted). */
+/** /about: the founder's page; rendered on the server. The dots portrait and the «أنا مين» squares are both drawn
+ *  from public/about/founder-dots.webp (the photo as it is, cut out on a transparent background). */
 export function founderMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   const withPage = PROJECT_PAGE_SLUGS.map((s) => FEATURED_PROJECTS.find((p) => p.slug === s)!).filter(Boolean);
   const sum = (k: "parts" | "files" | "flows") => FEATURED_PROJECTS.reduce((s, p) => s + p.code[k], 0);
@@ -63,7 +62,7 @@ ${headerHTML("about")}
       <p>وبشتغل مع عملا في مصر والسعودية والإمارات.</p>
     </div>
   </div>
-  <figure class="fd-photo rv"><img src="/about/founder.webp" alt="محمد جمال" width="430" height="446" loading="lazy" decoding="async"><figcaption><b>محمد جمال</b><span>المؤسس، حلول أونلاين</span></figcaption></figure>
+  <figure class="fd-photo rv"><img src="/about/founder-dots.webp" alt="محمد جمال" width="430" height="446" loading="lazy" decoding="async"><figcaption><b>محمد جمال</b><span>المؤسس، حلول أونلاين</span></figcaption></figure>
 </section>
 
 <!-- 3. the work, counted -->
