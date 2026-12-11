@@ -1,4 +1,7 @@
 import {
+  bigint,
+  bigserial,
+  char,
   index,
   integer,
   jsonb,
@@ -7,6 +10,7 @@ import {
   timestamp,
   uniqueIndex,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 export const posts = pgTable(
@@ -113,4 +117,44 @@ export const leads = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [index("leads_status_created_idx").on(table.status, table.createdAt)],
+);
+
+/* The site chat. Created by the chat store itself (src/lib/chat/store.ts), not the CMS bootstrap;
+   keep the two in step. The visitor's token is never stored, only its sha256. */
+export const chatConversations = pgTable(
+  "chat_conversations",
+  {
+    id: uuid("id").primaryKey(),
+    tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+    name: text("name").notNull().default(""),
+    contact: text("contact").notNull().default(""),
+    email: text("email").notNull().default(""),
+    page: text("page").notNull().default("/"),
+    status: varchar("status", { length: 8 }).notNull().default("bot"), // bot | human | closed
+    leadId: uuid("lead_id"),
+    telegramMessageId: bigint("telegram_message_id", { mode: "number" }),
+    aiTurns: integer("ai_turns").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    lastAt: timestamp("last_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index("chat_conversations_tg_idx").on(table.telegramMessageId)],
+);
+
+export const chatMessages = pgTable(
+  "chat_messages",
+  {
+    id: uuid("id").primaryKey(),
+    seq: bigserial("seq", { mode: "number" }).notNull().unique(),
+    conversationId: uuid("conversation_id")
+      .notNull()
+      .references(() => chatConversations.id, { onDelete: "cascade" }),
+    sender: varchar("sender", { length: 8 }).notNull(), // visitor | bot | human
+    text: text("text").notNull(),
+    telegramMessageId: bigint("telegram_message_id", { mode: "number" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("chat_messages_conv_seq_idx").on(table.conversationId, table.seq),
+    index("chat_messages_tg_idx").on(table.telegramMessageId),
+  ],
 );
