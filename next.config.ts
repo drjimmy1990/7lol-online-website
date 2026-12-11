@@ -1,17 +1,18 @@
 import type { NextConfig } from "next";
 
 // What pages may load: this site, YouTube and Vimeo frames for lab articles, and https images (a
-// post's cover may live elsewhere, which the post validator allows). Scripts
-// keep 'unsafe-inline' because Next's own bootstrap scripts are inline; nonces instead would make
-// every page render per request. Development needs eval and the hot-reload socket, so it goes
+// post's cover may live elsewhere, which the post validator allows), plus Cloudflare Web Analytics,
+// whose beacon script Cloudflare adds to each page and which reports to cloudflareinsights.com.
+// Scripts keep 'unsafe-inline' because Next's own bootstrap scripts are inline; nonces instead would
+// make every page render per request. Development needs eval and the hot-reload socket, so it goes
 // without.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://cloudflareinsights.com",
   "media-src 'self' https:",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
   "object-src 'none'",
