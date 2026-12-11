@@ -5,7 +5,9 @@ import { kitStripHTML } from "@/components/work/project-tools";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
-/** /about: the founder's page; rendered on the server. The portrait is public/about/founder.webp (a cut-out on a transparent background, the shadows under the eyes lifted). */
+/** /about: the founder's page; rendered on the server. The dots portrait is drawn from public/about/founder-dots.webp
+ *  (the photo as it is, cut out on a transparent background); the «أنا مين» squares use public/about/founder.webp
+ *  (the same photo with the shadows under the eyes lifted). */
 export function founderMarkup({ whatsappHref, year }: { whatsappHref: string | null; year: number }): string {
   const withPage = PROJECT_PAGE_SLUGS.map((s) => FEATURED_PROJECTS.find((p) => p.slug === s)!).filter(Boolean);
   const sum = (k: "parts" | "files" | "flows") => FEATURED_PROJECTS.reduce((s, p) => s + p.code[k], 0);
@@ -29,7 +31,7 @@ ${headerHTML("about")}
 
 <main>
 <!-- 1. the portrait, then the work, drawn in the same dots -->
-<section class="w-hero fd-hero" id="scene" data-portrait="/about/founder.webp" aria-label="محمد جمال">
+<section class="w-hero fd-hero" id="scene" data-portrait="/about/founder-dots.webp" aria-label="محمد جمال">
   <canvas id="field" aria-hidden="true"></canvas>
   <div class="w-hero-ui fd-ui">
     <div class="fd-intro" id="fdIntro">
