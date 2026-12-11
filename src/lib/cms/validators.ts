@@ -2,6 +2,16 @@ import { z } from "zod";
 
 export const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+// A link the site puts in src or href: a path on this site ("/…", but not "//" or "/\") or an
+// http(s) address. Anything else (javascript:, data:) is refused.
+const linkSchema = z
+  .string()
+  .trim()
+  .max(2000)
+  .refine((v) => v === "" || /^\/(?![/\\])/.test(v) || /^https?:\/\//i.test(v), {
+    message: "Use a path starting with / or an http(s) link",
+  });
+
 export const postInputSchema = z.object({
   slug: z
     .string()
@@ -17,8 +27,8 @@ export const postInputSchema = z.object({
   descriptionEn: z.string().trim().min(10).max(500),
   bodyAr: z.string().trim().min(10),
   bodyEn: z.string().trim().min(10),
-  coverImageUrl: z.string().trim().nullable().optional(),
-  videoUrl: z.string().trim().nullable().optional(),
+  coverImageUrl: linkSchema.nullable().optional(),
+  videoUrl: linkSchema.nullable().optional(),
   diagramKind: z
     .enum([
       "whatsapp-flow",
@@ -82,7 +92,7 @@ export const solutionPatchSchema = solutionInputSchema.partial();
 export const leadCreateSchema = z.object({
   track: z.string().trim().min(1).max(80),
   sector: z.string().trim().min(1).max(80),
-  features: z.array(z.string().trim()).default([]),
+  features: z.array(z.string().trim().max(120)).max(30).default([]),
   timeline: z.string().trim().min(1).max(80),
   name: z.string().trim().min(2).max(120),
   contact: z.string().trim().min(3).max(160),
@@ -95,5 +105,5 @@ export const leadPatchSchema = z.object({
 });
 
 export const loginSchema = z.object({
-  password: z.string().min(1),
+  password: z.string().min(1).max(256),
 });
