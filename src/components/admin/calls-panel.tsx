@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Bell, BellOff, Bot, ExternalLink, Loader2, MessageSquare, Send, Trash2 } from "lucide-react";
+import { Bell, BellOff, Bot, ExternalLink, Loader2, MessageSquare, Phone, Send, Trash2 } from "lucide-react";
 import type { Call } from "@/lib/call/types";
 import { cn } from "@/lib/utils";
 
@@ -60,6 +60,7 @@ export function CallsPanel({
     <div className="space-y-5">
       <PushSettings />
       <AssistantSwitch />
+      <OwnerSwitch />
 
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-foreground">Calls ({calls.length})</h2>
@@ -276,6 +277,74 @@ function AssistantSwitch() {
       >
         {saving ? <Loader2 className="size-3.5 animate-spin" /> : null}
         {s?.aiEnabled ? "On" : "Off"}
+      </button>
+    </div>
+  );
+}
+
+/** «رد بنفسك»: option 2 rings this page and his phone only while this is on. */
+function OwnerSwitch() {
+  const [on, setOn] = React.useState<boolean | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    let live = true;
+    fetch("/api/admin/calls/settings", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: CallSettingsState) => live && setOn(j.ownerAvailable))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const toggle = async () => {
+    if (on === null) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const res = await fetch("/api/admin/calls/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerAvailable: !on }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setOn(((await res.json()) as CallSettingsState).ownerAvailable);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+      <Phone className="size-4 text-primary" />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="text-sm font-medium text-foreground">Take live calls (option 2)</p>
+        <p className="text-xs text-muted-foreground">
+          {on === null
+            ? failed
+              ? "Couldn't read the setting."
+              : "Checking…"
+            : on
+              ? "On: while an admin page is open, or this phone gets notifications, visitors can ring you. One call at a time, not recorded. No answer in 35 seconds: they leave a voice message."
+              : "Off: option 2 isn't shown; visitors leave a voice message."}
+        </p>
+        {on !== null && failed && <p className="text-xs text-destructive">Couldn&apos;t save. Try again.</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={on ?? false}
+        aria-label="Take live calls"
+        disabled={on === null || saving}
+        onClick={() => void toggle()}
+        className={cn(btn, on && "border-emerald-accent/50 text-emerald-accent")}
+      >
+        {saving ? <Loader2 className="size-3.5 animate-spin" /> : null}
+        {on ? "On" : "Off"}
       </button>
     </div>
   );

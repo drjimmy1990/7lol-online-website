@@ -19,6 +19,7 @@ import { PostsManager } from "@/components/admin/posts-manager";
 import { MediaLibrary } from "@/components/admin/media-library";
 import { LeadsInbox } from "@/components/admin/leads-inbox";
 import { CallsPanel } from "@/components/admin/calls-panel";
+import { LiveCallDock } from "@/components/admin/live-call";
 import type { Call } from "@/lib/call/types";
 import type { CmsLead, CmsMediaAsset, CmsPost } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
@@ -270,6 +271,8 @@ export function AdminDashboard({
 
   return (
     <section dir="ltr" className="w-full bg-background py-10 text-foreground sm:py-14">
+      {/* live calls ring on every admin tab while it's open */}
+      <LiveCallDock />
       <div className="mx-auto max-w-6xl space-y-6 px-6">
         {/* Top Studio Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-border bg-card p-5">
