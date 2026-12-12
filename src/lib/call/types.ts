@@ -32,6 +32,9 @@ export type CallPatch = Partial<
   Pick<
     Call,
     | "status"
+    | "name"
+    | "contact"
+    | "email"
     | "leadId"
     | "voicemailPath"
     | "voicemailMime"
@@ -44,6 +47,13 @@ export type CallPatch = Partial<
     | "durationSeconds"
   >
 >;
+
+/** Mohamed's switches in the Calls tab: the assistant, and taking live calls himself. */
+export interface CallSettings {
+  aiEnabled: boolean;
+  ownerAvailable: boolean;
+}
+export type CallSettingKey = "ai_enabled" | "owner_available";
 
 /** A browser that asked to get Mohamed's call notifications (Web Push). */
 export interface PushSub {

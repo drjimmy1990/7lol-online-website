@@ -12,7 +12,7 @@ export const STALE_MS = 30 * 60 * 1000;
 const EVERY_MS = 5 * 60 * 1000;
 
 export async function sweepStaleCalls(now = new Date()): Promise<number> {
-  const open = await staleStartedCalls(new Date(now.getTime() - STALE_MS));
+  const open = await staleStartedCalls(new Date(now.getTime() - STALE_MS), "voicemail");
   let ended = 0;
   for (const call of open) {
     // the conditional update decides: a call ended meanwhile by its beacon or upload is skipped

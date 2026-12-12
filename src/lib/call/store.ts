@@ -1,12 +1,12 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
-import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
-import { calls, pushSubscriptions } from "@/db/schema";
-import type { Call, CallKind, CallPatch, CallStatus, PushSub } from "./types";
+import { calls, callSettings, pushSubscriptions } from "@/db/schema";
+import type { Call, CallKind, CallPatch, CallSettingKey, CallSettings, CallStatus, PushSub } from "./types";
 
 /**
  * Where «كلّمنا» keeps its calls and the browsers that get Mohamed's call notifications: Postgres
@@ -31,6 +31,9 @@ const textOrNull = (s: string | null, n: number) => (s === null ? null : clip(s,
 function clean(patch: CallPatch): CallPatch {
   const out: CallPatch = {};
   if (patch.status !== undefined) out.status = patch.status;
+  if (patch.name !== undefined) out.name = clip(patch.name, MAX.name);
+  if (patch.contact !== undefined) out.contact = clip(patch.contact, MAX.contact);
+  if (patch.email !== undefined) out.email = clip(patch.email, MAX.email);
   if (patch.leadId !== undefined) out.leadId = patch.leadId && isUuid(patch.leadId) ? patch.leadId : null;
   if (patch.voicemailPath !== undefined) out.voicemailPath = textOrNull(patch.voicemailPath, MAX.path);
   if (patch.voicemailMime !== undefined) out.voicemailMime = textOrNull(patch.voicemailMime, MAX.mime);
@@ -81,6 +84,13 @@ function ensureCallTables(db: Db): Promise<void> {
       await db.execute(
         sql`CREATE UNIQUE INDEX IF NOT EXISTS calls_provider_conv_idx ON calls (provider_conversation_id) WHERE provider_conversation_id IS NOT NULL`,
       );
+      await db.execute(sql`
+        CREATE TABLE IF NOT EXISTS call_settings (
+          key text PRIMARY KEY,
+          value text NOT NULL,
+          updated_at timestamptz NOT NULL DEFAULT now()
+        )
+      `);
       await db.execute(sql`
         CREATE TABLE IF NOT EXISTS push_subscriptions (
           endpoint text PRIMARY KEY,
@@ -143,6 +153,7 @@ interface LocalCall extends Call {
 interface LocalData {
   calls: LocalCall[];
   pushSubs: PushSub[];
+  settings: Partial<Record<CallSettingKey, string>>;
 }
 
 const localPath = () => path.join(process.cwd(), "data", "call-store.json");
@@ -153,9 +164,10 @@ async function readLocal(): Promise<LocalData> {
     return {
       calls: Array.isArray(d.calls) ? d.calls : [],
       pushSubs: Array.isArray(d.pushSubs) ? d.pushSubs : [],
+      settings: d.settings && typeof d.settings === "object" ? d.settings : {},
     };
   } catch {
-    return { calls: [], pushSubs: [] };
+    return { calls: [], pushSubs: [], settings: {} };
   }
 }
 
@@ -189,6 +201,7 @@ export async function createCall(input: {
   name: string;
   contact: string;
   email: string;
+  providerConversationId?: string | null;
 }): Promise<{ call: Call; token: string }> {
   if (!KINDS.includes(input.kind)) throw new Error(`unknown call kind: ${input.kind}`);
   const token = crypto.randomBytes(16).toString("hex");
@@ -200,6 +213,7 @@ export async function createCall(input: {
     name: clip(input.name, MAX.name),
     contact: clip(input.contact, MAX.contact),
     email: clip(input.email, MAX.email),
+    providerConversationId: input.providerConversationId ? clip(input.providerConversationId, MAX.summary) : null,
   };
   const db = await readyDb();
   if (db) {
@@ -212,7 +226,6 @@ export async function createCall(input: {
     ...values,
     status: "started",
     leadId: null,
-    providerConversationId: null,
     aiTopic: null,
     aiSummary: null,
     aiTranscript: null,
@@ -266,17 +279,17 @@ export async function listCalls(limit = 100): Promise<Call[]> {
 }
 
 /**
- * Voice-message calls still open that started before `before`, oldest first: their tab was killed
+ * Calls of one kind still open that started before `before`, oldest first: their tab was killed
  * or their beacon lost, so nothing will end them but the sweep.
  */
-export async function staleStartedCalls(before: Date, limit = 50): Promise<Call[]> {
+export async function staleStartedCalls(before: Date, kind: CallKind, limit = 50): Promise<Call[]> {
   const n = Math.min(Math.max(1, Math.floor(limit)), 200);
   const db = await readyDb();
   if (db) {
     const rows = await db
       .select()
       .from(calls)
-      .where(and(eq(calls.kind, "voicemail"), eq(calls.status, "started"), lt(calls.createdAt, before)))
+      .where(and(eq(calls.kind, kind), eq(calls.status, "started"), lt(calls.createdAt, before)))
       .orderBy(asc(calls.createdAt))
       .limit(n);
     return rows.map(fromRow);
@@ -284,7 +297,41 @@ export async function staleStartedCalls(before: Date, limit = 50): Promise<Call[
   const cutoff = before.toISOString();
   return withLocal((d) =>
     d.calls
-      .filter((c) => c.kind === "voicemail" && c.status === "started" && c.createdAt < cutoff)
+      .filter((c) => c.kind === kind && c.status === "started" && c.createdAt < cutoff)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, n)
+      .map(pub),
+  );
+}
+
+/**
+ * Ended assistant calls whose summary hasn't been fetched yet, from `since` on, oldest first. An
+ * empty summary ("") means the fetch is done and there was nothing to keep.
+ */
+export async function aiCallsAwaitingSummary(since: Date, limit = 5): Promise<Call[]> {
+  const n = Math.min(Math.max(1, Math.floor(limit)), 50);
+  const db = await readyDb();
+  if (db) {
+    const rows = await db
+      .select()
+      .from(calls)
+      .where(
+        and(
+          eq(calls.kind, "ai"),
+          eq(calls.status, "completed"),
+          isNull(calls.aiSummary),
+          isNotNull(calls.providerConversationId),
+          gte(calls.createdAt, since),
+        ),
+      )
+      .orderBy(asc(calls.createdAt))
+      .limit(n);
+    return rows.map(fromRow);
+  }
+  const from = since.toISOString();
+  return withLocal((d) =>
+    d.calls
+      .filter((c) => c.kind === "ai" && c.status === "completed" && c.aiSummary === null && c.providerConversationId && c.createdAt >= from)
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       .slice(0, n)
       .map(pub),
@@ -329,6 +376,39 @@ export async function updateCall(id: string, patch: CallPatch): Promise<Call | n
     if (!c) return null;
     Object.assign(c, set);
     return pub(c);
+  }, true);
+}
+
+/* ───────────── settings ───────────── */
+
+const SETTING_KEYS: readonly CallSettingKey[] = ["ai_enabled", "owner_available"];
+
+/** Both switches; anything unset or unknown is off. */
+export async function getCallSettings(): Promise<CallSettings> {
+  const db = await readyDb();
+  let values: Partial<Record<CallSettingKey, string>>;
+  if (db) {
+    const rows = await db.select().from(callSettings).where(inArray(callSettings.key, [...SETTING_KEYS]));
+    values = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  } else {
+    values = await withLocal((d) => ({ ...d.settings }));
+  }
+  return { aiEnabled: values.ai_enabled === "on", ownerAvailable: values.owner_available === "on" };
+}
+
+export async function setCallSetting(key: CallSettingKey, on: boolean): Promise<void> {
+  if (!SETTING_KEYS.includes(key)) throw new Error(`unknown call setting: ${key}`);
+  const value = on ? "on" : "off";
+  const db = await readyDb();
+  if (db) {
+    await db
+      .insert(callSettings)
+      .values({ key, value })
+      .onConflictDoUpdate({ target: callSettings.key, set: { value, updatedAt: new Date() } });
+    return;
+  }
+  await withLocal((d) => {
+    d.settings[key] = value;
   }, true);
 }
 

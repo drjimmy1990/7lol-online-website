@@ -188,6 +188,12 @@ export const calls = pgTable(
   (table) => [index("calls_created_idx").on(table.createdAt)],
 );
 
+export const callSettings = pgTable("call_settings", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const pushSubscriptions = pgTable("push_subscriptions", {
   endpoint: text("endpoint").primaryKey(),
   p256dh: text("p256dh").notNull(),

@@ -73,11 +73,46 @@ async function main() {
 
   // calls nobody finished: started voice messages from before a cutoff
   const { call: open } = await store.createCall({ kind: "voicemail", page: "/", name: "مفتوحة", contact: "+201112345678", email: "" });
-  const stale = await store.staleStartedCalls(new Date(Date.now() + 60_000));
+  const stale = await store.staleStartedCalls(new Date(Date.now() + 60_000), "voicemail");
   assert.ok(stale.some((c) => c.id === open.id), "a started call from before the cutoff is stale");
   assert.ok(!stale.some((c) => c.id === call.id), "an ended call isn't");
-  const early = await store.staleStartedCalls(new Date(Date.now() - 60_000));
+  const early = await store.staleStartedCalls(new Date(Date.now() - 60_000), "voicemail");
   assert.ok(!early.some((c) => c.id === open.id), "a call from after the cutoff isn't");
+
+  // the assistant's settings: off until Mohamed turns them on
+  assert.deepEqual(await store.getCallSettings(), { aiEnabled: false, ownerAvailable: false }, "both off by default");
+  await store.setCallSetting("ai_enabled", true);
+  assert.deepEqual(await store.getCallSettings(), { aiEnabled: true, ownerAvailable: false }, "the assistant on");
+  await store.setCallSetting("owner_available", true);
+  await store.setCallSetting("ai_enabled", false);
+  assert.deepEqual(await store.getCallSettings(), { aiEnabled: false, ownerAvailable: true }, "each one on its own");
+  await store.setCallSetting("owner_available", false);
+
+  // an assistant call: no contact yet, the provider's id kept so its summary can be found
+  const conv = `conv_${Date.now()}`;
+  const { call: ai } = await store.createCall({ kind: "ai", page: "/", name: "", contact: "", email: "", providerConversationId: conv });
+  assert.equal(ai.kind, "ai");
+  assert.equal(ai.providerConversationId, conv, "the conversation id is kept");
+  const named = await store.updateCall(ai.id, { name: "س".repeat(120), contact: "+201012345678", email: "a@b.co" });
+  assert.equal(named?.name.length, 80, "the name is clipped like createCall's");
+  assert.equal(named?.contact, "+201012345678");
+  assert.equal(named?.email, "a@b.co");
+
+  const staleAi = await store.staleStartedCalls(new Date(Date.now() + 60_000), "ai");
+  assert.ok(staleAi.some((c) => c.id === ai.id), "an open assistant call is stale after its cutoff");
+  assert.ok(!staleAi.some((c) => c.id === open.id), "a voice message isn't in the assistant's list");
+
+  // summaries to fetch: ended assistant calls with none yet, from after `since`
+  const since = new Date(Date.now() - 60_000);
+  assert.ok(!(await store.aiCallsAwaitingSummary(since)).some((c) => c.id === ai.id), "a call still going isn't waiting");
+  await store.finishCall(ai.id, ["started"], "completed");
+  assert.ok((await store.aiCallsAwaitingSummary(since)).some((c) => c.id === ai.id), "an ended one is");
+  assert.ok(!(await store.aiCallsAwaitingSummary(new Date(Date.now() + 60_000))).some((c) => c.id === ai.id), "not one from before `since`");
+  await store.updateCall(ai.id, { aiSummary: "" });
+  assert.ok(!(await store.aiCallsAwaitingSummary(since)).some((c) => c.id === ai.id), "an empty summary means it's done");
+  const { call: noConv } = await store.createCall({ kind: "ai", page: "/", name: "", contact: "", email: "" });
+  await store.finishCall(noConv.id, ["started"], "completed");
+  assert.ok(!(await store.aiCallsAwaitingSummary(since)).some((c) => c.id === noConv.id), "nothing to fetch without a conversation id");
 
   console.log(`call store (${driver}): all checks passed`);
   process.exit(0);
