@@ -15,8 +15,9 @@ import { readJsonBody } from "@/lib/request-body";
  */
 export const dynamic = "force-dynamic";
 
-// two assistant calls per address a day; the agent's own daily limit caps everyone together
-const limited = rateLimiter({ windowMs: 24 * 60 * 60 * 1000, perIp: 2 });
+// two assistant calls per address a day, and 20 tokens a day from everyone: the agent's own daily
+// limit (4 calls) caps the minutes, this caps tokens that never become a call
+const limited = rateLimiter({ windowMs: 24 * 60 * 60 * 1000, perIp: 2, overall: 20 });
 
 const schema = z.object({
   page: z.string().trim().max(300).optional(),

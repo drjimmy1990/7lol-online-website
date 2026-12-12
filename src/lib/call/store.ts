@@ -305,8 +305,9 @@ export async function staleStartedCalls(before: Date, kind: CallKind, limit = 50
 }
 
 /**
- * Ended assistant calls whose summary hasn't been fetched yet, from `since` on, oldest first. An
- * empty summary ("") means the fetch is done and there was nothing to keep.
+ * Ended assistant calls whose summary hasn't been fetched yet, from `since` on, newest first (a
+ * pile of calls with nothing to fetch can't keep a new one waiting). An empty summary ("") means
+ * the fetch is done and there was nothing to keep.
  */
 export async function aiCallsAwaitingSummary(since: Date, limit = 5): Promise<Call[]> {
   const n = Math.min(Math.max(1, Math.floor(limit)), 50);
@@ -324,7 +325,7 @@ export async function aiCallsAwaitingSummary(since: Date, limit = 5): Promise<Ca
           gte(calls.createdAt, since),
         ),
       )
-      .orderBy(asc(calls.createdAt))
+      .orderBy(desc(calls.createdAt))
       .limit(n);
     return rows.map(fromRow);
   }
@@ -332,7 +333,7 @@ export async function aiCallsAwaitingSummary(since: Date, limit = 5): Promise<Ca
   return withLocal((d) =>
     d.calls
       .filter((c) => c.kind === "ai" && c.status === "completed" && c.aiSummary === null && c.providerConversationId && c.createdAt >= from)
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
       .slice(0, n)
       .map(pub),
   );

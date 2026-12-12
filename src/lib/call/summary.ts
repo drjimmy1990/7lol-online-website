@@ -13,20 +13,28 @@ import { aiCallsAwaitingSummary, findCall, updateCall } from "./store";
  */
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+// a token that never became a conversation (the mic was refused, the tab closed) has nothing to
+// fetch: after two hours it's given up, so it stops being asked about
+const GIVE_UP_MS = 2 * 60 * 60 * 1000;
 const LATER_MS = [20_000, 60_000, 180_000];
 const TOPIC_AR = { project: "مشروع", question: "سؤال", other: "غيره" } as const;
 
 // one fetch per call at a time: the admin list and a timer can't both append to the lead
 const inFlight = new Set<string>();
 
-export async function collectSummary(callId: string): Promise<"saved" | "pending" | "skipped"> {
+export async function collectSummary(callId: string, now = Date.now()): Promise<"saved" | "pending" | "skipped"> {
   if (inFlight.has(callId)) return "skipped";
   inFlight.add(callId);
   try {
     const call = await findCall(callId);
     if (!call || call.kind !== "ai" || call.status !== "completed" || call.aiSummary !== null || !call.providerConversationId) return "skipped";
     const conv = await fetchConversation(call.providerConversationId);
-    if (!conv || !conv.ready) return "pending";
+    if (!conv || !conv.ready) {
+      const endedAt = call.endedAt ? Date.parse(call.endedAt) : now;
+      if (now - endedAt < GIVE_UP_MS) return "pending";
+      await updateCall(call.id, { aiSummary: "" });
+      return "saved";
+    }
 
     const summary = [conv.summary, conv.projectSummary ? `المشروع: ${conv.projectSummary}` : ""].filter(Boolean).join("\n");
     // "" means fetched and empty: it won't be asked again
@@ -72,7 +80,7 @@ export function collectSummaryLater(callId: string): void {
 export async function collectPendingSummaries(now = Date.now()): Promise<void> {
   try {
     const waiting = await aiCallsAwaitingSummary(new Date(now - DAY_MS), 5);
-    for (const call of waiting) await collectSummary(call.id);
+    for (const call of waiting) await collectSummary(call.id, now);
   } catch (err) {
     console.error("[calls] could not collect summaries:", errorLabel(err));
   }
