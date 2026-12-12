@@ -87,8 +87,22 @@ async function main() {
   assert.deepEqual(await el.mintConversationToken(), { ok: false, reason: "refused" });
   tokenReply = { status: 429, body: { detail: { status: "concurrent_limit_exceeded" } } };
   assert.deepEqual(await el.mintConversationToken(), { ok: false, reason: "refused" });
-  tokenReply = { status: 200, body: { token: "x" } };
-  assert.deepEqual(await el.mintConversationToken(), { ok: false, reason: "refused" });
+  tokenReply = { status: 200, body: {} };
+  assert.deepEqual(await el.mintConversationToken(), { ok: false, reason: "refused" }, "no token");
+
+  // the real answer may carry the token alone (the SDK reads only that): the conversation id is in
+  // the LiveKit token's room name, as the SDK finds it; without one the call still goes, unsummarised
+  const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString("base64url");
+  const jwt = (room: string) => `${b64({ alg: "HS256" })}.${b64({ video: { room, roomJoin: true }, sub: "u" })}.sig`;
+  tokenReply = { status: 200, body: { token: jwt("room_conv_xyz789_eu") } };
+  assert.deepEqual(await el.mintConversationToken(), { ok: true, token: jwt("room_conv_xyz789_eu"), conversationId: "conv_xyz789" });
+  tokenReply = { status: 200, body: { token: jwt("some-room") } };
+  assert.deepEqual(await el.mintConversationToken(), { ok: true, token: jwt("some-room"), conversationId: null }, "no id: the call goes on");
+  tokenReply = { status: 200, body: { token: "not-a-jwt" } };
+  assert.deepEqual(await el.mintConversationToken(), { ok: true, token: "not-a-jwt", conversationId: null });
+  tokenReply = { status: 200, body: { token: "lk-token", conversation_id: "bad id!" } };
+  assert.deepEqual(await el.mintConversationToken(), { ok: true, token: "lk-token", conversationId: null }, "an odd id isn't kept");
+  tokenReply = { status: 200, body: { token: "lk-token", conversation_id: "conv_abc" } };
 
   // a finished conversation, mapped field by field
   conversations.conv_done = { status: 200, body: done("conv_done") };

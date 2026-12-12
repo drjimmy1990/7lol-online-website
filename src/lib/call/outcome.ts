@@ -32,7 +32,9 @@ function notesFor(call: Call, outcome: Outcome): string {
     outcome === "voicemail"
       ? `رسالة صوتية (${call.voicemailSeconds ?? 0} ثانية). اسمعها من تاب Calls في الأدمن.`
       : outcome === "ai"
-        ? "مكالمة مع المساعد الذكي. الملخص هيتضاف هنا بعد المكالمة."
+        ? call.aiSummary
+          ? `مكالمة مع المساعد الذكي.\n\nملخص المساعد: ${call.aiSummary}`
+          : "مكالمة مع المساعد الذكي. الملخص هيتضاف هنا بعد المكالمة."
         : outcome === "live"
           ? `كلّم محمد مباشرة من الموقع (${minutes(call.durationSeconds)}).`
           : "مكالمة فايتة: ساب اسمه ورقمه ومابعتش رسالة.";

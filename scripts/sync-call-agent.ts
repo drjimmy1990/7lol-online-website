@@ -22,6 +22,8 @@ interface Answer {
   id?: unknown;
   agent_id?: unknown;
   tools?: unknown;
+  conversation_config?: unknown;
+  platform_settings?: unknown;
 }
 
 async function api(method: string, path: string, body?: unknown): Promise<Answer | null> {
@@ -38,6 +40,35 @@ async function api(method: string, path: string, body?: unknown): Promise<Answer
   }
   if (!res.ok) throw new Refused(`${method} ${path.split("?")[0]}: HTTP ${res.status}`);
   return res.json().catch(() => ({}));
+}
+
+/** What a path of an object holds, or undefined. */
+function at(o: unknown, path: string): unknown {
+  return path.split(".").reduce<unknown>((v, k) => (v && typeof v === "object" ? (v as Record<string, unknown>)[k] : undefined), o);
+}
+
+/** Every leaf of an object, with its path. */
+function leafPaths(o: unknown, prefix: string): string[] {
+  if (!o || typeof o !== "object") return [prefix];
+  return Object.entries(o).flatMap(([k, v]) => leafPaths(v, `${prefix}.${k}`));
+}
+
+/**
+ * The settings that limit cost and access, read back as ElevenLabs kept them: a field it ignored or
+ * renamed would leave the agent without that limit, so the sync stops and names it.
+ */
+async function checkKept(id: string, sent: ReturnType<typeof agentBody>) {
+  const kept = await api("GET", `/v1/convai/agents/${encodeURIComponent(id)}`);
+  const paths = [
+    "platform_settings.auth.enable_auth",
+    "platform_settings.call_limits.daily_limit",
+    "platform_settings.call_limits.bursting_enabled",
+    "platform_settings.privacy.record_voice",
+    "conversation_config.conversation.max_duration_seconds",
+    ...leafPaths(sent.platform_settings.overrides, "platform_settings.overrides"),
+  ];
+  const off = paths.filter((p) => at(kept, p) !== at(sent, p));
+  if (off.length) throw new Refused(`ElevenLabs didn't keep: ${off.join(", ")}. Check them in the agent's settings.`);
 }
 
 async function syncTools(wanted: ClientToolConfig[]): Promise<string[]> {
@@ -84,6 +115,8 @@ async function main() {
     id = made.agent_id;
   }
   console.log(`agent_id=${id}`);
+  await checkKept(id, body);
+  console.log("limits: kept as sent");
 }
 
 main().catch((err) => {

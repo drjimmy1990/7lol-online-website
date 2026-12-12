@@ -38,20 +38,43 @@ async function get(path: string): Promise<{ status: number; body: unknown } | nu
 }
 
 export type TokenResult =
-  | { ok: true; token: string; conversationId: string }
+  | { ok: true; token: string; conversationId: string | null }
   | { ok: false; reason: "unconfigured" | "refused" | "network" };
 
-/** A WebRTC token for one call. Refused covers no minutes left, the daily limit, and anything odd. */
+/**
+ * The conversation id inside a WebRTC token: it is a LiveKit JWT whose room name carries it, which
+ * is where the SDK itself finds it (`room.name.match(/conv_…/)`). Null when it isn't there.
+ */
+function conversationIdIn(token: string): string | null {
+  try {
+    const payload = JSON.parse(Buffer.from(token.split(".")[1] ?? "", "base64url").toString("utf8")) as {
+      video?: { room?: unknown };
+    };
+    const room = typeof payload?.video?.room === "string" ? payload.video.room : "";
+    return room.match(/conv_[A-Za-z0-9]+/)?.[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * A WebRTC token for one call. Refused covers no minutes left, the daily limit, and anything odd.
+ * The conversation id (for the summary afterwards) comes with the answer or inside the token;
+ * without one the call still goes, only its summary is lost.
+ */
 export async function mintConversationToken(): Promise<TokenResult> {
   if (!aiConfigured()) return { ok: false, reason: "unconfigured" };
   const res = await get(`/v1/convai/conversation/token?agent_id=${encodeURIComponent(agentId())}`);
   if (!res) return { ok: false, reason: "network" };
   const b = res.body as { token?: unknown; conversation_id?: unknown } | null;
-  if (res.status !== 200 || typeof b?.token !== "string" || !b.token || typeof b.conversation_id !== "string" || !ID_RE.test(b.conversation_id)) {
+  if (res.status !== 200 || typeof b?.token !== "string" || !b.token) {
     console.warn(`[calls] ElevenLabs refused a token (${res.status})`);
     return { ok: false, reason: "refused" };
   }
-  return { ok: true, token: b.token, conversationId: b.conversation_id };
+  const given = typeof b.conversation_id === "string" && ID_RE.test(b.conversation_id) ? b.conversation_id : null;
+  const conversationId = given ?? conversationIdIn(b.token);
+  if (!conversationId) console.warn("[calls] an assistant call without a conversation id: no summary for it");
+  return { ok: true, token: b.token, conversationId };
 }
 
 export interface AiConversation {

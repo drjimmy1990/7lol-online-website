@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, lt, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
@@ -395,21 +395,34 @@ export async function finishCall(id: string, from: CallStatus[], to: CallStatus,
  * two cards sent at once save one. Null when the call isn't an open assistant call or already has
  * a number.
  */
-export async function setCallContact(id: string, who: { name: string; contact: string; email: string }): Promise<Call | null> {
+/**
+ * The assistant's card, on an open assistant call with no number yet. With `endedSince`, also on one
+ * that ended since then: the call can end (its beacon) while the visitor is still sending the card.
+ */
+export async function setCallContact(
+  id: string,
+  who: { name: string; contact: string; email: string },
+  opts: { endedSince?: Date } = {},
+): Promise<Call | null> {
   if (!isUuid(id)) return null;
   const set = clean({ name: who.name, contact: who.contact, email: who.email });
+  const since = opts.endedSince;
   const db = await readyDb();
   if (db) {
+    const open = since
+      ? or(eq(calls.status, "started"), and(eq(calls.status, "completed"), gte(calls.endedAt, since)))
+      : eq(calls.status, "started");
     const [row] = await db
       .update(calls)
       .set(pgSet(set))
-      .where(and(eq(calls.id, id), eq(calls.kind, "ai"), eq(calls.status, "started"), eq(calls.contact, "")))
+      .where(and(eq(calls.id, id), eq(calls.kind, "ai"), open, eq(calls.contact, "")))
       .returning();
     return row ? fromRow(row) : null;
   }
   return withLocal((d) => {
     const c = d.calls.find((x) => x.id === id);
-    if (!c || c.kind !== "ai" || c.status !== "started" || c.contact !== "") return null;
+    const justEnded = since && c?.status === "completed" && c.endedAt !== null && Date.parse(c.endedAt) >= since.getTime();
+    if (!c || c.kind !== "ai" || (c.status !== "started" && !justEnded) || c.contact !== "") return null;
     Object.assign(c, set);
     return pub(c);
   }, true);

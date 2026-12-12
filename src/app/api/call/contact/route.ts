@@ -11,7 +11,9 @@ import { readJsonBody } from "@/lib/request-body";
 /**
  * The assistant's contact card (its show_contact_form tool). The name and number come only from
  * here, never from what the agent says. The lead is made straight away, so the number reaches
- * Mohamed even if the summary never comes. Once per call.
+ * Mohamed even if the summary never comes. Once per call. The call may have ended a moment before
+ * (the agent hung up, or the visitor closed the sheet while it was sending): the card still counts
+ * for 10 minutes after; later it is 410.
  */
 export const dynamic = "force-dynamic";
 
@@ -22,11 +24,16 @@ const schema = z.object({
   website: z.string().max(200).optional(),
 });
 
+const LATE_MS = 10 * 60 * 1000;
+
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 export async function POST(request: Request) {
   const call = await findCallByToken(request.headers.get("x-call-token")?.trim() ?? "");
-  if (!call || call.kind !== "ai" || call.status !== "started") return json({ error: "not_found" }, 404);
+  if (!call || call.kind !== "ai") return json({ error: "not_found" }, 404);
+  const endedSince = new Date(Date.now() - LATE_MS);
+  const justEnded = call.status === "completed" && call.endedAt !== null && Date.parse(call.endedAt) >= endedSince.getTime();
+  if (call.status !== "started" && !justEnded) return json({ error: "ended" }, 410);
   if (call.contact) return json({ error: "already" }, 409);
   if (aiToolLimit(clientIp(request))) return json({ error: "rate_limited" }, 429);
 
@@ -42,8 +49,8 @@ export async function POST(request: Request) {
   if (email === null) return json({ error: "email" }, 400);
 
   try {
-    const saved = await setCallContact(call.id, { name: parsed.data.name, contact: phone.phone, email });
-    // another card got there first, or the call ended meanwhile
+    const saved = await setCallContact(call.id, { name: parsed.data.name, contact: phone.phone, email }, { endedSince });
+    // another card got there first
     if (!saved) return json({ error: "already" }, 409);
     await recordOutcome(saved, "ai");
     return json({ ok: true }, 201);

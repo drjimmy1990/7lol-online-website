@@ -121,6 +121,20 @@ async function main() {
   await store.finishCall(noConv.id, ["started"], "completed");
   assert.ok(!(await store.aiCallsAwaitingSummary(since)).some((c) => c.id === noConv.id), "nothing to fetch without a conversation id");
 
+  // a card that lands just after the call ended (the beacon got there first): still taken within
+  // the window, and only once; an older call's isn't
+  const { call: justEnded } = await store.createCall({ kind: "ai", page: "/", name: "", contact: "", email: "" });
+  await store.finishCall(justEnded.id, ["started"], "completed");
+  const tenMinAgo = new Date(Date.now() - 10 * 60_000);
+  const late = await store.setCallContact(justEnded.id, { name: "متأخر", contact: "+201044444444", email: "" }, { endedSince: tenMinAgo });
+  assert.equal(late?.contact, "+201044444444", "taken a moment after the call");
+  assert.equal(late?.status, "completed", "and the call stays ended");
+  assert.equal(await store.setCallContact(justEnded.id, { name: "تاني", contact: "+201055555555", email: "" }, { endedSince: tenMinAgo }), null, "once");
+  const { call: old } = await store.createCall({ kind: "ai", page: "/", name: "", contact: "", email: "" });
+  await store.finishCall(old.id, ["started"], "completed");
+  assert.equal(await store.setCallContact(old.id, { name: "قديم", contact: "+201066666666", email: "" }), null, "without the window, only an open call");
+  assert.equal(await store.setCallContact(old.id, { name: "قديم", contact: "+201066666666", email: "" }, { endedSince: new Date(Date.now() + 60_000) }), null, "not one that ended before the window");
+
   // live calls the sweep may have to close: ringing, answered or waiting for a voice message
   const live = await store.createCall({ kind: "live", page: "/", name: "منى", contact: "+201012345678", email: "" });
   const later2 = new Date(Date.now() + 120_000);

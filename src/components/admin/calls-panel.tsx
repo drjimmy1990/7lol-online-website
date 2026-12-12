@@ -171,7 +171,11 @@ function AssistantSummary({ call }: { call: Call }) {
   if (call.aiSummary === null) {
     return (
       <p className="text-xs text-muted-foreground">
-        {call.status === "started" ? "On the call now…" : "Summary on its way (it can take a few minutes after the call)."}
+        {call.status === "started"
+          ? "On the call now…"
+          : call.providerConversationId
+            ? "Summary on its way (it can take a few minutes after the call)."
+            : "No summary for this call: ElevenLabs didn't say which conversation it was."}
       </p>
     );
   }

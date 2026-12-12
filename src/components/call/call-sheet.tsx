@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { CALL_PROMPTS, promptUrl, type PromptId } from "@/lib/call/prompts";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import type { Conversation as AiConversation } from "@elevenlabs/client";
+import { aiEnd } from "./ai-end";
 import "./call-sheet.css";
 
 /**
@@ -229,6 +230,8 @@ export default function CallSheet({
   const conv = useRef<AiConversation | null>(null);
   const connected = useRef(false);
   const cardAnswer = useRef<((result: string) => void) | null>(null);
+  // the assistant's call ended with its card open: the card stays until it's sent or skipped
+  const afterCall = useRef(false);
   const cardName = useRef<string | null>(null);
 
   const go = useCallback((next: Stage) => {
@@ -368,11 +371,20 @@ export default function CallSheet({
     }
   }, [stopAi, endCall, go, speak]);
 
+  /** The assistant's call is over: the server is told, and the visitor is thanked. */
+  const endAiCall = useCallback(() => {
+    afterCall.current = false;
+    endCall();
+    go("ai_done");
+    setLine(cardName.current ? "شكراً إنك كلّمتنا. محمد هيوصله كلامك ويرجعلك." : "شكراً إنك كلّمتنا.");
+  }, [endCall, go]);
+
   const startAi = useCallback(async () => {
     hush();
     // a fresh tap: wake the sound before anything is awaited (iPhone)
     void audio?.resume().catch(() => {});
     connected.current = false;
+    afterCall.current = false;
     cardName.current = null;
     setMuted(false);
     setMode("listening");
@@ -425,7 +437,7 @@ export default function CallSheet({
               const answer = (result: string) => {
                 window.clearTimeout(timer);
                 if (cardAnswer.current === answer) cardAnswer.current = null;
-                if (stageRef.current === "ai_card") go("ai");
+                if (stageRef.current === "ai_card" && !afterCall.current) go("ai");
                 resolve(result);
               };
               cardAnswer.current = answer;
@@ -457,13 +469,22 @@ export default function CallSheet({
         onModeChange: ({ mode: m }) => setMode(m === "speaking" ? "speaking" : "listening"),
         onDisconnect: (details) => {
           conv.current = null;
+          const end = aiEnd(
+            {
+              closed: closed.current,
+              connected: connected.current,
+              cardOpen: stageRef.current === "ai_card",
+              filled: Boolean(cardName.current),
+            },
+            details,
+          );
+          // the card stays; the call ends once it's sent or skipped (the server takes a card a
+          // few minutes after the call)
+          if (end === "keep-card") afterCall.current = true;
           cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
-          if (closed.current) return;
-          // never got through, or dropped: the assistant is away
-          if (!connected.current || details.reason === "error") return void aiDown();
-          endCall();
-          go("ai_done");
-          setLine(cardName.current ? "شكراً إنك كلّمتنا. محمد هيوصله كلامك ويرجعلك." : "شكراً إنك كلّمتنا.");
+          if (end === "keep-card") return setLine("المكالمة خلصت. سيب اسمك ورقمك وهو يرجعلك.");
+          if (end === "away") return void aiDown();
+          if (end === "done") endAiCall();
         },
         onError: () => {
           /* onDisconnect follows and decides */
@@ -477,7 +498,7 @@ export default function CallSheet({
     } catch {
       if (!closed.current) void aiDown();
     }
-  }, [audio, hush, go, pathname, aiDown, endCall]);
+  }, [audio, hush, go, pathname, aiDown, endCall, endAiCall]);
 
   const choose = useCallback(
     async (option: 1 | 3) => {
@@ -495,6 +516,7 @@ export default function CallSheet({
   );
 
   function skipCard() {
+    if (afterCall.current) return endAiCall();
     cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
   }
 
@@ -636,6 +658,7 @@ export default function CallSheet({
       }
       if (res.ok || res.status === 409) {
         cardName.current = who.name;
+        if (afterCall.current) return endAiCall();
         cardAnswer.current?.(JSON.stringify({ status: "filled", name: who.name }));
         return;
       }

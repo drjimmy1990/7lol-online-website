@@ -19,6 +19,9 @@ interface Req {
 const reqs: Req[] = [];
 const tools = new Map<string, any>(); // id → tool_config
 let nextTool = 1;
+const agents = new Map<string, any>(); // id → its settings, as ElevenLabs keeps them
+// what ElevenLabs does to the settings it keeps (a field it ignores or renames, say)
+let keep: (a: any) => void = () => {};
 
 const fake = http.createServer((req, res) => {
   let raw = "";
@@ -42,8 +45,21 @@ const fake = http.createServer((req, res) => {
       tools.set(t[1], body.tool_config);
       return send(200, { id: t[1], tool_config: body.tool_config });
     }
-    if (req.method === "POST" && p === "/v1/convai/agents/create") return send(200, { agent_id: "agent_new_1" });
-    if (req.method === "PATCH" && p === "/v1/convai/agents/agent_new_1") return send(200, { agent_id: "agent_new_1" });
+    if (req.method === "POST" && p === "/v1/convai/agents/create") {
+      const kept = structuredClone(body);
+      keep(kept);
+      agents.set("agent_new_1", kept);
+      return send(200, { agent_id: "agent_new_1" });
+    }
+    if (req.method === "PATCH" && p === "/v1/convai/agents/agent_new_1") {
+      const kept = structuredClone(body);
+      keep(kept);
+      agents.set("agent_new_1", kept);
+      return send(200, { agent_id: "agent_new_1" });
+    }
+    if (req.method === "GET" && p === "/v1/convai/agents/agent_new_1" && agents.has("agent_new_1")) {
+      return send(200, { agent_id: "agent_new_1", ...agents.get("agent_new_1") });
+    }
     send(404, { detail: { status: "not_found", message: `secret detail ${KEY}` } });
   });
 });
@@ -140,6 +156,32 @@ async function main() {
   assert.equal(reqs.filter((r) => r.method === "POST").length, 0, "nothing created the second time");
   assert.equal(reqs.filter((r) => r.method === "PATCH" && r.path.startsWith("/v1/convai/tools/")).length, 2, "both tools updated");
   assert.ok(reqs.some((r) => r.method === "PATCH" && r.path === "/v1/convai/agents/agent_new_1"), "the agent updated");
+
+  // the agent is read back after each run: the limits are checked as ElevenLabs kept them
+  assert.ok(reqs.some((r) => r.method === "GET" && r.path === "/v1/convai/agents/agent_new_1"), "read back");
+  const withAgent = { ...env, ELEVENLABS_AGENT_ID: "agent_new_1" };
+  keep = (k) => {
+    k.platform_settings.call_limits.daily_limit = 100;
+  };
+  const ignored = await run([], withAgent);
+  assert.notEqual(ignored.code, 0, "a limit ElevenLabs didn't keep stops the sync");
+  assert.match(ignored.out, /agent_id=agent_new_1/, "the id is still printed");
+  assert.match(ignored.out, /daily_limit/, "naming the field");
+  assert.ok(!ignored.out.includes(KEY), "no key");
+  for (const [field, change] of [
+    ["enable_auth", (k: any) => delete k.platform_settings.auth],
+    ["bursting_enabled", (k: any) => (k.platform_settings.call_limits.bursting_enabled = true)],
+    ["record_voice", (k: any) => (k.platform_settings.privacy.record_voice = true)],
+    ["max_duration_seconds", (k: any) => (k.conversation_config.conversation.max_duration_seconds = 600)],
+    ["overrides", (k: any) => (k.platform_settings.overrides.conversation_config_override.agent.prompt.prompt = true)],
+  ] as const) {
+    keep = change;
+    const r = await run([], withAgent);
+    assert.notEqual(r.code, 0, `${field} not kept`);
+    assert.match(r.out, new RegExp(field), `names ${field}`);
+  }
+  keep = () => {};
+  assert.equal((await run([], withAgent)).code, 0, "kept as sent: fine");
 
   // a refusal: the status is printed, never the body or the key
   const bad = await run([], { ...env, ELEVENLABS_AGENT_ID: "agent_missing" });

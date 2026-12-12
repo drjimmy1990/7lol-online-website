@@ -432,6 +432,17 @@ async function main() {
   assert.equal((await eventsFor(e164(p18), 2, 800)).length, 1, "still one event");
   pass("18. the assistant's contact card makes one lead and one n8n event at once, and can't be sent twice");
 
+  // 18b. the call ended (the beacon) while the visitor was still sending the card: still one lead
+  const a18 = await ai("203.0.113.180");
+  assert.equal(a18.status, 201, JSON.stringify(a18.body));
+  assert.equal(await end(a18.body.token), 204, "the call ends");
+  const p18b = phone();
+  const late18 = await contact(a18.body.token, p18b, {}, "203.0.113.180");
+  assert.equal(late18.status, 201, `a card right after the call: ${JSON.stringify(late18.body)}`);
+  assert.equal((await leads()).filter((l) => l.contact === e164(p18b)).length, 1, "one lead");
+  assert.equal((await contact(a18.body.token, phone(), {}, "203.0.113.180")).status, 409, "still once");
+  pass("18b. a card sent just after the assistant call ended still makes its lead");
+
   // 19. asking for Mohamed: not available yet
   const t19 = await post("/api/call/transfer", { reason: "عايز محمد" }, { "x-call-token": a1.body.token });
   assert.equal(t19.status, 200);
@@ -452,7 +463,7 @@ async function main() {
   await admin("GET", "/api/admin/calls");
   const notes20 = (await leads()).find((l) => l.contact === e164(p18)).notes;
   assert.equal(notes20.split("ملخص المساعد").length - 1, 1, "added to the lead once");
-  assert.equal((await contact(a1.body.token, phone())).status, 404, "an ended call takes no card");
+  assert.equal((await contact(a1.body.token, phone())).status, 409, "a call that has its card takes no other");
   pass("20. after the call the summary reaches the call and its lead, once");
 
   // 21. two assistant calls per address a day
