@@ -14,7 +14,10 @@ export const dynamic = "force-dynamic";
 
 // the form around the file adds a little; anything past this is refused before it's read
 const MAX_BODY = VOICEMAIL_MAX_BYTES + 64 * 1024;
-const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5 });
+// 5 per address; and from everyone, 20 per 10 minutes and 100 a day, so switching addresses can't
+// fill the disk or Mohamed's phone
+const limited = rateLimiter({ windowMs: 10 * 60 * 1000, perIp: 5, overall: 20 });
+const daily = rateLimiter({ windowMs: 24 * 60 * 60 * 1000, perIp: 100 });
 const NO_STORE = { "Cache-Control": "no-store" };
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
@@ -23,14 +26,17 @@ export async function POST(request: Request) {
   // 1. only the browser that started this call, and only while it's open
   const token = request.headers.get("x-call-token")?.trim() || "";
   const call = token ? await findCallByToken(token) : null;
-  if (!call || call.kind !== "voicemail" || call.status !== "started") return json({ error: "not_found" }, 404);
+  if (!call || call.kind !== "voicemail") return json({ error: "not_found" }, 404);
+  // it already arrived and the answer was lost on the way back: say so again, keep the first one
+  if (call.status === "completed" && call.voicemailPath) return json({ ok: true }, 200);
+  if (call.status !== "started") return json({ error: "not_found" }, 404);
 
   // 2. a body that says it's too big isn't read, and doesn't count against the limit
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > MAX_BODY) return json({ error: "too_large" }, 413);
 
   // 3.
-  if (limited(clientIp(request))) return json({ error: "rate_limited" }, 429);
+  if (limited(clientIp(request)) || daily("all")) return json({ error: "rate_limited" }, 429);
 
   // 4. read at most MAX_BODY, then parse the form from those bytes
   const read = await readBodyBytes(request, MAX_BODY);

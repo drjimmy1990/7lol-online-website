@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createCall } from "@/lib/call/store";
+import { sweepNowAndThen } from "@/lib/call/sweep";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
+import { errorLabel } from "@/lib/error-label";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/request-body";
 
@@ -42,12 +44,14 @@ export async function POST(request: Request) {
   if (email === null) return json({ error: "email" }, 400);
 
   if (limited(clientIp(request))) return json({ error: "rate_limited" }, 429);
+  // calls nobody finished become missed calls; the visitor doesn't wait for it
+  void sweepNowAndThen();
 
   try {
     const { token } = await createCall({ kind: "voicemail", page: page || "/", name, contact: phone.phone, email });
     return json({ token }, 201);
   } catch (err) {
-    console.error("[calls] could not start a call:", err);
+    console.error("[calls] could not start a call:", errorLabel(err));
     return json({ error: "server" }, 500);
   }
 }

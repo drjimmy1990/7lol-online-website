@@ -1,7 +1,8 @@
 import { createLead } from "@/lib/cms/repository";
+import { errorLabel } from "@/lib/error-label";
 import { notifyN8n } from "@/lib/n8n-notify";
-import { rateLimiter } from "@/lib/rate-limit";
 import { sendPush } from "./push";
+import { pushBudget } from "./push-budget";
 import { updateCall } from "./store";
 import type { Call } from "./types";
 
@@ -11,9 +12,9 @@ import type { Call } from "./types";
  * already succeeded.
  */
 
-// someone switching addresses could make many missed calls: past 10 an hour, the leads still land
-// but his phone stays quiet
-const missedPushes = rateLimiter({ windowMs: 60 * 60 * 1000, perIp: 10 });
+// someone switching addresses could make many calls: past the budget the leads still land, but
+// his phone stays quiet
+const phone = pushBudget();
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") || "https://7lol.online";
 
@@ -43,15 +44,17 @@ export async function recordOutcome(call: Call, outcome: "voicemail" | "missed")
       await updateCall(call.id, { leadId });
     }
   } catch (err) {
-    console.error("[calls] could not save the lead:", err);
+    console.error("[calls] could not save the lead:", errorLabel(err));
   }
 
   const url = `/admin?tab=calls&call=${call.id}`;
   const tasks: Promise<unknown>[] = [];
-  if (outcome === "voicemail") {
-    tasks.push(sendPush({ title: "رسالة صوتية جديدة", body: `${call.name} · ${call.voicemailSeconds ?? 0} ثانية`, url, tag: `call-${call.id}` }));
-  } else if (!missedPushes("missed")) {
-    tasks.push(sendPush({ title: "مكالمة فايتة", body: `${call.name} · ${call.contact}`, url, tag: `call-${call.id}` }));
+  if (phone(outcome)) {
+    tasks.push(
+      outcome === "voicemail"
+        ? sendPush({ title: "رسالة صوتية جديدة", body: `${call.name} · ${call.voicemailSeconds ?? 0} ثانية`, url, tag: `call-${call.id}` })
+        : sendPush({ title: "مكالمة فايتة", body: `${call.name} · ${call.contact}`, url, tag: `call-${call.id}` }),
+    );
   }
   tasks.push(
     notifyN8n(process.env.N8N_CALL_WEBHOOK_URL || process.env.N8N_LEAD_WEBHOOK_URL, {

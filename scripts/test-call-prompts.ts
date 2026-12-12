@@ -57,6 +57,12 @@ async function main() {
     assert.notEqual(real.code, 0);
     assert.ok(real.out.includes("حط ELEVENLABS_API_KEY في .env.local"), real.out);
     assert.equal(fs.readdirSync(dir).filter((f) => f.endsWith(".mp3")).length, 0, "no audio written");
+
+    // 5. the key only goes to ElevenLabs: another base URL has to be on this machine (the test's)
+    const away = run(["--force"], { ELEVENLABS_API_KEY: "test-key-not-real", ELEVENLABS_VOICE_ID: "voice-test", ELEVENLABS_BASE_URL: "http://example.invalid" });
+    assert.notEqual(away.code, 0);
+    assert.ok(away.out.includes("ELEVENLABS_BASE_URL"), away.out);
+    assert.ok(!away.out.includes("test-key-not-real"), "the key isn't printed");
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

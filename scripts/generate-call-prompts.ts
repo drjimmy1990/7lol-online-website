@@ -29,6 +29,19 @@ const force = args.has("--force");
 // CALL_PROMPTS_DIR and ELEVENLABS_BASE_URL are for the test only
 const dir = path.resolve(process.env.CALL_PROMPTS_DIR || path.join("public", "audio", "call"));
 const base = (process.env.ELEVENLABS_BASE_URL || "https://api.elevenlabs.io").replace(/\/$/, "");
+// the key only goes to ElevenLabs: another base URL has to be the test's server on this machine
+if (process.env.ELEVENLABS_BASE_URL) {
+  let host = "";
+  try {
+    host = new URL(base).hostname;
+  } catch {
+    host = "";
+  }
+  if (!["127.0.0.1", "localhost", "[::1]"].includes(host)) {
+    console.error("ELEVENLABS_BASE_URL بيتقبل بس عنوان على الجهاز ده (للتجربة). شيله من .env.local.");
+    process.exit(1);
+  }
+}
 const apiKey = process.env.ELEVENLABS_API_KEY?.trim() || "";
 const voiceId = process.env.ELEVENLABS_VOICE_ID?.trim() || "";
 const modelId = process.env.ELEVENLABS_TTS_MODEL?.trim() || "eleven_v4_turbo";

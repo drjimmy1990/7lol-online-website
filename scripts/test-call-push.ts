@@ -70,6 +70,16 @@ async function main() {
   );
   assert.equal(details.headers["Content-Encoding"], "aes128gcm");
 
+  // the phone's budget: missed calls at most 10 an hour, every call notification at most 20 an hour
+  const { pushBudget } = await import("../src/lib/call/push-budget");
+  const allow = pushBudget();
+  const t0 = Date.now();
+  const missed = Array.from({ length: 11 }, () => allow("missed", t0));
+  assert.deepEqual(missed, [...Array(10).fill(true), false], "the 11th missed call in an hour stays quiet");
+  const messages = Array.from({ length: 11 }, () => allow("voicemail", t0));
+  assert.deepEqual(messages, [...Array(10).fill(true), false], "voice messages share the 20 an hour");
+  assert.equal(allow("voicemail", t0 + 60 * 60 * 1000 + 1), true, "an hour later the phone rings again");
+
   console.log("call push: all checks passed");
   process.exit(0);
 }

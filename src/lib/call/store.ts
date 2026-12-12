@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, lt, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { getDb } from "@/db";
 import * as schema from "@/db/schema";
@@ -263,6 +263,32 @@ export async function listCalls(limit = 100): Promise<Call[]> {
     return rows.map(fromRow);
   }
   return withLocal((d) => [...d.calls].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, n).map(pub));
+}
+
+/**
+ * Voice-message calls still open that started before `before`, oldest first: their tab was killed
+ * or their beacon lost, so nothing will end them but the sweep.
+ */
+export async function staleStartedCalls(before: Date, limit = 50): Promise<Call[]> {
+  const n = Math.min(Math.max(1, Math.floor(limit)), 200);
+  const db = await readyDb();
+  if (db) {
+    const rows = await db
+      .select()
+      .from(calls)
+      .where(and(eq(calls.kind, "voicemail"), eq(calls.status, "started"), lt(calls.createdAt, before)))
+      .orderBy(asc(calls.createdAt))
+      .limit(n);
+    return rows.map(fromRow);
+  }
+  const cutoff = before.toISOString();
+  return withLocal((d) =>
+    d.calls
+      .filter((c) => c.kind === "voicemail" && c.status === "started" && c.createdAt < cutoff)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, n)
+      .map(pub),
+  );
 }
 
 /**

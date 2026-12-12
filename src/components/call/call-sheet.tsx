@@ -181,9 +181,7 @@ export default function CallSheet({
   }, []);
 
   /** An open call with a name and number but no message becomes a missed call, once. */
-  const endCall = useCallback(() => {
-    const t = token.current;
-    if (!t || sent.current || stageRef.current === "sending") return;
+  const beacon = useCallback((t: string) => {
     token.current = null;
     try {
       navigator.sendBeacon("/api/call/end", JSON.stringify({ token: t }));
@@ -191,6 +189,14 @@ export default function CallSheet({
       /* the page is going away anyway */
     }
   }, []);
+
+  // while the message is sending, send() decides once it hears back; leaving the page then
+  // aborts the upload, and the server's sweep ends that call
+  const endCall = useCallback(() => {
+    const t = token.current;
+    if (!t || sent.current || stageRef.current === "sending") return;
+    beacon(t);
+  }, [beacon]);
 
   const close = useCallback(() => {
     if (closed.current) return;
@@ -426,8 +432,13 @@ export default function CallSheet({
     } catch {
       status = 0;
     }
-    if (closed.current) return;
-    if (status === 201) {
+    const landed = status === 201 || status === 200;
+    if (closed.current) {
+      // closed while it was sending: if it didn't land, the call ends as a missed call now
+      if (!landed && token.current === t) beacon(t);
+      return;
+    }
+    if (landed) {
       sent.current = true;
       token.current = null;
       go("sent");

@@ -50,10 +50,13 @@ const fake = http.createServer((req, res) => {
 const phone = () => `010${String(crypto.randomInt(0, 1e8)).padStart(8, "0")}`;
 const e164 = (p) => `+2${p}`;
 
-async function start(p, extra = {}) {
+// next start has no proxy in front, so X-Real-IP stands for the visitor's address
+const from = (ip) => (ip ? { "x-real-ip": ip } : {});
+
+async function start(p, extra = {}, ip) {
   const res = await fetch(`${BASE}/api/call/start`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...from(ip) },
     body: JSON.stringify({ kind: "voicemail", name: "تجربة فحص", phone: p, email: "", page: "/call-check", ...extra }),
   });
   return { status: res.status, body: await res.json().catch(() => null) };
@@ -62,11 +65,11 @@ async function start(p, extra = {}) {
 const webm = (n = 4096) => Buffer.concat([Buffer.from([0x1a, 0x45, 0xdf, 0xa3]), crypto.randomBytes(n - 4)]);
 const mp4 = (n = 4096) => Buffer.concat([Buffer.from([0, 0, 0, 0x20]), Buffer.from("ftypM4A "), crypto.randomBytes(n - 12)]);
 
-async function upload(token, bytes, mime, seconds = 7) {
+async function upload(token, bytes, mime, seconds = 7, ip) {
   const form = new FormData();
   form.append("audio", new Blob([bytes], { type: mime }), "message");
   form.append("seconds", String(seconds));
-  const headers = token ? { "x-call-token": token } : {};
+  const headers = { ...(token ? { "x-call-token": token } : {}), ...from(ip) };
   const res = await fetch(`${BASE}/api/call/voicemail`, { method: "POST", headers, body: form });
   return res.status;
 }
@@ -128,7 +131,8 @@ async function main() {
   const s1 = await start(p1);
   assert.equal(s1.status, 201, "start answers 201");
   assert.match(s1.body?.token ?? "", /^[0-9a-f]{32}$/, "with a token");
-  assert.equal(await upload(s1.body.token, webm(), "audio/webm;codecs=opus", 12), 201, "the webm upload is taken");
+  const first = webm();
+  assert.equal(await upload(s1.body.token, first, "audio/webm;codecs=opus", 12), 201, "the webm upload is taken");
   const ev1 = await eventsFor(e164(p1));
   assert.equal(ev1.length, 1, "n8n gets call.created");
   assert.equal(ev1[0].signed, true, "signed");
@@ -147,9 +151,13 @@ async function main() {
   assert.equal((await eventsFor(e164(p2))).length, 1);
   pass("2. an mp4 message is taken too");
 
-  // 3. a finished call takes nothing more
-  assert.equal(await upload(s1.body.token, webm(), "audio/webm"), 404, "a second upload to a finished call is 404");
-  pass("3. a finished call refuses a second upload");
+  // 3. the same call again (its 201 was lost on the way back): told it arrived, and nothing is replaced
+  assert.equal(await upload(s1.body.token, webm(), "audio/webm"), 200, "a retry after a lost answer is 200");
+  assert.equal((await eventsFor(e164(p1), 2, 1500)).length, 1, "and makes no second event");
+  const s5x = await start(phone());
+  assert.equal(await end(s5x.body.token), 204);
+  assert.equal(await upload(s5x.body.token, webm(), "audio/webm"), 404, "a call that ended as missed takes no upload");
+  pass("3. a retry after a lost answer is told it arrived; the first recording stays");
 
   // 4. bad bytes, a huge body, no token
   const s3 = await start(phone());
@@ -211,6 +219,7 @@ async function main() {
   const got = Buffer.from(await full.arrayBuffer());
   const onDisk = fs.readFileSync(added.find((f) => f.endsWith(".webm")));
   assert.ok(got.equals(onDisk), "the same bytes");
+  assert.ok(got.equals(first), "still the first upload's bytes");
   const ranged = await fetch(`${BASE}${audioPath}`, { headers: { "x-api-key": KEY, Range: "bytes=0-1" } });
   assert.equal(ranged.status, 206);
   assert.equal(ranged.headers.get("content-range"), `bytes 0-1/${onDisk.length}`);
@@ -266,7 +275,19 @@ async function main() {
   assert.ok(!/elevenlabs/i.test(csp), "no ElevenLabs host before phase 2");
   pass("13. Permissions-Policy allows the mic for this site only, and the CSP allows blob: media and the worker");
 
-  for (const f of added) fs.rmSync(f, { force: true });
+  // 14. many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
+  //     from everyone (cases 1, 2, 4 and 6 have counted 5)
+  const fromMany = [];
+  for (let i = 0; i < 17; i++) {
+    const ip = `203.0.113.${10 + i}`;
+    const s = await start(phone(), {}, ip);
+    assert.equal(s.status, 201, "each address can start");
+    fromMany.push(await upload(s.body.token, webm(), "audio/webm", 3, ip));
+  }
+  assert.deepEqual(fromMany, [...Array(15).fill(201), 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
+  pass("14. voice messages from many addresses stop at 20 per 10 minutes");
+
+  for (const f of filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f))) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
   fake.close();
   process.exit(0);

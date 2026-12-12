@@ -71,6 +71,14 @@ async function main() {
   await store.deletePushSub(sub.endpoint);
   assert.equal((await store.listPushSubs()).filter((s) => s.endpoint === sub.endpoint).length, 0, "deleted");
 
+  // calls nobody finished: started voice messages from before a cutoff
+  const { call: open } = await store.createCall({ kind: "voicemail", page: "/", name: "مفتوحة", contact: "+201112345678", email: "" });
+  const stale = await store.staleStartedCalls(new Date(Date.now() + 60_000));
+  assert.ok(stale.some((c) => c.id === open.id), "a started call from before the cutoff is stale");
+  assert.ok(!stale.some((c) => c.id === call.id), "an ended call isn't");
+  const early = await store.staleStartedCalls(new Date(Date.now() - 60_000));
+  assert.ok(!early.some((c) => c.id === open.id), "a call from after the cutoff isn't");
+
   console.log(`call store (${driver}): all checks passed`);
   process.exit(0);
 }
