@@ -53,6 +53,8 @@ const AGENT = "agent_check";
 const elSeen = [];
 let elRefuse = false;
 let nextConv = 1;
+// a fresh prefix each run: a reused database still holds the last run's conversation ids
+const RUN = crypto.randomBytes(3).toString("hex");
 const convs = new Map(); // conversation id → what GET answers
 const elFake = http.createServer((req, res) => {
   const url = new URL(req.url || "/", "http://x");
@@ -63,7 +65,7 @@ const elFake = http.createServer((req, res) => {
   };
   if (url.pathname === "/v1/convai/conversation/token") {
     if (elRefuse) return send(402, { detail: { status: "insufficient_credits" } });
-    const id = `conv_check_${nextConv++}`;
+    const id = `conv_check_${RUN}_${nextConv++}`;
     convs.set(id, {
       agent_id: AGENT,
       status: "done",
@@ -324,8 +326,11 @@ async function main() {
   const csp = home.headers.get("content-security-policy") ?? "";
   assert.match(csp, /media-src [^;]*blob:/, "the visitor can play back their recording");
   assert.match(csp, /worker-src 'self'/, "the notification worker");
-  assert.ok(!/elevenlabs/i.test(csp), "no ElevenLabs host before phase 2");
-  pass("13. Permissions-Policy allows the mic for this site only, and the CSP allows blob: media and the worker");
+  assert.match(csp, /connect-src [^;]*wss:\/\/livekit\.rtc\.elevenlabs\.io/, "the assistant's WebRTC");
+  assert.match(csp, /connect-src [^;]*https:\/\/api\.elevenlabs\.io/, "and its API");
+  assert.match(csp, /script-src 'self'/, "its worklets come from this site");
+  assert.ok(!/script-src [^;]*blob:/.test(csp), "no blob: scripts");
+  pass("13. Permissions-Policy allows the mic for this site only, and the CSP allows blob: media, the worker and the assistant's hosts");
 
   // 14. many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
   //     from everyone (cases 1, 2, 4 and 6 have counted 5)

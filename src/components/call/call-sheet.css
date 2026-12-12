@@ -170,6 +170,12 @@
   50% { opacity: 0.35; }
 }
 
+.cs-ai { display: grid; gap: 14px; }
+.cs-mode { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 0; font-size: 14px; color: var(--c-ash); }
+.cs-mode i { width: 12px; height: 12px; border-radius: 50%; background: #4fd18b; }
+.cs-mode[data-mode="speaking"] i { background: var(--c-ember); animation: csPulse 1.2s infinite ease-in-out; }
+.cs-hang { background: #c8402c; }
+
 .cs-review { display: grid; gap: 12px; }
 .cs-review audio { width: 100%; height: 44px; }
 
@@ -199,5 +205,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cs-panel, .cs-clock i, .cs-wait { animation: none; }
+  .cs-panel, .cs-clock i, .cs-wait, .cs-mode i { animation: none; }
 }

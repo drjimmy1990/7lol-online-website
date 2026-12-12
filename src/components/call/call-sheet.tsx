@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { CALL_PROMPTS, promptUrl, type PromptId } from "@/lib/call/prompts";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
+import type { Conversation as AiConversation } from "@elevenlabs/client";
 import "./call-sheet.css";
 
 /**
- * «كلّمنا»: a short recorded menu, then a voice message for Mohamed. [1] is the assistant (off in
- * phase 1), [3] leaves a message: name and number, the mic, up to two minutes, listen, send.
+ * «كلّمنا»: a short recorded menu. [1] is the voice assistant (ElevenLabs, over WebRTC, loaded only
+ * when chosen), [3] leaves a message for Mohamed: name and number, the mic, up to two minutes,
+ * listen, send.
  * Opened by CallMount, which made the AudioContext inside the visitor's tap (iPhone plays sound
  * only from a tap, and the prompts come after awaits).
  */
@@ -16,6 +18,10 @@ import "./call-sheet.css";
 type Stage =
   | "menu"
   | "down"
+  | "ai_wait"
+  | "ai"
+  | "ai_card"
+  | "ai_done"
   | "card"
   | "mic"
   | "recording"
@@ -42,6 +48,12 @@ const FAILED = "ماوصلتش، جرّب تاني.";
 // keeps a phone number inside an Arabic sentence in its own direction
 const iso = (s: string) => `⁦${s}⁩`;
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+// the SDK's audio worklets, served from here so the CSP needs no blob: scripts
+const WORKLETS = { rawAudioProcessor: "/elevenlabs/rawAudioProcessor.js", audioConcatProcessor: "/elevenlabs/audioConcatProcessor.js" };
+// the agent waits 120 s for the card; the sheet answers a little before
+const CARD_WAIT_MS = 110_000;
+const PHONE_ERR = "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك.";
+const EMAIL_ERR = "الإيميل ده مش مظبوط، أو سيبه فاضي.";
 
 /* ───────── the recorded prompts ───────── */
 
@@ -112,6 +124,64 @@ async function playPrompt(ctx: AudioContext | null, id: PromptId, signal: AbortS
 
 /* ───────── the sheet ───────── */
 
+/* ───────── the contact card: for a voice message, and for the assistant ───────── */
+
+function CardForm({
+  onSubmit,
+  submitLabel,
+  extra,
+  who,
+  errs,
+  note,
+  busy,
+}: {
+  onSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  submitLabel: string;
+  extra?: React.ReactNode;
+  who: { name: string; phone: string; email: string };
+  errs: FieldErr;
+  note: string;
+  busy: boolean;
+}) {
+  return (
+    <form className="cs-card" onSubmit={onSubmit} noValidate>
+              <label>
+                <span>اسمك</span>
+                <input name="name" defaultValue={who.name} autoComplete="name" maxLength={80} aria-invalid={!!errs.name || undefined} />
+                {errs.name && <em>{errs.name}</em>}
+              </label>
+              <label>
+                <span>رقمك على الواتساب</span>
+                <input
+                  name="phone"
+                  type="tel"
+                  inputMode="tel"
+                  dir="ltr"
+                  defaultValue={who.phone}
+                  autoComplete="tel"
+                  maxLength={24}
+                  placeholder="01xxxxxxxxx"
+                  aria-invalid={!!errs.phone || undefined}
+                />
+                {errs.phone && <em>{errs.phone}</em>}
+              </label>
+              <label>
+                <span>
+                  إيميلك <i>(لو حابب)</i>
+                </span>
+                <input name="email" type="email" dir="ltr" defaultValue={who.email} autoComplete="email" maxLength={160} aria-invalid={!!errs.email || undefined} />
+                {errs.email && <em>{errs.email}</em>}
+              </label>
+              <input className="cs-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+              {note && <em>{note}</em>}
+              <button type="submit" className="cs-go" disabled={busy}>
+                {submitLabel}
+              </button>
+              {extra}
+            </form>
+  );
+}
+
 export default function CallSheet({
   whatsapp,
   audio,
@@ -152,6 +222,14 @@ export default function CallSheet({
   const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
   const takeUrl = useRef<string | null>(null);
+  // the assistant
+  const [aiOn, setAiOn] = useState<boolean | null>(null);
+  const [mode, setMode] = useState<"speaking" | "listening">("listening");
+  const [muted, setMuted] = useState(false);
+  const conv = useRef<AiConversation | null>(null);
+  const connected = useRef(false);
+  const cardAnswer = useRef<((result: string) => void) | null>(null);
+  const cardName = useRef<string | null>(null);
 
   const go = useCallback((next: Stage) => {
     stageRef.current = next;
@@ -198,15 +276,24 @@ export default function CallSheet({
     beacon(t);
   }, [beacon]);
 
+  /** Ends the assistant's session, if any, and answers a card the agent is still waiting on. */
+  const stopAi = useCallback(() => {
+    cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+    const c = conv.current;
+    conv.current = null;
+    if (c) void c.endSession().catch(() => {});
+  }, []);
+
   const close = useCallback(() => {
     if (closed.current) return;
     closed.current = true;
     endCall();
+    stopAi();
     hush();
     if (recorder.current?.state === "recording") recorder.current.stop();
     stopStream();
     onClose();
-  }, [endCall, hush, stopStream, onClose]);
+  }, [endCall, stopAi, hush, stopStream, onClose]);
 
   const fail = useCallback(() => {
     go("error");
@@ -222,6 +309,18 @@ export default function CallSheet({
     };
   }, [speak]);
 
+  /* what option 1 can do right now */
+  useEffect(() => {
+    let live = true;
+    fetch("/api/call/options", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((j: { ai?: unknown }) => live && setAiOn(j.ai === true))
+      .catch(() => live && setAiOn(null));
+    return () => {
+      live = false;
+    };
+  }, []);
+
   /* leaving the page is closing the call; and everything stops when the sheet goes */
   useEffect(() => {
     // development mounts twice; the second mount is the open sheet again
@@ -233,6 +332,9 @@ export default function CallSheet({
       if (recorder.current?.state === "recording") recorder.current.stop();
       stream.current?.getTracks().forEach((t) => t.stop());
       if (takeUrl.current) URL.revokeObjectURL(takeUrl.current);
+      cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+      void conv.current?.endSession().catch(() => {});
+      conv.current = null;
     };
   }, [endCall]);
 
@@ -240,7 +342,7 @@ export default function CallSheet({
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (stage === "card") el.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    if (stage === "card" || stage === "ai_card") el.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
     else if (!el.contains(document.activeElement)) el.focus();
   }, [stage]);
 
@@ -255,6 +357,128 @@ export default function CallSheet({
     return () => window.clearInterval(timer);
   }, [stage]);
 
+  /** The assistant is away: say so, end its call if one was opened, and back to the menu. */
+  const aiDown = useCallback(async () => {
+    stopAi();
+    endCall();
+    go("down");
+    if (await speak(["ai_down"])) {
+      go("menu");
+      void speak(["opt_ai", "opt_voicemail"]);
+    }
+  }, [stopAi, endCall, go, speak]);
+
+  const startAi = useCallback(async () => {
+    hush();
+    // a fresh tap: wake the sound before anything is awaited (iPhone)
+    void audio?.resume().catch(() => {});
+    connected.current = false;
+    cardName.current = null;
+    setMuted(false);
+    setMode("listening");
+    go("ai_wait");
+    setLine("بنوصّلك بالمساعد…");
+
+    let got: { available?: boolean; token?: string; conversationToken?: string } = {};
+    try {
+      const res = await fetch("/api/call/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ page: pathname, website: "" }),
+      });
+      got = await res.json().catch(() => ({}));
+    } catch {
+      got = {};
+    }
+    if (closed.current) return;
+    if (!got.available || !got.token || !got.conversationToken) return void aiDown();
+    token.current = got.token;
+
+    // the mic first, so a refusal is ours to explain
+    try {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error("no mic");
+      const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+      s.getTracks().forEach((t) => t.stop());
+    } catch {
+      if (closed.current) return;
+      endCall();
+      go("mic_denied");
+      setLine(DENIED);
+      return;
+    }
+    if (closed.current) return endCall();
+
+    const callToken = got.token;
+    try {
+      const { Conversation } = await import("@elevenlabs/client");
+      if (closed.current) return endCall();
+      const c = await Conversation.startSession({
+        conversationToken: got.conversationToken,
+        connectionType: "webrtc",
+        workletPaths: WORKLETS,
+        clientTools: {
+          show_contact_form: () =>
+            new Promise<string>((resolve) => {
+              if (cardName.current) return resolve(JSON.stringify({ status: "filled", name: cardName.current }));
+              cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+              const timer = window.setTimeout(() => answer(JSON.stringify({ status: "skipped" })), CARD_WAIT_MS);
+              const answer = (result: string) => {
+                window.clearTimeout(timer);
+                if (cardAnswer.current === answer) cardAnswer.current = null;
+                if (stageRef.current === "ai_card") go("ai");
+                resolve(result);
+              };
+              cardAnswer.current = answer;
+              setErrs({});
+              setNote("");
+              go("ai_card");
+            }),
+          transfer_to_mohamed: async (params: { reason?: unknown }) => {
+            try {
+              const res = await fetch("/api/call/transfer", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "x-call-token": callToken },
+                body: JSON.stringify({ reason: String(params?.reason ?? "").slice(0, 300) }),
+              });
+              const j = (await res.json().catch(() => null)) as { ok?: unknown; reason?: unknown } | null;
+              return JSON.stringify(j && typeof j.ok === "boolean" ? j : { ok: false, reason: "busy" });
+            } catch {
+              return JSON.stringify({ ok: false, reason: "busy" });
+            }
+          },
+        },
+        onConnect: () => {
+          connected.current = true;
+          if (!closed.current) go("ai");
+        },
+        onMessage: ({ message, role }) => {
+          if (role === "agent" && message && !closed.current) setLine(message);
+        },
+        onModeChange: ({ mode: m }) => setMode(m === "speaking" ? "speaking" : "listening"),
+        onDisconnect: (details) => {
+          conv.current = null;
+          cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+          if (closed.current) return;
+          // never got through, or dropped: the assistant is away
+          if (!connected.current || details.reason === "error") return void aiDown();
+          endCall();
+          go("ai_done");
+          setLine(cardName.current ? "شكراً إنك كلّمتنا. محمد هيوصله كلامك ويرجعلك." : "شكراً إنك كلّمتنا.");
+        },
+        onError: () => {
+          /* onDisconnect follows and decides */
+        },
+      });
+      if (closed.current) {
+        void c.endSession().catch(() => {});
+        return;
+      }
+      conv.current = c;
+    } catch {
+      if (!closed.current) void aiDown();
+    }
+  }, [audio, hush, go, pathname, aiDown, endCall]);
+
   const choose = useCallback(
     async (option: 1 | 3) => {
       if (option === 3) {
@@ -263,14 +487,28 @@ export default function CallSheet({
         setLine("سيب اسمك ورقمك عشان محمد يرجعلك.");
         return;
       }
-      go("down");
-      if (await speak(["ai_down"])) {
-        go("menu");
-        void speak(["opt_ai", "opt_voicemail"]);
-      }
+      // known to be off: no need to ask the server
+      if (aiOn === false) return void aiDown();
+      void startAi();
     },
-    [go, hush, speak],
+    [go, hush, aiOn, aiDown, startAi],
   );
+
+  function skipCard() {
+    cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+  }
+
+  function toggleMute() {
+    const next = !muted;
+    setMuted(next);
+    conv.current?.setMicMuted(next);
+  }
+
+  function hangUp() {
+    const c = conv.current;
+    if (!c) return void aiDown();
+    void c.endSession().catch(() => {});
+  }
 
   function startRecording() {
     const s = stream.current;
@@ -350,38 +588,80 @@ export default function CallSheet({
     startRecording();
   }
 
-  async function submitCard(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-    // a fresh tap: wake the sound again before anything is awaited (iPhone)
-    void audio?.resume().catch(() => {});
-    const data = new FormData(e.currentTarget);
+  /** The card's fields, checked; null (with the errors shown) when something is off. */
+  function readCard(form: HTMLFormElement): { name: string; phone: string; email: string; website: string } | null {
+    const data = new FormData(form);
     const name = String(data.get("name") || "").trim().slice(0, 80);
     const phone = normalizePhone(String(data.get("phone") || ""));
     const email = normalizeEmail(String(data.get("email") || ""));
     const bad: FieldErr = {};
     if (name.length < 2) bad.name = "اكتب اسمك.";
     if (!("phone" in phone))
-      bad.phone =
-        phone.error === "country"
-          ? `اكتب الرقم بكود البلد: ${iso("+966")} للسعودية أو ${iso("+971")} للإمارات.`
-          : "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك.";
-    if (email === null) bad.email = "الإيميل ده مش مظبوط، أو سيبه فاضي.";
+      bad.phone = phone.error === "country" ? `اكتب الرقم بكود البلد: ${iso("+966")} للسعودية أو ${iso("+971")} للإمارات.` : PHONE_ERR;
+    if (email === null) bad.email = EMAIL_ERR;
     setErrs(bad);
     setNote("");
-    if (Object.keys(bad).length || !("phone" in phone) || email === null) return;
-
+    if (Object.keys(bad).length || !("phone" in phone) || email === null) return null;
     try {
       sessionStorage.setItem(WHO_KEY, JSON.stringify({ name, phone: phone.phone, email }));
     } catch {
       /* private mode */
     }
+    return { name, phone: phone.phone, email, website: String(data.get("website") || "") };
+  }
+
+  /** The assistant's card: saved on the call (the lead is made there), then the agent goes on. */
+  async function submitAiCard(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    const who = readCard(e.currentTarget);
+    const t = token.current;
+    if (!who || !t) return;
+    setBusy(true);
+    try {
+      const res = await fetch("/api/call/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-call-token": t },
+        body: JSON.stringify(who),
+      });
+      if (closed.current) return;
+      const j = (await res.json().catch(() => ({}))) as { error?: string };
+      if (res.status === 400 && (j.error === "contact" || j.error === "email")) {
+        setErrs(j.error === "contact" ? { phone: PHONE_ERR } : { email: EMAIL_ERR });
+        return;
+      }
+      if (res.status === 429) {
+        setNote("استنى شوية وجرّب تاني.");
+        return;
+      }
+      if (res.ok || res.status === 409) {
+        cardName.current = who.name;
+        cardAnswer.current?.(JSON.stringify({ status: "filled", name: who.name }));
+        return;
+      }
+      setNote(FAILED);
+    } catch {
+      if (!closed.current) setNote(FAILED);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function submitCard(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (busy) return;
+    // a fresh tap: wake the sound again before anything is awaited (iPhone)
+    void audio?.resume().catch(() => {});
+    const who = readCard(e.currentTarget);
+    if (!who) return;
+    const { name, email } = who;
+    const phone = { phone: who.phone };
     setBusy(true);
     try {
       const res = await fetch("/api/call/start", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ kind: "voicemail", name, phone: phone.phone, email, page: pathname, website: data.get("website") || "" }),
+        body: JSON.stringify({ kind: "voicemail", name, phone: phone.phone, email, page: pathname, website: who.website }),
       });
       if (closed.current) return;
       if (res.status === 429) {
@@ -390,7 +670,7 @@ export default function CallSheet({
       }
       const j = (await res.json().catch(() => ({}))) as { token?: string; error?: string };
       if (res.status === 400 && (j.error === "contact" || j.error === "email")) {
-        setErrs(j.error === "contact" ? { phone: "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك." } : { email: "الإيميل ده مش مظبوط، أو سيبه فاضي." });
+        setErrs(j.error === "contact" ? { phone: PHONE_ERR } : { email: EMAIL_ERR });
         return;
       }
       if (!res.ok || !j.token) throw new Error(String(res.status));
@@ -545,7 +825,7 @@ export default function CallSheet({
                   <kbd>1</kbd>
                   <span>
                     المساعد الذكي
-                    <small>لسه بنجهّزه</small>
+                    <small>{aiOn === false ? "واقف دلوقتي" : "اسأله عن شغلنا، ويوصّل كلامك لمحمد"}</small>
                   </span>
                 </button>
               )}
@@ -561,40 +841,51 @@ export default function CallSheet({
           )}
 
           {stage === "card" && (
-            <form className="cs-card" onSubmit={submitCard} noValidate>
-              <label>
-                <span>اسمك</span>
-                <input name="name" defaultValue={who.name} autoComplete="name" maxLength={80} aria-invalid={!!errs.name || undefined} />
-                {errs.name && <em>{errs.name}</em>}
-              </label>
-              <label>
-                <span>رقمك على الواتساب</span>
-                <input
-                  name="phone"
-                  type="tel"
-                  inputMode="tel"
-                  dir="ltr"
-                  defaultValue={who.phone}
-                  autoComplete="tel"
-                  maxLength={24}
-                  placeholder="01xxxxxxxxx"
-                  aria-invalid={!!errs.phone || undefined}
-                />
-                {errs.phone && <em>{errs.phone}</em>}
-              </label>
-              <label>
-                <span>
-                  إيميلك <i>(لو حابب)</i>
-                </span>
-                <input name="email" type="email" dir="ltr" defaultValue={who.email} autoComplete="email" maxLength={160} aria-invalid={!!errs.email || undefined} />
-                {errs.email && <em>{errs.email}</em>}
-              </label>
-              <input className="cs-trap" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-              {note && <em>{note}</em>}
-              <button type="submit" className="cs-go" disabled={busy}>
-                كمّل وسجّل رسالتك
+            <CardForm onSubmit={submitCard} submitLabel="كمّل وسجّل رسالتك" who={who} errs={errs} note={note} busy={busy} />
+          )}
+
+          {stage === "ai_wait" && <div className="cs-wait" aria-hidden="true" />}
+
+          {stage === "ai" && (
+            <div className="cs-ai">
+              <p className="cs-mode" data-mode={mode}>
+                <i aria-hidden="true" />
+                {muted ? "المايك مقفول" : mode === "speaking" ? "المساعد بيتكلم" : "سامعك… اتكلم"}
+              </p>
+              <div className="cs-row">
+                <button type="button" className="cs-ghost" aria-pressed={muted} onClick={toggleMute}>
+                  {muted ? "افتح المايك" : "اقفل المايك"}
+                </button>
+                <button type="button" className="cs-go cs-hang" onClick={hangUp}>
+                  اقفل المكالمة
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === "ai_card" && (
+            <CardForm
+              onSubmit={submitAiCard}
+              submitLabel="ابعت لمحمد"
+              who={who}
+              errs={errs}
+              note={note}
+              busy={busy}
+              extra={
+                <button type="button" className="cs-ghost" onClick={skipCard}>
+                  مش دلوقتي
+                </button>
+              }
+            />
+          )}
+
+          {stage === "ai_done" && (
+            <div className="cs-row">
+              <button type="button" className="cs-go" onClick={() => void choose(3)}>
+                سيب رسالة صوتية
               </button>
-            </form>
+              {closeBtn}
+            </div>
           )}
 
           {stage === "mic" && <div className="cs-wait" aria-hidden="true" />}

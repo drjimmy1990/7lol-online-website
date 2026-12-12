@@ -14,7 +14,8 @@ const CONTENT_SECURITY_POLICY = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://cloudflareinsights.com",
+  // the voice assistant: ElevenLabs' WebRTC (LiveKit) and its API
+  "connect-src 'self' https://cloudflareinsights.com https://api.elevenlabs.io wss://livekit.rtc.elevenlabs.io https://livekit.rtc.elevenlabs.io",
   "media-src 'self' https: blob:",
   "worker-src 'self'",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",
