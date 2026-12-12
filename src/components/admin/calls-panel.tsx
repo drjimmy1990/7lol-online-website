@@ -1,16 +1,17 @@
 "use client";
 
 import * as React from "react";
-import { Bell, BellOff, ExternalLink, Loader2, MessageSquare, Send, Trash2 } from "lucide-react";
+import { Bell, BellOff, Bot, ExternalLink, Loader2, MessageSquare, Send, Trash2 } from "lucide-react";
 import type { Call } from "@/lib/call/types";
 import { cn } from "@/lib/utils";
 
 /**
- * The admin's Calls tab: the voice messages and missed calls from «كلّمنا», and the switch that
- * sends their notifications to this device.
+ * The admin's Calls tab: the voice messages, assistant calls and missed calls from «كلّمنا», the
+ * assistant's on/off switch, and the switch that sends call notifications to this device.
  */
 
 const KIND: Record<Call["kind"], string> = { voicemail: "Voice message", ai: "Assistant", live: "Live call" };
+const TOPIC: Record<string, string> = { project: "Project", question: "Question", other: "Other" };
 const STATUS_STYLE: Partial<Record<Call["status"], string>> = {
   completed: "border-emerald-accent/40 text-emerald-accent",
   missed: "border-amber-500/40 text-amber-600 dark:text-amber-400",
@@ -58,11 +59,13 @@ export function CallsPanel({
   return (
     <div className="space-y-5">
       <PushSettings />
+      <AssistantSwitch />
 
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-foreground">Calls ({calls.length})</h2>
         <p className="text-xs text-muted-foreground">
-          Voice messages and missed calls from the site&apos;s «كلّمنا». Each one is also in the Leads Inbox.
+          Voice messages, assistant calls and missed calls from the site&apos;s «كلّمنا». Each one with a number is also in
+          the Leads Inbox.
         </p>
       </div>
 
@@ -123,6 +126,8 @@ export function CallsPanel({
                   </span>
                 </div>
 
+                {call.kind === "ai" && <AssistantSummary call={call} />}
+
                 <div className="flex flex-wrap items-center gap-2">
                   {call.voicemailPath ? (
                     <>
@@ -156,6 +161,118 @@ export function CallsPanel({
           })}
         </ul>
       )}
+    </div>
+  );
+}
+
+/* ───────── the assistant ───────── */
+
+function AssistantSummary({ call }: { call: Call }) {
+  if (call.aiSummary === null) {
+    return (
+      <p className="text-xs text-muted-foreground">
+        {call.status === "started" ? "On the call now…" : "Summary on its way (it can take a few minutes after the call)."}
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-2 rounded-lg border border-border bg-muted/40 p-3">
+      <div className="flex items-center gap-2 text-xs font-medium text-foreground">
+        <Bot className="size-3.5 text-primary" />
+        Assistant summary
+        {call.aiTopic && (
+          <span className="rounded border border-border bg-background px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
+            {TOPIC[call.aiTopic] ?? call.aiTopic}
+          </span>
+        )}
+      </div>
+      <p dir="auto" className="whitespace-pre-line text-sm text-foreground">
+        {call.aiSummary || "No summary: the call was too short."}
+      </p>
+      {call.aiTranscript && (
+        <details className="text-xs">
+          <summary className="cursor-pointer text-muted-foreground hover:text-foreground">Transcript</summary>
+          <p dir="rtl" lang="ar" className="mt-2 max-h-72 overflow-auto whitespace-pre-line rounded border border-border bg-background p-2 leading-relaxed">
+            {call.aiTranscript}
+          </p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+interface CallSettingsState {
+  aiEnabled: boolean;
+  ownerAvailable: boolean;
+  aiConfigured: boolean;
+}
+
+/** «المساعد شغّال»: option 1 answers with the voice assistant only while this is on. */
+function AssistantSwitch() {
+  const [s, setS] = React.useState<CallSettingsState | null>(null);
+  const [saving, setSaving] = React.useState(false);
+  const [failed, setFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    let live = true;
+    fetch("/api/admin/calls/settings", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((j: CallSettingsState) => live && setS(j))
+      .catch(() => live && setFailed(true));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  const toggle = async () => {
+    if (!s) return;
+    setSaving(true);
+    setFailed(false);
+    try {
+      const res = await fetch("/api/admin/calls/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ aiEnabled: !s.aiEnabled }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setS((await res.json()) as CallSettingsState);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center gap-3 rounded-xl border border-border bg-card p-4">
+      <Bot className="size-4 text-primary" />
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="text-sm font-medium text-foreground">Voice assistant (option 1)</p>
+        <p className="text-xs text-muted-foreground">
+          {!s
+            ? failed
+              ? "Couldn't read the setting."
+              : "Checking…"
+            : !s.aiConfigured
+              ? "The agent's keys aren't set on the server, so option 1 says the assistant is away."
+              : s.aiEnabled
+                ? "On: visitors can talk to it (4 calls a day, up to 4 minutes each)."
+                : "Off: option 1 says the assistant is away."}
+        </p>
+        {s && failed && <p className="text-xs text-destructive">Couldn&apos;t save. Try again.</p>}
+      </div>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={s?.aiEnabled ?? false}
+        aria-label="Voice assistant"
+        disabled={!s || saving}
+        onClick={() => void toggle()}
+        className={cn(btn, s?.aiEnabled && "border-emerald-accent/50 text-emerald-accent")}
+      >
+        {saving ? <Loader2 className="size-3.5 animate-spin" /> : null}
+        {s?.aiEnabled ? "On" : "Off"}
+      </button>
     </div>
   );
 }
