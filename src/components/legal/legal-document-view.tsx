@@ -22,7 +22,7 @@ export function LegalDocumentView({
             sections: [
               {
                 h: "1. البيانات التي نجمعها",
-                p: "نجمع فقط البيانات التي تُدخلها طواعيةً عبر نموذج تحديد نطاق المشروع (/start)، مثل الاسم، رقم الهاتف أو البريد الإلكتروني، مجال العمل، والوصف المختصر لمشروعك. وعبر نافذة «اسألني» في الموقع نحفظ سؤالك أو رسائلك، واسمك، ورقمك على واتساب، وبريدك الإلكتروني إن أضفته، في قاعدة بيانات الموقع، لتصل إلى محمد جمال فيرد عليك بنفسه. لا نبيع بياناتك لأي طرف ثالث ولا نستخدم أدوات تتبع إعلانية متطفلة.",
+                p: "نجمع فقط البيانات التي تُدخلها طواعيةً عبر نموذج تحديد نطاق المشروع (/start)، مثل الاسم، رقم الهاتف أو البريد الإلكتروني، مجال العمل، والوصف المختصر لمشروعك. وعبر نافذة «اسألني» في الموقع نحفظ سؤالك أو رسائلك، واسمك، ورقمك على واتساب، وبريدك الإلكتروني إن أضفته، في قاعدة بيانات الموقع، لتصل إلى محمد جمال فيرد عليك بنفسه. والرسائل الصوتية التي تتركها عبر «كلّمنا» تُحفظ على خادم الموقع، ولا يستمع إليها إلا محمد جمال. لا نبيع بياناتك لأي طرف ثالث ولا نستخدم أدوات تتبع إعلانية متطفلة.",
               },
               {
                 h: "2. كيف نستخدم بياناتك",
@@ -45,7 +45,7 @@ export function LegalDocumentView({
             sections: [
               {
                 h: "1. Information We Collect",
-                p: "We only collect details you voluntarily submit through the project scoping form (/start), including your name, phone number or email address, project category, and notes. Through the «Ask me» chat on the site, we also keep your question or messages, your name, your WhatsApp number, and your email if you add one, in the site's database, so Mohamed Gamal can reply to you himself. We never sell client information or run intrusive cross-site ad trackers.",
+                p: "We only collect details you voluntarily submit through the project scoping form (/start), including your name, phone number or email address, project category, and notes. Through the «Ask me» chat on the site, we also keep your question or messages, your name, your WhatsApp number, and your email if you add one, in the site's database, so Mohamed Gamal can reply to you himself. Voice messages you leave through «كلّمنا» (Call us) are stored on the site's server, and only Mohamed Gamal listens to them. We never sell client information or run intrusive cross-site ad trackers.",
               },
               {
                 h: "2. How We Use Information",

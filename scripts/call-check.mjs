@@ -255,6 +255,17 @@ async function main() {
   assert.ok(swText.includes("notificationclick") && !swText.includes('"fetch"'), "push and click only");
   pass("12. /admin/sw.js is served as JavaScript");
 
+  // 13. the headers that let «كلّمنا» record and play back, and nothing more
+  const home = await fetch(`${BASE}/`);
+  const permissions = home.headers.get("permissions-policy") ?? "";
+  assert.ok(permissions.includes("microphone=(self)"), "the mic for this site only");
+  assert.ok(permissions.includes("camera=()"), "still no camera");
+  const csp = home.headers.get("content-security-policy") ?? "";
+  assert.match(csp, /media-src [^;]*blob:/, "the visitor can play back their recording");
+  assert.match(csp, /worker-src 'self'/, "the notification worker");
+  assert.ok(!/elevenlabs/i.test(csp), "no ElevenLabs host before phase 2");
+  pass("13. Permissions-Policy allows the mic for this site only, and the CSP allows blob: media and the worker");
+
   for (const f of added) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
   fake.close();
