@@ -40,20 +40,14 @@ export async function POST(request: Request) {
     const ended = await finishCall(call.id, ["started"], "completed");
     if (ended) collectSummaryLater(ended.id);
   }
-  if (call && call.kind === "live") {
-    // ringing or in the call: the hub tells Mohamed's page and records the end
-    if ((call.status === "ringing" || call.status === "answered") && !hub().callerLeft(call.id)) {
-      // the hub lost it (a restart): end the row here
-      const ended =
-        call.status === "ringing"
-          ? await finishCall(call.id, ["ringing"], "missed")
-          : await finishCall(call.id, ["answered"], "completed");
-      if (ended) await recordOutcome(ended, ended.status === "missed" ? "missed" : "live");
-    }
-    // he couldn't take it, and the caller left without a voice message
-    if (call.status === "unavailable") {
-      const missed = await finishCall(call.id, ["unavailable"], "missed");
-      if (missed) await recordOutcome(missed, "missed");
+  // a live call: the hub ends one it holds (and tells Mohamed's page); otherwise the row ends from
+  // whatever it is now, atomically, since the hub may be ending it at this very moment (no answer)
+  if (call && call.kind === "live" && !hub().callerLeft(call.id)) {
+    const missed = await finishCall(call.id, ["ringing", "unavailable"], "missed");
+    if (missed) await recordOutcome(missed, "missed");
+    else {
+      const ended = await finishCall(call.id, ["answered"], "completed");
+      if (ended) await recordOutcome(ended, "live");
     }
   }
   return done();
