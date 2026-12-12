@@ -11,15 +11,28 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Phone,
   RefreshCw,
 } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { PostsManager } from "@/components/admin/posts-manager";
 import { MediaLibrary } from "@/components/admin/media-library";
 import { LeadsInbox } from "@/components/admin/leads-inbox";
+import { CallsPanel } from "@/components/admin/calls-panel";
+import type { Call } from "@/lib/call/types";
 import type { CmsLead, CmsMediaAsset, CmsPost } from "@/lib/cms/types";
 import { cn } from "@/lib/utils";
 
-type AdminTab = "posts" | "media" | "leads";
+type AdminTab = "posts" | "media" | "leads" | "calls";
+const TABS: AdminTab[] = ["posts", "media", "leads", "calls"];
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+/** The calls and how many came in the last 7 days (the tab's count). */
+function withWeekCount(list: Call[] | undefined): { list: Call[]; week: number } {
+  const since = Date.now() - WEEK_MS;
+  const calls = list ?? [];
+  return { list: calls, week: calls.filter((c) => Date.parse(c.createdAt) >= since).length };
+}
 
 export function AdminDashboard({
   initialAuthenticated,
@@ -35,40 +48,57 @@ export function AdminDashboard({
   const [authError, setAuthError] = React.useState<string | null>(null);
   const [loggingIn, setLoggingIn] = React.useState(false);
 
-  const [tab, setTab] = React.useState<AdminTab>("posts");
+  // a notification opens /admin?tab=calls&call=<id>; the page is dynamic, so the server sees it too
+  const searchParams = useSearchParams();
+  const [tab, setTab] = React.useState<AdminTab>(() => {
+    const asked = searchParams.get("tab");
+    return TABS.includes(asked as AdminTab) ? (asked as AdminTab) : "posts";
+  });
+  const [focusCallId, setFocusCallId] = React.useState<string | null>(() => searchParams.get("call"));
   const [loadingData, setLoadingData] = React.useState(false);
   const [posts, setPosts] = React.useState<CmsPost[]>([]);
   const [media, setMedia] = React.useState<CmsMediaAsset[]>([]);
   const [leads, setLeads] = React.useState<CmsLead[]>([]);
+  const [calls, setCalls] = React.useState<Call[]>([]);
+  const [callsThisWeek, setCallsThisWeek] = React.useState(0);
+  const applyCalls = React.useCallback((list: Call[] | undefined) => {
+    const { list: next, week } = withWeekCount(list);
+    setCalls(next);
+    setCallsThisWeek(week);
+  }, []);
 
   const loadAll = React.useCallback(async () => {
     setLoadingData(true);
     try {
-      const [pRes, mRes, lRes] = await Promise.all([
+      const [pRes, mRes, lRes, cRes] = await Promise.all([
         fetch("/api/admin/posts"),
         fetch("/api/admin/media"),
         fetch("/api/admin/leads"),
+        fetch("/api/admin/calls"),
       ]);
       if (pRes.status === 401) {
         setAuthenticated(false);
         return;
       }
-      const [pData, mData, lData] = (await Promise.all([
+      const [pData, mData, lData, cData] = (await Promise.all([
         pRes.json(),
         mRes.json(),
         lRes.json(),
+        cRes.json().catch(() => ({})),
       ])) as [
         { posts?: CmsPost[] },
         { media?: CmsMediaAsset[] },
         { leads?: CmsLead[] },
+        { calls?: Call[] },
       ];
       setPosts(pData.posts ?? []);
       setMedia(mData.media ?? []);
       setLeads(lData.leads ?? []);
+      applyCalls(cData.calls);
     } finally {
       setLoadingData(false);
     }
-  }, []);
+  }, [applyCalls]);
 
   React.useEffect(() => {
     if (!authenticated) return;
@@ -77,26 +107,30 @@ export function AdminDashboard({
       fetch("/api/admin/posts"),
       fetch("/api/admin/media"),
       fetch("/api/admin/leads"),
+      fetch("/api/admin/calls"),
     ])
-      .then(async ([pRes, mRes, lRes]) => {
+      .then(async ([pRes, mRes, lRes, cRes]) => {
         if (!active) return;
         if (pRes.status === 401) {
           setAuthenticated(false);
           return;
         }
-        const [pData, mData, lData] = (await Promise.all([
+        const [pData, mData, lData, cData] = (await Promise.all([
           pRes.json(),
           mRes.json(),
           lRes.json(),
+          cRes.json().catch(() => ({})),
         ])) as [
           { posts?: CmsPost[] },
-            { media?: CmsMediaAsset[] },
+          { media?: CmsMediaAsset[] },
           { leads?: CmsLead[] },
+          { calls?: Call[] },
         ];
         if (!active) return;
         setPosts(pData.posts ?? []);
-          setMedia(mData.media ?? []);
+        setMedia(mData.media ?? []);
         setLeads(lData.leads ?? []);
+        applyCalls(cData.calls);
       })
       .catch(() => {
         // ignore
@@ -104,7 +138,28 @@ export function AdminDashboard({
     return () => {
       active = false;
     };
-  }, [authenticated]);
+  }, [authenticated, applyCalls]);
+
+  // a tapped notification while /admin is open: the worker can't navigate this page (it's outside
+  // the worker's /admin/ scope), so it asks, and the page opens the call itself
+  React.useEffect(() => {
+    if (!authenticated || !("serviceWorker" in navigator)) return;
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as { type?: string; url?: string } | null;
+      if (data?.type !== "open-call" || typeof data.url !== "string") return;
+      const url = new URL(data.url, window.location.origin);
+      if (url.origin !== window.location.origin || url.pathname !== "/admin") return;
+      window.history.replaceState(null, "", url.pathname + url.search);
+      setTab("calls");
+      setFocusCallId(url.searchParams.get("call"));
+      void fetch("/api/admin/calls")
+        .then((res) => res.json() as Promise<{ calls?: Call[] }>)
+        .then((data) => applyCalls(data.calls))
+        .catch(() => {});
+    };
+    navigator.serviceWorker.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker.removeEventListener("message", onMessage);
+  }, [authenticated, applyCalls]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -135,6 +190,8 @@ export function AdminDashboard({
     setPosts([]);
     setMedia([]);
     setLeads([]);
+    setCalls([]);
+    setCallsThisWeek(0);
   };
 
   if (!authenticated) {
@@ -208,6 +265,7 @@ export function AdminDashboard({
     { id: "posts", label: "Lab posts", count: posts.length, icon: BookOpen },
     { id: "media", label: "Media Library", count: media.length, icon: ImageIcon },
     { id: "leads", label: "Leads Inbox", count: newLeadsCount || leads.length, icon: Inbox },
+    { id: "calls", label: "Calls", count: callsThisWeek, icon: Phone },
   ];
 
   return (
@@ -308,6 +366,14 @@ export function AdminDashboard({
           )}
           {tab === "media" && <MediaLibrary media={media} onMediaChange={setMedia} />}
           {tab === "leads" && <LeadsInbox leads={leads} onLeadsChange={setLeads} />}
+          {tab === "calls" && (
+            <CallsPanel
+              calls={calls}
+              onCallsChange={(next) => applyCalls(next)}
+              focusCallId={focusCallId}
+              onOpenLead={() => setTab("leads")}
+            />
+          )}
         </div>
       </div>
     </section>
