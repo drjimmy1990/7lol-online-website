@@ -158,3 +158,40 @@ export const chatMessages = pgTable(
     index("chat_messages_tg_idx").on(table.telegramMessageId),
   ],
 );
+
+/* Calls from «كلّمنا». Created by the call store itself (src/lib/call/store.ts), like the chat tables;
+   declared here only for typed queries. */
+export const calls = pgTable(
+  "calls",
+  {
+    id: uuid("id").primaryKey(),
+    tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+    kind: varchar("kind", { length: 10 }).notNull(), // voicemail | ai | live
+    status: varchar("status", { length: 12 }).notNull().default("started"),
+    name: text("name").notNull().default(""),
+    contact: text("contact").notNull().default(""),
+    email: text("email").notNull().default(""),
+    page: text("page").notNull().default("/"),
+    leadId: uuid("lead_id"),
+    providerConversationId: text("provider_conversation_id"),
+    aiTopic: text("ai_topic"),
+    aiSummary: text("ai_summary"),
+    aiTranscript: text("ai_transcript"),
+    voicemailPath: text("voicemail_path"),
+    voicemailMime: text("voicemail_mime"),
+    voicemailSeconds: integer("voicemail_seconds"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    answeredAt: timestamp("answered_at", { withTimezone: true }),
+    endedAt: timestamp("ended_at", { withTimezone: true }),
+    durationSeconds: integer("duration_seconds"),
+  },
+  (table) => [index("calls_created_idx").on(table.createdAt)],
+);
+
+export const pushSubscriptions = pgTable("push_subscriptions", {
+  endpoint: text("endpoint").primaryKey(),
+  p256dh: text("p256dh").notNull(),
+  auth: text("auth").notNull(),
+  userAgent: text("user_agent").notNull().default(""),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
