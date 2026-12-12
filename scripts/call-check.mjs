@@ -401,7 +401,7 @@ async function main() {
   const on = await admin("POST", "/api/admin/calls/settings", { aiEnabled: true });
   assert.equal(on.status, 200, "turned on");
   const settings = await admin("GET", "/api/admin/calls/settings");
-  assert.deepEqual(settings.body, { aiEnabled: true, ownerAvailable: false, aiConfigured: true });
+  assert.deepEqual(settings.body, { aiEnabled: true, ownerAvailable: false, aiConfigured: true, relay: false });
   assert.equal((await (await fetch(`${BASE}/api/call/options`)).json()).ai, true, "option 1 is on");
   pass("16. the admin's switch turns the assistant on");
 
@@ -498,6 +498,7 @@ async function main() {
   const onLive = await admin("POST", "/api/admin/calls/settings", { ownerAvailable: true });
   assert.equal(onLive.status, 200);
   assert.equal(onLive.body.ownerAvailable, true);
+  assert.equal(onLive.body.relay, false, "and says no TURN relay is set (this run has none)");
   const devices = (await admin("GET", "/api/admin/push")).body?.devices ?? 0;
   if (devices === 0) assert.equal((await options()).owner, false, "no device can ring yet");
   assert.equal((await fetch(`${BASE}/api/admin/calls/live`)).status, 401, "the admin stream needs the admin");
@@ -519,7 +520,7 @@ async function main() {
   assert.equal(live25.status, 201);
   assert.equal(live25.body.available, true);
   assert.match(live25.body.token, /^[0-9a-f]{32}$/);
-  assert.ok(Array.isArray(live25.body.iceServers), "ICE servers for this call");
+  assert.ok(!("iceServers" in live25.body), "no relay credentials before he answers");
   assert.equal(live25.body.ringSeconds, 5);
   const ring25 = await desk.waitFor("ring");
   assert.equal(ring25.data.contact, e164(p25));
@@ -540,8 +541,9 @@ async function main() {
   assert.equal(caller25.res().status, 200);
   const ans = await admin("POST", "/api/admin/calls/live", { action: "answer", callId: id25, streamId });
   assert.equal(ans.status, 200);
-  assert.ok(Array.isArray(ans.body.iceServers), "the admin gets ICE servers too");
+  assert.ok(Array.isArray(ans.body.iceServers) && ans.body.iceServers.length, "the admin gets ICE servers");
   const answered = await caller25.waitFor("answered");
+  assert.deepEqual(answered.data.iceServers, ans.body.iceServers, "and the caller the same, once he has answered");
   assert.equal((await callRow(id25)).status, "answered");
   await sleep(400);
   assert.equal((await admin("POST", "/api/admin/calls/live", { action: "offer", callId: id25, streamId, sdp: "v=0 offer" })).status, 200);
@@ -576,10 +578,12 @@ async function main() {
 
   // 27. "Not now": the caller is told, and leaves a voice message on the same call
   const p27 = phone();
-  const live27 = await live(p27, {}, "198.51.100.23");
-  assert.equal(live27.status, 201);
+  const said27 = `${"الزائر: كلام كتير قبل التحويل. ".repeat(210)}المساعد: هحوّلك لمحمد.`; // over the old 6,000 limit, under the 16 KB body
+  const live27 = await live(p27, { context: said27 }, "198.51.100.23");
+  assert.equal(live27.status, 201, `a long hand-over (${said27.length} characters) still rings: ${JSON.stringify(live27.body)}`);
   const caller27 = sse("/api/call/live/stream", { "x-call-token": live27.body.token });
   const ring27 = await desk.waitFor("ring", 4000, 2);
+  assert.ok(ring27.data.context.length <= 1500 && ring27.data.context.endsWith("هحوّلك لمحمد."), "with its last part");
   assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: ring27.data.id })).status, 200);
   assert.equal((await caller27.waitFor("busy")).data.reason, "declined");
   await sleep(300);
@@ -619,6 +623,58 @@ async function main() {
   assert.equal((await leads()).filter((l) => l.contact === e164(p29)).length, 1);
   pass("29. a caller who leaves while it rings cancels the card and is a missed call");
 
+  // 29b. answered, but the audio never got through: either side says so, and the caller leaves a
+  //      voice message on the same call
+  const p29b = phone();
+  const live29b = await live(p29b, {}, "198.51.100.29");
+  const caller29b = sse("/api/call/live/stream", { "x-call-token": live29b.body.token });
+  const ring29b = await desk.waitFor("ring", 4000, 5);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "answer", callId: ring29b.data.id, streamId })).status, 200);
+  await caller29b.waitFor("answered");
+  assert.equal((await signal(live29b.body.token, { type: "hangup", failed: true })).status, 200);
+  assert.deepEqual((await desk.waitFor("hangup", 3000, 2)).data, { callId: ring29b.data.id, reason: "failed" }, "his page is told");
+  assert.equal((await callRow(ring29b.data.id)).status, "unavailable", "waiting for a voice message");
+  assert.equal(await upload(live29b.body.token, webm(), "audio/webm", 5, "198.51.100.29"), 201, "the voice message on the same call");
+  assert.equal((await callRow(ring29b.data.id)).status, "completed");
+  assert.equal((await leads()).filter((l) => l.contact === e164(p29b)).length, 1, "one lead");
+  caller29b.close();
+  const live29f = await live(phone(), {}, "198.51.100.30");
+  const caller29f = sse("/api/call/live/stream", { "x-call-token": live29f.body.token });
+  const ring29f = await desk.waitFor("ring", 4000, 6);
+  await admin("POST", "/api/admin/calls/live", { action: "answer", callId: ring29f.data.id, streamId });
+  await caller29f.waitFor("answered");
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "hangup", callId: ring29f.data.id, streamId, failed: true })).status, 200);
+  assert.equal((await caller29f.waitFor("busy")).data.reason, "failed", "the caller is sent to a voice message");
+  assert.equal(await end(live29f.body.token), 204);
+  await sleep(300);
+  assert.equal((await callRow(ring29f.data.id)).status, "missed", "and leaving without one is a missed call");
+  caller29f.close();
+  pass("29b. no audio after answering: a failed hang-up from either side sends the caller to a voice message");
+
+  // 29c. his page's stream drops during a call and comes back with the same tab id: the call goes on
+  const tab = crypto.randomUUID();
+  const desk2 = sse(`/api/admin/calls/live?tab=${tab}`, { "x-api-key": KEY });
+  const sid2 = (await desk2.waitFor("hello")).data.streamId;
+  const live29c = await live(phone(), {}, "198.51.100.31");
+  const caller29c = sse("/api/call/live/stream", { "x-call-token": live29c.body.token });
+  const ring29c = await desk2.waitFor("ring");
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "answer", callId: ring29c.data.id, streamId: sid2 })).status, 200);
+  await caller29c.waitFor("answered");
+  desk2.close();
+  await sleep(300);
+  const desk3 = sse(`/api/admin/calls/live?tab=${tab}`, { "x-api-key": KEY });
+  const hello3 = await desk3.waitFor("hello");
+  assert.equal(hello3.data.live, ring29c.data.id, "the page is told it's still in the call");
+  assert.equal(caller29c.got.filter((g) => g.event === "hangup").length, 0, "the caller heard nothing");
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "hangup", callId: ring29c.data.id, streamId: hello3.data.streamId })).status, 200, "the new stream has the call");
+  assert.equal((await caller29c.waitFor("hangup")).data.reason, "owner");
+  const other = sse(`/api/admin/calls/live?tab=not-a-uuid`, { "x-api-key": KEY });
+  assert.equal((await other.waitFor("hello")).data.live, null);
+  other.close();
+  desk3.close();
+  caller29c.close();
+  pass("29c. his page's stream can drop and come back with the same tab id without ending the call");
+
   // 30. the assistant can put a caller through only while Mohamed can take it
   const ai30 = await ai("198.51.100.26");
   assert.equal(ai30.body.available, true, "the assistant is still on");
@@ -628,7 +684,7 @@ async function main() {
   // 31. three rings per address an hour (answered busy or not)
   for (let i = 0; i < 3; i++) assert.deepEqual((await live(phone(), {}, "198.51.100.28")).body, { available: false }, `busy ${i + 1}`);
   assert.equal((await live(phone(), {}, "198.51.100.28")).status, 429, "the fourth in an hour");
-  const ring30 = await desk.waitFor("ring", 4000, 5);
+  const ring30 = await desk.waitFor("ring", 4000, 8);
   assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: ring30.data.id })).status, 200);
   await end(live30.body.token);
   await end(ai30.body.token);
@@ -636,13 +692,21 @@ async function main() {
   pass("30. transfer_to_mohamed says ok only while he can take the call");
   pass("31. three rings per address an hour");
 
+  // 32. Mohamed closes his admin page: option 2 goes away with it, the switch still on (no device
+  //     can ring: this run has no notification keys)
+  assert.equal((await options()).owner, true, "still available while his page is open");
   desk.close();
-  await sleep(200);
+  const gone32 = Date.now();
+  while ((await options()).owner !== false) {
+    assert.ok(Date.now() - gone32 < 2000, "option 2 is still offered 2 s after his page closed");
+    await sleep(100);
+  }
+  pass(`32. closing the admin's stream takes option 2 away (${Date.now() - gone32} ms)`);
   await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
   assert.equal((await options()).owner, false, "off again");
 
   // 14. (run last: it uses up the shared upload limit) many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
-  //     from everyone (cases 1, 2, 4, 6 and 27 have counted 6)
+  //     from everyone (cases 1, 2, 4, 6, 27 and 29b have counted 7)
   const fromMany = [];
   for (let i = 0; i < 17; i++) {
     const ip = `203.0.113.${10 + i}`;
@@ -650,7 +714,7 @@ async function main() {
     assert.equal(s.status, 201, "each address can start");
     fromMany.push(await upload(s.body.token, webm(), "audio/webm", 3, ip));
   }
-  assert.deepEqual(fromMany, [...Array(14).fill(201), 429, 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
+  assert.deepEqual(fromMany, [...Array(13).fill(201), 429, 429, 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
   pass("14. voice messages from many addresses stop at 20 per 10 minutes");
 
   for (const f of filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f))) fs.rmSync(f, { force: true });

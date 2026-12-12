@@ -3,12 +3,15 @@ import crypto from "node:crypto";
 /**
  * The ICE servers the two browsers of a live call use to find each other. First Cloudflare's
  * TURN (CF_TURN_KEY_ID + CF_TURN_API_TOKEN): STUN and TURN on UDP, TCP and TLS, made for this call
- * and valid two hours. If that isn't set or fails, our own TURN (TURN_URLS + TURN_SECRET, the
- * shared-secret scheme). Otherwise none: the call still connects when both are on one network.
- * The keys never leave the server; only these short-lived credentials do. Never throws.
+ * and valid 40 minutes (the 30-minute call and a margin). If that isn't set or fails, our own TURN
+ * (TURN_URLS + TURN_SECRET, the shared-secret scheme). Otherwise a public STUN server only: two
+ * browsers behind ordinary routers still find each other, but a phone on mobile data often won't
+ * (the admin's switch says so). The keys never leave the server; only these short-lived
+ * credentials do, and only to a caller he has answered. Never throws.
  */
 
-const TTL_SECONDS = 2 * 60 * 60;
+const TTL_SECONDS = 40 * 60;
+const STUN_ONLY: IceServer[] = [{ urls: "stun:stun.cloudflare.com:3478" }];
 const TIMEOUT_MS = 5000;
 const KEY_ID_RE = /^[A-Za-z0-9_-]{1,100}$/;
 
@@ -70,5 +73,12 @@ function ownTurn(callId: string): IceServer[] | null {
 }
 
 export async function iceServers(callId: string): Promise<IceServer[]> {
-  return (await cloudflare()) ?? ownTurn(callId) ?? [];
+  return (await cloudflare()) ?? ownTurn(callId) ?? STUN_ONLY;
+}
+
+/** A relay (TURN) is set up, Cloudflare's or our own: whether it answers isn't checked here. */
+export function relayConfigured(): boolean {
+  const cf = !!process.env.CF_TURN_KEY_ID?.trim() && !!process.env.CF_TURN_API_TOKEN?.trim();
+  const own = !!process.env.TURN_SECRET?.trim() && /(^|,)\s*turns?:/.test(process.env.TURN_URLS || "");
+  return cf || own;
 }

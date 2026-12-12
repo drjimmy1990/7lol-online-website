@@ -1,12 +1,16 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { aiConfigured } from "@/lib/call/elevenlabs";
+import { relayConfigured } from "@/lib/call/ice";
 import { getCallSettings, setCallSetting } from "@/lib/call/store";
 import { requireAdmin } from "@/lib/cms/auth";
 import { errorLabel } from "@/lib/error-label";
 import { readJsonBody } from "@/lib/request-body";
 
-/** The Calls tab's switches: the assistant on or off, and Mohamed taking live calls (option 2). */
+/**
+ * The Calls tab's switches: the assistant on or off, and Mohamed taking live calls (option 2).
+ * `relay` says whether a TURN relay is set up, without which a phone on mobile data often can't hear.
+ */
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -14,7 +18,7 @@ const schema = z.object({ aiEnabled: z.boolean().optional(), ownerAvailable: z.b
 
 async function current() {
   const s = await getCallSettings();
-  return { aiEnabled: s.aiEnabled, ownerAvailable: s.ownerAvailable, aiConfigured: aiConfigured() };
+  return { aiEnabled: s.aiEnabled, ownerAvailable: s.ownerAvailable, aiConfigured: aiConfigured(), relay: relayConfigured() };
 }
 
 export async function GET(request: Request) {

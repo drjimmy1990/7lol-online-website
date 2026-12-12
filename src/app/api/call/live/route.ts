@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { iceServers } from "@/lib/call/ice";
 import { hub, ownerAvailable } from "@/lib/call/live";
 import { ringSeconds } from "@/lib/call/live-hub";
 import { phone as pushAllowed } from "@/lib/call/outcome";
@@ -17,6 +16,7 @@ import { readJsonBody } from "@/lib/request-body";
  * far), it rings every admin page that is open and his devices, if he can take the call now. The
  * token that comes back is for this call only: its stream, its signaling, and a voice message if
  * he can't answer. Not available: `{available:false}`, and the caller leaves a voice message.
+ * The relay's credentials come on the call's stream once he answers, never with the ring.
  */
 export const dynamic = "force-dynamic";
 
@@ -31,7 +31,8 @@ const schema = z.object({
   email: z.string().max(160).optional(),
   page: z.string().trim().max(300).optional(),
   website: z.string().max(200).optional(),
-  context: z.string().max(6000).optional(),
+  // any length (the body is capped at 16 KB): only the last part is kept
+  context: z.string().optional(),
 });
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
         requireInteraction: true,
       });
     }
-    return json({ available: true, token, iceServers: await iceServers(call.id), ringSeconds: ringSeconds() }, 201);
+    return json({ available: true, token, ringSeconds: ringSeconds() }, 201);
   } catch (err) {
     console.error("[calls] could not start a live call:", errorLabel(err));
     return json({ error: "server" }, 500);

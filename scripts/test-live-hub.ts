@@ -27,23 +27,30 @@ async function main() {
   assert.equal(hub.adminOnline(), true);
   assert.deepEqual(phone.events(), ["hello"], "each device learns its stream id");
   assert.equal(phone.got[0].data.streamId, a1.streamId);
+  assert.equal(phone.got[0].data.live, null, "and that it isn't in a call");
   assert.equal(hub.busy(), false);
   assert.equal(hub.ring(who("c1")), true, "the first caller rings");
   assert.equal(hub.ring(who("c2")), false, "a second one doesn't");
   assert.equal(hub.busy(), true);
   assert.ok(phone.events().includes("ring") && laptop.events().includes("ring"), "every device rings");
+  const ms = phone.got.find((g) => g.event === "ring")?.data.ms as number;
+  assert.ok(ms > 280 && ms <= 300, `with how long it will ring (${ms} ms)`);
 
-  // 2. messages to the caller wait until its stream is open, then come in order
+  // 2. messages to the caller wait until its stream is open, then come in order; the relay's
+  // credentials reach the caller only once the call is answered, from the device that took it
   const caller = sink();
   assert.equal(hub.answer("c1", a1.streamId), "ok");
   assert.equal(hub.answer("c1", a2.streamId), "taken", "the second device is too late");
   assert.ok(laptop.events().includes("taken"), "and is told");
+  assert.equal(hub.answered("c1", a2.streamId, [{ urls: "stun:x" }]), false, "not from the device that lost");
+  assert.equal(hub.answered("c1", a1.streamId, [{ urls: "stun:x" }]), true);
   assert.equal(hub.fromAdmin("c1", a2.streamId, { type: "offer", sdp: "x" }), false, "the other device can't signal");
   assert.equal(hub.fromAdmin("c1", a1.streamId, { type: "offer", sdp: "v=0" }), true);
   assert.equal(hub.fromAdmin("c1", a1.streamId, { type: "ice", candidate: { candidate: "a" } }), true);
   const detachCaller = hub.attachCaller("c1", caller.send);
   assert.ok(detachCaller, "the caller attaches to its own call");
   assert.deepEqual(caller.events(), ["answered", "offer", "ice"], "queued, in order");
+  assert.deepEqual(caller.got[0].data.iceServers, [{ urls: "stun:x" }], "with the ICE servers");
   assert.equal(hub.attachCaller("nope", sink().send), null, "not another call");
 
   // 3. the caller's answer and candidates reach the device that answered, only
@@ -121,8 +128,11 @@ async function main() {
   // 11. a device that opens while it rings sees the ring
   hub.ring(who("c9"));
   const late = sink();
+  await sleep(60);
   hub.attachAdmin(late.send);
   assert.deepEqual(late.events(), ["hello", "ring"]);
+  const left = late.got[1].data.ms as number;
+  assert.ok(left > 0 && left <= 250, `with the time left (${left} ms)`);
   hub.decline("c9");
 
   // 12. the queue can't grow without end
@@ -145,6 +155,75 @@ async function main() {
   hub.ring(who("c12"));
   hub.callerLeft("c12");
   assert.equal(hub.takeLastWords("c12"), null, "nothing to tell a caller who left");
+
+  // (a hub with a longer cap for these)
+  const hub2 = createLiveHub({ ringMs: 2000, capMs: 10_000, graceMs: 150 });
+  hub2.setOnEnd((id, how, t) => ends.push({ id, how, answeredAt: t.answeredAt }));
+
+  // 14. the device in the call loses its stream for a moment (Wi-Fi to mobile data, a laptop
+  // waking up): the call goes on, and the same page picks it up again on its new stream
+  const tab = "7c0e5f43-3d7a-4f0a-9d1e-5a7b2b0c9e11";
+  const desk = sink();
+  const d1 = hub2.attachAdmin(desk.send, tab);
+  const c13 = sink();
+  hub2.ring(who("c13"));
+  hub2.attachCaller("c13", c13.send);
+  assert.equal(hub2.answer("c13", d1.streamId), "ok");
+  d1.detach();
+  await sleep(60);
+  assert.ok(!c13.events().includes("hangup"), "the caller hears nothing yet");
+  const desk2 = sink();
+  const d2 = hub2.attachAdmin(desk2.send, tab);
+  assert.equal(desk2.got[0].data.live, "c13", "the page learns it's still in the call");
+  assert.equal(hub2.fromAdmin("c13", d2.streamId, { type: "ice", candidate: { candidate: "b" } }), true, "on its new stream");
+  await sleep(200);
+  assert.equal(hub2.busy(), true, "past the grace, still in the call");
+  assert.equal(hub2.fromCaller("c13", { type: "ice", candidate: { candidate: "c" } }), true);
+  assert.equal(desk2.events().at(-1), "ice", "the caller's messages reach the new stream");
+  // a new stream before the old one's end is noticed: the old one going changes nothing
+  const desk3 = sink();
+  const d3 = hub2.attachAdmin(desk3.send, tab);
+  d2.detach();
+  await sleep(200);
+  assert.equal(hub2.busy(), true, "the old stream's end doesn't end the call");
+  // gone for good: after the grace the caller hears the hang-up
+  d3.detach();
+  await sleep(200);
+  assert.equal(c13.events().at(-1), "hangup");
+  assert.equal(c13.got.at(-1)?.data.reason, "owner");
+  assert.equal(ends.at(-1)?.how, "answered-ended");
+  // another page (another tab id) doesn't pick up someone else's call
+  hub2.ring(who("c14"));
+  const t1 = hub2.attachAdmin(sink().send, tab);
+  hub2.answer("c14", t1.streamId);
+  t1.detach();
+  const other = sink();
+  hub2.attachAdmin(other.send, "0d4a1c2e-8b9f-4e3a-a6c5-1f2e3d4c5b6a");
+  assert.equal(other.got[0].data.live, null, "not its call");
+  await sleep(200);
+  assert.equal(ends.at(-1)?.id, "c14", "ended after the grace");
+
+  // 15. answered, but no audio ever got through: either side says so, the call ends as "failed"
+  // (a voice message next, on the same call), and the other side is told
+  const pc = sink();
+  const pd = hub2.attachAdmin(pc.send);
+  const c15 = sink();
+  hub2.ring(who("c15"));
+  hub2.attachCaller("c15", c15.send);
+  hub2.answer("c15", pd.streamId);
+  assert.equal(hub2.fromAdmin("c15", pd.streamId, { type: "hangup", failed: true }), true);
+  assert.deepEqual(c15.got.at(-1), { event: "busy", data: { reason: "failed" } }, "the caller is sent to a voice message");
+  assert.equal(ends.at(-1)?.how, "failed");
+  const c16 = sink();
+  hub2.ring(who("c16"));
+  hub2.attachCaller("c16", c16.send);
+  hub2.answer("c16", pd.streamId);
+  assert.equal(hub2.fromCaller("c16", { type: "hangup", failed: true }), true);
+  assert.deepEqual(pc.got.at(-1), { event: "hangup", data: { callId: "c16", reason: "failed" } }, "his page is told");
+  assert.equal(ends.at(-1)?.how, "failed");
+  hub2.ring(who("c17"));
+  hub2.fromCaller("c17", { type: "hangup", failed: true });
+  assert.equal(ends.at(-1)?.how, "caller-left", "while it rings, it's just leaving");
 
   console.log("live hub: all checks passed");
   process.exit(0);

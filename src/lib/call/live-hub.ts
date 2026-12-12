@@ -6,11 +6,15 @@ import crypto from "node:crypto";
  * on globalThis, so every route bundle in this process shares it; a restart drops the call (the
  * sweep closes its row). The database hook (`setOnEnd`) records how each call ended.
  *
- * To the caller: answered, offer, ice, busy {reason}, hangup {reason}.
- * To the devices: hello {streamId}, ring {call}, taken, cancel {reason}, answer, ice, hangup.
+ * To the caller: answered {iceServers}, offer, ice, busy {reason}, hangup {reason}.
+ * To the devices: hello {streamId, live}, ring {call, ms}, taken, cancel {reason}, answer, ice, hangup.
+ *
+ * A page that answered keeps the call through a short drop of its stream: it opens again with the
+ * same tab id, and the call follows it to the new stream. Answered calls whose audio never got
+ * through end as "failed": the caller is sent to a voice message on the same call.
  */
 
-export type LiveEnd = "answered-ended" | "declined" | "timeout" | "caller-left";
+export type LiveEnd = "answered-ended" | "declined" | "timeout" | "caller-left" | "failed";
 export type Send = (event: string, data: unknown) => void;
 export interface LiveCallInfo {
   id: string;
@@ -20,8 +24,9 @@ export interface LiveCallInfo {
   /** the assistant conversation so far, when the call came from the assistant */
   context: string;
 }
-export type AdminMsg = { type: "offer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup" };
-export type CallerMsg = { type: "answer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup" };
+/** `failed`: answered, but the audio never got through on this side */
+export type AdminMsg = { type: "offer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup"; failed?: boolean };
+export type CallerMsg = { type: "answer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup"; failed?: boolean };
 type OnEnd = (callId: string, how: LiveEnd, times: { answeredAt: number | null; endedAt: number }) => void;
 
 const QUEUE_MAX = 100;
@@ -32,15 +37,19 @@ interface Live {
   info: LiveCallInfo;
   state: "ringing" | "answered";
   by: string | null;
+  /** the answering page's tab id, so the call follows it to a new stream */
+  byTab: string | null;
   answeredAt: number | null;
+  ringEnds: number;
   caller: Send | null;
   toCaller: [string, unknown][];
   timer: ReturnType<typeof setTimeout> | null;
   grace: ReturnType<typeof setTimeout> | null;
+  adminGrace: ReturnType<typeof setTimeout> | null;
 }
 
 export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: number; capMs: number; graceMs?: number }) {
-  const admins = new Map<string, Send>();
+  const admins = new Map<string, { send: Send; tab: string | null }>();
   let call: Live | null = null;
   const lastWords = new Map<string, { words: [string, unknown][]; at: number }>();
   let onEnd: OnEnd | null = null;
@@ -53,7 +62,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     }
   };
   const toAdmins = (event: string, data: unknown, except?: string) => {
-    for (const [id, send] of admins) if (id !== except) safe(send, event, data);
+    for (const [id, a] of admins) if (id !== except) safe(a.send, event, data);
   };
   const toCaller = (c: Live, event: string, data: unknown) => {
     if (c.caller) safe(c.caller, event, data);
@@ -62,7 +71,8 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
   const clear = (c: Live) => {
     if (c.timer) clearTimeout(c.timer);
     if (c.grace) clearTimeout(c.grace);
-    c.timer = c.grace = null;
+    if (c.adminGrace) clearTimeout(c.adminGrace);
+    c.timer = c.grace = c.adminGrace = null;
   };
   const end = (c: Live, how: LiveEnd) => {
     if (call !== c) return;
@@ -80,6 +90,8 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     }
   };
   const mine = (callId: string) => (call && call.info.id === callId ? call : null);
+  const device = (c: Live) => (c.by ? admins.get(c.by)?.send : undefined);
+  const ringing = (c: Live) => ({ ...c.info, ms: Math.max(0, c.ringEnds - Date.now()) });
   const timer = (ms: number, fn: () => void) => {
     const t = setTimeout(fn, ms);
     t.unref?.();
@@ -94,11 +106,19 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
       toAdmins("cancel", { callId, reason: "caller-left" });
       end(c, "caller-left");
     } else {
-      const send = c.by ? admins.get(c.by) : undefined;
+      const send = device(c);
       if (send) safe(send, "hangup", { callId, reason: "caller" });
       end(c, "answered-ended");
     }
     return true;
+  }
+
+  /** Answered, but no audio got through: the caller leaves a voice message on the same call. */
+  function failed(c: Live) {
+    toCaller(c, "busy", { reason: "failed" });
+    const send = device(c);
+    if (send) safe(send, "hangup", { callId: c.info.id, reason: "failed" });
+    end(c, "failed");
   }
 
   return {
@@ -111,32 +131,57 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
 
     ring(info: LiveCallInfo): boolean {
       if (call) return false;
-      const c: Live = { info, state: "ringing", by: null, answeredAt: null, caller: null, toCaller: [], timer: null, grace: null };
+      const c: Live = {
+        info,
+        state: "ringing",
+        by: null,
+        byTab: null,
+        answeredAt: null,
+        ringEnds: Date.now() + ringMs,
+        caller: null,
+        toCaller: [],
+        timer: null,
+        grace: null,
+        adminGrace: null,
+      };
       call = c;
       c.timer = timer(ringMs, () => {
         toCaller(c, "busy", { reason: "timeout" });
         toAdmins("cancel", { callId: info.id, reason: "timeout" });
         end(c, "timeout");
       });
-      toAdmins("ring", info);
+      toAdmins("ring", ringing(c));
       return true;
     },
 
-    attachAdmin(send: Send): { streamId: string; detach: () => void } {
+    /** An admin page's stream. `tab` (a UUID the page keeps while it's open) lets a call it answered follow it to a new stream. */
+    attachAdmin(send: Send, tab: string | null = null): { streamId: string; detach: () => void } {
       const streamId = crypto.randomUUID();
-      admins.set(streamId, send);
-      safe(send, "hello", { streamId });
-      if (call?.state === "ringing") safe(send, "ring", call.info);
+      admins.set(streamId, { send, tab });
+      const c = call;
+      // the page that answered is back: the call moves to this stream
+      const back = !!(c && tab && c.state === "answered" && c.byTab === tab);
+      if (back && c) {
+        c.by = streamId;
+        if (c.adminGrace) clearTimeout(c.adminGrace);
+        c.adminGrace = null;
+      }
+      safe(send, "hello", { streamId, live: back && c ? c.info.id : null });
+      if (c?.state === "ringing") safe(send, "ring", ringing(c));
       return {
         streamId,
         detach() {
+          if (admins.get(streamId)?.send !== send) return;
           admins.delete(streamId);
           const c = call;
-          // the device in the call closed its page: the caller hears the hang-up
-          if (c && c.state === "answered" && c.by === streamId) {
+          if (!c || c.state !== "answered" || c.by !== streamId) return;
+          const bye = () => {
             toCaller(c, "hangup", { reason: "owner" });
             end(c, "answered-ended");
-          }
+          };
+          // a page that can come back gets a moment (its real close sends a hang-up); one that can't ends it now
+          if (c.byTab) c.adminGrace = timer(graceMs, () => call === c && c.by === streamId && bye());
+          else bye();
         },
       };
     },
@@ -157,23 +202,33 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
       };
     },
 
+    /** A device takes the call; the first one wins. The caller hears of it from `answered`. */
     answer(callId: string, streamId: string): "ok" | "taken" | "gone" {
       const c = mine(callId);
-      if (!c || !admins.has(streamId)) return "gone";
+      const a = admins.get(streamId);
+      if (!c || !a) return "gone";
       if (c.state === "answered") return c.by === streamId ? "ok" : "taken";
       c.state = "answered";
       c.by = streamId;
+      c.byTab = a.tab;
       c.answeredAt = Date.now();
       if (c.timer) clearTimeout(c.timer);
       c.timer = timer(capMs, () => {
         toCaller(c, "hangup", { reason: "cap" });
-        const send = c.by ? admins.get(c.by) : undefined;
+        const send = device(c);
         if (send) safe(send, "hangup", { callId, reason: "cap" });
         end(c, "answered-ended");
       });
       toAdmins("taken", { callId }, streamId);
-      toCaller(c, "answered", {});
       return "ok";
+    },
+
+    /** Tells the caller he picked up, with the ICE servers made for this call (never before he answers). */
+    answered(callId: string, streamId: string, iceServers: unknown[]): boolean {
+      const c = mine(callId);
+      if (!c || c.state !== "answered" || c.by !== streamId) return false;
+      toCaller(c, "answered", { iceServers });
+      return true;
     },
 
     decline(callId: string): boolean {
@@ -189,7 +244,8 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     fromAdmin(callId: string, streamId: string, msg: AdminMsg): boolean {
       const c = mine(callId);
       if (!c || c.state !== "answered" || c.by !== streamId) return false;
-      if (msg.type === "hangup") {
+      if (msg.type === "hangup" && msg.failed) failed(c);
+      else if (msg.type === "hangup") {
         toCaller(c, "hangup", { reason: "owner" });
         end(c, "answered-ended");
       } else if (msg.type === "offer") toCaller(c, "offer", { sdp: msg.sdp });
@@ -201,8 +257,12 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     fromCaller(callId: string, msg: CallerMsg): boolean {
       const c = mine(callId);
       if (!c) return false;
+      if (msg.type === "hangup" && msg.failed && c.state === "answered") {
+        failed(c);
+        return true;
+      }
       if (msg.type === "hangup") return callerLeft(callId);
-      const send = c.state === "answered" && c.by ? admins.get(c.by) : undefined;
+      const send = c.state === "answered" ? device(c) : undefined;
       if (!send) return false;
       if (msg.type === "answer") safe(send, "answer", { callId, sdp: msg.sdp });
       else safe(send, "ice", { callId, candidate: msg.candidate });

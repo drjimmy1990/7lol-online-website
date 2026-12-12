@@ -210,6 +210,8 @@ interface CallSettingsState {
   aiEnabled: boolean;
   ownerAvailable: boolean;
   aiConfigured: boolean;
+  /** a TURN relay is set up (Cloudflare's or our own) */
+  relay: boolean;
 }
 
 /** «المساعد شغّال»: option 1 answers with the voice assistant only while this is on. */
@@ -285,6 +287,7 @@ function AssistantSwitch() {
 /** «رد بنفسك»: option 2 rings this page and his phone only while this is on. */
 function OwnerSwitch() {
   const [on, setOn] = React.useState<boolean | null>(null);
+  const [relay, setRelay] = React.useState(true);
   const [saving, setSaving] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
 
@@ -292,7 +295,11 @@ function OwnerSwitch() {
     let live = true;
     fetch("/api/admin/calls/settings", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((j: CallSettingsState) => live && setOn(j.ownerAvailable))
+      .then((j: CallSettingsState) => {
+        if (!live) return;
+        setOn(j.ownerAvailable);
+        setRelay(j.relay !== false);
+      })
       .catch(() => live && setFailed(true));
     return () => {
       live = false;
@@ -333,6 +340,11 @@ function OwnerSwitch() {
               : "Off: option 2 isn't shown; visitors leave a voice message."}
         </p>
         {on !== null && failed && <p className="text-xs text-destructive">Couldn&apos;t save. Try again.</p>}
+        {on && !relay && (
+          <p className="text-xs text-amber-600 dark:text-amber-400">
+            No TURN relay is set up, so calls from phones on mobile data often won&apos;t carry sound. Add the TURN keys on the server first.
+          </p>
+        )}
       </div>
       <button
         type="button"

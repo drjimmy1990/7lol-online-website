@@ -10,6 +10,11 @@ import { cn } from "@/lib/utils";
  * is also how the site knows a device can ring. A call rings here with the caller's name, number
  * and, from the assistant, what they said so far; the first device to answer takes it. This side
  * makes the WebRTC offer; the caller's browser answers. Nothing is recorded.
+ *
+ * The page keeps one tab id while it's open, so a call it answered survives its stream dropping for
+ * a moment (the server waits for it); closing the page hangs up at once. A ring card that missed
+ * its cancel (the stream was away) clears when the stream comes back, or when the ring's time is up.
+ * If no sound ever gets through, the caller is sent to a voice message instead.
  */
 
 interface Ring {
@@ -32,12 +37,17 @@ const btn =
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 
-async function post(body: Record<string, unknown>): Promise<Response | null> {
+// the ring's own time, if the server didn't say (its longest is 120 s), and a margin for the network
+const RING_FALLBACK_MS = 120_000;
+const RING_MARGIN_MS = 5000;
+
+async function post(body: Record<string, unknown>, keepalive = false): Promise<Response | null> {
   try {
     return await fetch("/api/admin/calls/live", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
+      keepalive,
     });
   } catch {
     return null;
@@ -51,6 +61,10 @@ export function LiveCallDock() {
 
   const phaseRef = React.useRef<Phase>({ kind: "idle" });
   const streamId = React.useRef<string | null>(null);
+  const tab = React.useRef("");
+  /** the call this page answered, once the server gave it to us */
+  const claimed = React.useRef<string | null>(null);
+  const ringTimer = React.useRef(0);
   const pc = React.useRef<RTCPeerConnection | null>(null);
   const mic = React.useRef<MediaStream | null>(null);
   const out = React.useRef<HTMLAudioElement | null>(null);
@@ -69,6 +83,7 @@ export function LiveCallDock() {
   const quiet = React.useCallback(() => {
     stopRing.current?.();
     stopRing.current = null;
+    window.clearTimeout(ringTimer.current);
     if (blink.current) {
       window.clearInterval(blink.current);
       blink.current = 0;
@@ -85,6 +100,7 @@ export function LiveCallDock() {
     if (out.current) out.current.srcObject = null;
     held.current = [];
     remoteSet.current = false;
+    claimed.current = null;
     setMuted(false);
   }, []);
 
@@ -99,7 +115,8 @@ export function LiveCallDock() {
   /* the stream: rings, answers, candidates, hang-ups */
   React.useEffect(() => {
     title.current = document.title;
-    const es = new EventSource("/api/admin/calls/live");
+    tab.current ||= crypto.randomUUID();
+    const es = new EventSource(`/api/admin/calls/live?tab=${tab.current}`);
     const on = (event: string, fn: (d: Record<string, unknown>) => void) =>
       es.addEventListener(event, (e) => {
         try {
@@ -114,7 +131,20 @@ export function LiveCallDock() {
     };
 
     on("hello", (d) => {
-      if (typeof d.streamId === "string") streamId.current = d.streamId;
+      if (typeof d.streamId !== "string") return;
+      const again = streamId.current !== null;
+      streamId.current = d.streamId;
+      if (!again) return;
+      // back after a drop: a ring card may have missed its cancel (the ring comes again if it's
+      // still ringing), and a call may have ended meanwhile
+      const p = phaseRef.current;
+      if (p.kind === "ringing") {
+        quiet();
+        show({ kind: "idle" });
+      } else if ((p.kind === "connecting" || p.kind === "talking") && claimed.current === p.ring.id && d.live !== p.ring.id) {
+        drop();
+        note(`The call with ${p.ring.name} ended while this page was reconnecting.`);
+      }
     });
     on("ring", (d) => {
       if (typeof d.id !== "string" || current()) return;
@@ -126,6 +156,13 @@ export function LiveCallDock() {
         context: String(d.context ?? ""),
       };
       show({ kind: "ringing", ring });
+      // in case its end never reaches this page
+      const ms = typeof d.ms === "number" && d.ms >= 0 ? d.ms : RING_FALLBACK_MS;
+      window.clearTimeout(ringTimer.current);
+      ringTimer.current = window.setTimeout(() => {
+        const p = phaseRef.current;
+        if (p.kind === "ringing" && p.ring.id === ring.id) note(`Missed call from ${ring.name}. It's in Calls.`);
+      }, ms + RING_MARGIN_MS);
       try {
         ctx.current ??= new AudioContext();
       } catch {
@@ -177,10 +214,26 @@ export function LiveCallDock() {
       const r = current();
       if (!r || r.id !== d.callId) return;
       drop();
-      note(d.reason === "cap" ? "The call reached 30 minutes and ended." : `${r.name} hung up.`);
+      note(
+        d.reason === "cap"
+          ? "The call reached 30 minutes and ended."
+          : d.reason === "failed"
+            ? `No sound got through to ${r.name}, so they're leaving a voice message.`
+            : `${r.name} hung up.`,
+      );
     });
 
+    // closing the page (or signing out) hangs up at once; the server would otherwise wait for it
+    const bye = () => {
+      const p = phaseRef.current;
+      if ((p.kind === "connecting" || p.kind === "talking") && claimed.current === p.ring.id)
+        void post({ action: "hangup", callId: p.ring.id, streamId: streamId.current, failed: p.kind === "connecting" }, true);
+    };
+    window.addEventListener("pagehide", bye);
+
     return () => {
+      window.removeEventListener("pagehide", bye);
+      bye();
       es.close();
       quiet();
       drop();
@@ -215,6 +268,7 @@ export function LiveCallDock() {
       return note(res?.status === 409 ? `${ring.name}: answered on another device.` : `${ring.name} isn't on the line any more.`);
     }
     const { iceServers } = (await res.json().catch(() => ({}))) as { iceServers?: RTCIceServer[] };
+    claimed.current = ring.id;
     mic.current = stream;
     const conn = new RTCPeerConnection({ iceServers: Array.isArray(iceServers) ? iceServers : [] });
     pc.current = conn;
@@ -226,26 +280,35 @@ export function LiveCallDock() {
       void out.current.play().catch(() => {});
     };
     conn.onicecandidate = (e) => {
-      if (e.candidate) void post({ action: "ice", callId: ring.id, streamId: sid, candidate: e.candidate.toJSON() });
+      if (e.candidate) void post({ action: "ice", callId: ring.id, streamId: streamId.current ?? sid, candidate: e.candidate.toJSON() });
     };
     conn.onconnectionstatechange = () => {
       if (conn.connectionState === "connected" && phaseRef.current.kind === "connecting") {
         setElapsed(0);
         show({ kind: "talking", ring, since: Date.now() });
       } else if (conn.connectionState === "failed" && pc.current === conn) {
-        void post({ action: "hangup", callId: ring.id, streamId: sid });
+        // never heard each other: the caller leaves a voice message instead
+        const never = phaseRef.current.kind === "connecting";
+        void post({ action: "hangup", callId: ring.id, streamId: streamId.current ?? sid, failed: never });
         drop();
-        note("The connection dropped. If it keeps happening, the TURN relay may be off.");
+        note(
+          never
+            ? `No sound got through to ${ring.name}, so they're leaving a voice message. A TURN relay fixes this.`
+            : "The connection dropped. If it keeps happening, check the TURN relay.",
+        );
       }
     };
     try {
       const offer = await conn.createOffer();
       await conn.setLocalDescription(offer);
       const sent = await post({ action: "offer", callId: ring.id, streamId: sid, sdp: offer.sdp });
-      if (!sent?.ok) throw new Error("offer");
-    } catch {
+      if (!sent?.ok) throw new Error(sent?.status === 409 ? "gone" : "offer");
+    } catch (err) {
+      const gone = err instanceof Error && err.message === "gone";
+      // the call is ours but couldn't start: the caller leaves a voice message instead of waiting
+      if (!gone) void post({ action: "hangup", callId: ring.id, streamId: streamId.current ?? sid, failed: true });
       drop();
-      note(`${ring.name} isn't on the line any more.`);
+      note(gone ? `${ring.name} isn't on the line any more.` : `Couldn't connect the call, so ${ring.name} is leaving a voice message.`);
     }
   }
 
@@ -261,9 +324,13 @@ export function LiveCallDock() {
     const p = phaseRef.current;
     if (p.kind !== "connecting" && p.kind !== "talking") return;
     const took = p.kind === "talking" ? ` (${clock(elapsed)})` : "";
+    const mine = claimed.current === p.ring.id;
     drop();
     note(`Call with ${p.ring.name} ended${took}.`);
-    await post({ action: "hangup", callId: p.ring.id, streamId: streamId.current });
+    // not taken yet (still at the mic prompt): the caller leaves a voice message
+    if (!mine) await post({ action: "decline", callId: p.ring.id });
+    // hung up before any sound got through: the caller leaves a voice message too
+    else await post({ action: "hangup", callId: p.ring.id, streamId: streamId.current, failed: p.kind === "connecting" });
   }
 
   function toggleMute() {

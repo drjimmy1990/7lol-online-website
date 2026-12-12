@@ -65,6 +65,9 @@ const CARD_WAIT_MS = 110_000;
 const PHONE_ERR = "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك.";
 const EMAIL_ERR = "الإيميل ده مش مظبوط، أو سيبه فاضي.";
 const TOO_MANY = "اتصلت كتير ورا بعض. استنى شوية وجرّب تاني.";
+const NO_AUDIO = "الصوت ماوصلش بينكم. سيب رسالة صوتية، ومحمد هيرجعلك.";
+// what the assistant heard, as passed on to Mohamed when it hands the call over: its last part
+const CONTEXT_MAX = 1500;
 // the assistant's lines kept for Mohamed when it hands the visitor over
 const SAID_MAX = 40;
 // after transfer_to_mohamed says yes, the agent finishes its line; this long at most
@@ -635,7 +638,7 @@ export default function CallSheet({
     if (c) void c.endSession().catch(() => {});
     // the assistant's call ends here; its summary comes later
     endCall();
-    const context = said.current.join("\n");
+    const context = said.current.join("\n").slice(-CONTEXT_MAX);
     const w = cardName.current ? lastWho.current : null;
     if (w) return void ringOwner(w, context);
     liveContext.current = context;
@@ -667,7 +670,7 @@ export default function CallSheet({
     setLine("بنرن على محمد…");
 
     let status = 0;
-    let got: { available?: unknown; token?: unknown; iceServers?: unknown; error?: unknown } = {};
+    let got: { available?: unknown; token?: unknown; error?: unknown } = {};
     try {
       const res = await fetch("/api/call/live", {
         method: "POST",
@@ -686,7 +689,7 @@ export default function CallSheet({
       if (callToken) beacon(callToken);
       return;
     }
-    if (status === 400 || status === 429) {
+    if (status === 429 || got.error === "contact" || got.error === "email") {
       dropMic();
       go("live_card");
       if (status === 429) setNote(TOO_MANY);
@@ -702,12 +705,7 @@ export default function CallSheet({
     setMuted(false);
     go("live_ring");
     ringing.current = ringTone(audio);
-    live.current = startLiveCall({
-      token: callToken,
-      iceServers: Array.isArray(got.iceServers) ? (got.iceServers as RTCIceServer[]) : [],
-      mic,
-      onEvent: onLive,
-    });
+    live.current = startLiveCall({ token: callToken, mic, onEvent: onLive });
   }
 
   function onLive(e: LiveEvent) {
@@ -723,7 +721,7 @@ export default function CallSheet({
     }
     if (e.type === "talking") return setLine("انت مع محمد دلوقتي.");
     stopLive();
-    if (e.type === "busy") return void ownerBusy(token.current);
+    if (e.type === "busy") return void ownerBusy(token.current, e.reason);
     // over (or broken): the server is told, if it doesn't know yet
     endCall();
     if (e.type === "failed") return fail();
@@ -732,10 +730,10 @@ export default function CallSheet({
   }
 
   /**
-   * Mohamed can't answer: a voice message after the beep, on the same call. With no call (the ring
-   * never started), the voice-message card, filled in already.
+   * Mohamed can't answer, or he did and no audio got through ("failed"): a voice message after the
+   * beep, on the same call. With no call (the ring never started), the voice-message card, filled in.
    */
-  async function ownerBusy(t: string | null) {
+  async function ownerBusy(t: string | null, reason = "") {
     stopLive();
     if (!t) {
       go("card");
@@ -744,6 +742,13 @@ export default function CallSheet({
     }
     token.current = t;
     go("mic");
+    if (reason === "failed") {
+      // no recorded line says this: the words stay a moment, then the usual beep
+      setLine(NO_AUDIO);
+      await new Promise((r) => window.setTimeout(r, 2500));
+      if (closed.current) return;
+      return void openMic(true);
+    }
     if (!(await speak(["owner_busy"])) || closed.current) return;
     await openMic(false);
   }

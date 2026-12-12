@@ -6,8 +6,9 @@ import { finishCall, getCallSettings, listPushSubs } from "./store";
 
 /**
  * The live hub with its database hook: how each live call ended goes on its row. Answered and
- * ended: completed, with its length and a lead. Declined or no answer: unavailable, waiting for a
- * voice message on the same call. Left while ringing: a missed call with its lead.
+ * ended: completed, with its length and a lead. Declined, no answer, or answered with no audio
+ * getting through: unavailable, waiting for a voice message on the same call. Left while ringing:
+ * a missed call with its lead.
  */
 
 async function recordEnd(callId: string, how: LiveEnd, t: { answeredAt: number | null; endedAt: number }) {
@@ -19,6 +20,8 @@ async function recordEnd(callId: string, how: LiveEnd, t: { answeredAt: number |
     } else if (how === "caller-left") {
       const missed = await finishCall(callId, ["ringing"], "missed");
       if (missed) await recordOutcome(missed, "missed");
+    } else if (how === "failed") {
+      await finishCall(callId, ["answered", "ringing"], "unavailable");
     } else {
       await finishCall(callId, ["ringing"], "unavailable");
     }

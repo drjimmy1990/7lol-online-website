@@ -3,8 +3,11 @@
  * call's event stream (read with fetch, so the call token goes in a header and never in a URL),
  * the WebRTC answer to his offer, the ICE candidates both ways, and the ring tone.
  *
- * Mohamed's browser makes the offer, this side answers. Candidates that arrive before his offer is
- * set are held until it is. The stream reconnects on its own; the server keeps the call for 15 s.
+ * Mohamed's browser makes the offer, this side answers, with the ICE servers that come when he
+ * picks up. Candidates that arrive before his offer is set are held until it is. The stream
+ * reconnects on its own; the server keeps the call for 15 s. If he picked up but no audio gets
+ * through (20 s, or the connection fails before it ever worked), the server is told and the
+ * caller leaves a voice message on the same call.
  */
 
 export type LiveEvent =
@@ -12,7 +15,7 @@ export type LiveEvent =
   | { type: "answered"; at: number }
   /** the audio flows both ways */
   | { type: "talking" }
-  /** he declined, didn't answer, or can't: a voice message next, on the same call */
+  /** he declined, didn't answer, or no audio got through ("failed"): a voice message next, on the same call */
   | { type: "busy"; reason: string }
   /** the call is over: he hung up, the 30 minutes ran out, or the line was lost */
   | { type: "ended"; reason: string }
@@ -26,6 +29,8 @@ export interface LiveCall {
 }
 
 const RETRIES = 5;
+// answered, but the audio isn't flowing yet: how long before it counts as not getting through
+const CONNECT_MS = 20_000;
 
 /** Reads a Server-Sent Events body, calling `on` for each event. Resolves when the body ends. */
 async function readEvents(body: ReadableStream<Uint8Array>, on: (event: string, data: unknown) => void) {
@@ -58,12 +63,7 @@ async function readEvents(body: ReadableStream<Uint8Array>, on: (event: string, 
   }
 }
 
-export function startLiveCall(opts: {
-  token: string;
-  iceServers: RTCIceServer[];
-  mic: MediaStream;
-  onEvent: (e: LiveEvent) => void;
-}): LiveCall {
+export function startLiveCall(opts: { token: string; mic: MediaStream; onEvent: (e: LiveEvent) => void }): LiveCall {
   const { token, mic, onEvent } = opts;
   const abort = new AbortController();
   let over = false;
@@ -71,6 +71,8 @@ export function startLiveCall(opts: {
   let remoteSet = false;
   const held: RTCIceCandidateInit[] = [];
   let talking = false;
+  let ice: RTCIceServer[] = [];
+  let connecting: ReturnType<typeof setTimeout> | null = null;
   const out = new Audio();
   out.autoplay = true;
   out.setAttribute("playsinline", "");
@@ -89,9 +91,18 @@ export function startLiveCall(opts: {
       signal: abort.signal,
     }).catch(() => null);
 
+  /** Answered, but no audio got through: the server is told, and a voice message follows. */
+  async function noAudio() {
+    if (over || talking) return;
+    const res = await signal({ type: "hangup", failed: true });
+    // the server no longer has the call: it ended some other way
+    if (res && !res.ok) emit({ type: "ended", reason: "lost" });
+    else emit({ type: "busy", reason: "failed" });
+  }
+
   async function onOffer(sdp: string) {
     if (pc || over) return;
-    pc = new RTCPeerConnection({ iceServers: opts.iceServers });
+    pc = new RTCPeerConnection({ iceServers: ice });
     for (const t of mic.getTracks()) pc.addTrack(t, mic);
     pc.ontrack = (e) => {
       out.srcObject = e.streams[0] ?? new MediaStream([e.track]);
@@ -104,9 +115,11 @@ export function startLiveCall(opts: {
       const s = pc?.connectionState;
       if (s === "connected" && !talking) {
         talking = true;
+        if (connecting) clearTimeout(connecting);
         onEvent({ type: "talking" });
       } else if (s === "failed") {
-        emit({ type: "ended", reason: "lost" });
+        if (talking) emit({ type: "ended", reason: "lost" });
+        else void noAudio();
       }
     };
     try {
@@ -129,9 +142,13 @@ export function startLiveCall(opts: {
   }
 
   function handle(event: string, data: unknown) {
-    const d = (data ?? {}) as { sdp?: unknown; candidate?: unknown; reason?: unknown };
+    const d = (data ?? {}) as { sdp?: unknown; candidate?: unknown; reason?: unknown; iceServers?: unknown };
     const reason = typeof d.reason === "string" ? d.reason : "";
-    if (event === "answered") onEvent({ type: "answered", at: Date.now() });
+    if (event === "answered") {
+      if (Array.isArray(d.iceServers)) ice = d.iceServers as RTCIceServer[];
+      if (!connecting && !over) connecting = setTimeout(() => void noAudio(), CONNECT_MS);
+      onEvent({ type: "answered", at: Date.now() });
+    }
     else if (event === "offer" && typeof d.sdp === "string") void onOffer(d.sdp);
     else if (event === "ice") onCandidate(d.candidate);
     else if (event === "busy") emit({ type: "busy", reason });
@@ -166,6 +183,7 @@ export function startLiveCall(opts: {
   function stop() {
     if (over) return;
     over = true;
+    if (connecting) clearTimeout(connecting);
     abort.abort();
     pc?.close();
     pc = null;
