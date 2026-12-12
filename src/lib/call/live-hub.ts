@@ -25,6 +25,8 @@ export type CallerMsg = { type: "answer"; sdp: string } | { type: "ice"; candida
 type OnEnd = (callId: string, how: LiveEnd, times: { answeredAt: number | null; endedAt: number }) => void;
 
 const QUEUE_MAX = 100;
+// how long an ended call's last word waits for a caller whose stream wasn't open at the end
+const LAST_WORD_MS = 2 * 60 * 1000;
 
 interface Live {
   info: LiveCallInfo;
@@ -40,6 +42,7 @@ interface Live {
 export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: number; capMs: number; graceMs?: number }) {
   const admins = new Map<string, Send>();
   let call: Live | null = null;
+  const lastWords = new Map<string, { words: [string, unknown][]; at: number }>();
   let onEnd: OnEnd | null = null;
 
   const safe = (send: Send, event: string, data: unknown) => {
@@ -65,6 +68,11 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     if (call !== c) return;
     clear(c);
     call = null;
+    // the caller wasn't listening: keep what it was going to hear (busy, hang-up) for a while
+    const now = Date.now();
+    for (const [id, w] of lastWords) if (now - w.at > LAST_WORD_MS) lastWords.delete(id);
+    const words = c.toCaller.filter(([event]) => event === "busy" || event === "hangup");
+    if (!c.caller && words.length) lastWords.set(c.info.id, { words, at: now });
     try {
       onEnd?.(c.info.id, how, { answeredAt: c.answeredAt, endedAt: Date.now() });
     } catch {
@@ -202,6 +210,13 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     },
 
     callerLeft,
+
+    /** What an ended call was going to tell its caller, once: for a stream that opens late. */
+    takeLastWords(callId: string): [string, unknown][] | null {
+      const w = lastWords.get(callId);
+      lastWords.delete(callId);
+      return w && Date.now() - w.at <= LAST_WORD_MS ? w.words : null;
+    },
 
     /** The call in progress, if it is this one. */
     current: (callId: string) => {

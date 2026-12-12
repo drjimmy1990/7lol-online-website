@@ -6,11 +6,11 @@ import { requireAdmin } from "@/lib/cms/auth";
 import { errorLabel } from "@/lib/error-label";
 import { readJsonBody } from "@/lib/request-body";
 
-/** The Calls tab's switches: the assistant on or off (and, from phase 3, Mohamed available). */
+/** The Calls tab's switches: the assistant on or off, and Mohamed taking live calls (option 2). */
 export const dynamic = "force-dynamic";
 
 const NO_STORE = { "Cache-Control": "no-store" };
-const schema = z.object({ aiEnabled: z.boolean().optional() }).strict();
+const schema = z.object({ aiEnabled: z.boolean().optional(), ownerAvailable: z.boolean().optional() }).strict();
 
 async function current() {
   const s = await getCallSettings();
@@ -37,6 +37,7 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400, headers: NO_STORE });
   try {
     if (parsed.data.aiEnabled !== undefined) await setCallSetting("ai_enabled", parsed.data.aiEnabled);
+    if (parsed.data.ownerAvailable !== undefined) await setCallSetting("owner_available", parsed.data.ownerAvailable);
     return NextResponse.json(await current(), { headers: NO_STORE });
   } catch (err) {
     console.error("[calls] could not save the call settings:", errorLabel(err));

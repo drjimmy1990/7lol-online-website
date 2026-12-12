@@ -135,6 +135,17 @@ async function main() {
   a1.detach();
   assert.equal(hub.adminOnline(), true, "the late device is still there");
 
+  // 13. it ended before the caller's stream opened (declined at once, or during a reconnect): the
+  // caller still gets the last word, once
+  hub.ring(who("c11"));
+  hub.decline("c11");
+  assert.equal(hub.attachCaller("c11", sink().send), null, "the call is over");
+  assert.deepEqual(hub.takeLastWords("c11"), [["busy", { reason: "declined" }]], "but its last word is kept");
+  assert.equal(hub.takeLastWords("c11"), null, "and given once");
+  hub.ring(who("c12"));
+  hub.callerLeft("c12");
+  assert.equal(hub.takeLastWords("c12"), null, "nothing to tell a caller who left");
+
   console.log("live hub: all checks passed");
   process.exit(0);
 }

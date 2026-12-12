@@ -1,3 +1,4 @@
+import { hub } from "@/lib/call/live";
 import { recordOutcome } from "@/lib/call/outcome";
 import { findCallByToken, finishCall } from "@/lib/call/store";
 import { collectSummaryLater } from "@/lib/call/summary";
@@ -38,6 +39,22 @@ export async function POST(request: Request) {
   if (call && call.kind === "ai" && call.status === "started") {
     const ended = await finishCall(call.id, ["started"], "completed");
     if (ended) collectSummaryLater(ended.id);
+  }
+  if (call && call.kind === "live") {
+    // ringing or in the call: the hub tells Mohamed's page and records the end
+    if ((call.status === "ringing" || call.status === "answered") && !hub().callerLeft(call.id)) {
+      // the hub lost it (a restart): end the row here
+      const ended =
+        call.status === "ringing"
+          ? await finishCall(call.id, ["ringing"], "missed")
+          : await finishCall(call.id, ["answered"], "completed");
+      if (ended) await recordOutcome(ended, ended.status === "missed" ? "missed" : "live");
+    }
+    // he couldn't take it, and the caller left without a voice message
+    if (call.status === "unavailable") {
+      const missed = await finishCall(call.id, ["unavailable"], "missed");
+      if (missed) await recordOutcome(missed, "missed");
+    }
   }
   return done();
 }

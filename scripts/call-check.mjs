@@ -7,6 +7,7 @@
 //     ADMIN_API_KEY, ADMIN_PASSWORD, SESSION_SECRET   (test values, made with openssl, never echoed)
 //     ELEVENLABS_API_BASE=http://127.0.0.1:59793  ELEVENLABS_API_KEY=test-el-key  ELEVENLABS_AGENT_ID=agent_check
 //     (the fake ElevenLabs below: no call leaves this machine)
+//     CALL_RING_SECONDS=5   (the live-call cases wait for a ring to time out)
 //   then: node scripts/call-check.mjs   with the same ADMIN_API_KEY in its environment
 //   CALL_BASE (default http://localhost:3014), CALL_DATA_DIR (default ./data: the site's data folder)
 import assert from "node:assert/strict";
@@ -137,6 +138,60 @@ async function post(p, body, headers = {}) {
 const ai = (ip, extra = {}) => post("/api/call/ai", { page: "/call-check", ...extra }, from(ip));
 const contact = (token, p, extra = {}, ip) =>
   post("/api/call/contact", { name: "زائر المساعد", phone: p, email: "", ...extra }, { "x-call-token": token, ...from(ip) });
+const live = (p, extra = {}, ip) => post("/api/call/live", { name: "متصل لايف", phone: p, email: "", page: "/call-check", ...extra }, from(ip));
+const signal = (token, body) => post("/api/call/live/signal", body, { "x-call-token": token });
+const options = async () => (await fetch(`${BASE}/api/call/options`)).json();
+
+/** A Server-Sent Events stream read as it arrives: events, with when each one came. */
+function sse(p, headers = {}) {
+  const ctrl = new AbortController();
+  const got = [];
+  let res = null;
+  const ready = fetch(`${BASE}${p}`, { headers, signal: ctrl.signal })
+    .then((r) => {
+      res = r;
+      if (!r.ok || !r.body) return r;
+      const reader = r.body.getReader();
+      const dec = new TextDecoder();
+      let buf = "";
+      void (async () => {
+        try {
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += dec.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf("\n\n")) >= 0) {
+              const block = buf.slice(0, i);
+              buf = buf.slice(i + 2);
+              let event = "message";
+              let data = "";
+              for (const line of block.split("\n")) {
+                if (line.startsWith("event: ")) event = line.slice(7);
+                else if (line.startsWith("data: ")) data += line.slice(6);
+              }
+              if (data) got.push({ event, data: JSON.parse(data), at: Date.now() });
+            }
+          }
+        } catch {
+          /* closed */
+        }
+      })();
+      return r;
+    })
+    .catch(() => null);
+  async function waitFor(event, ms = 4000, nth = 1) {
+    const until = Date.now() + ms;
+    for (;;) {
+      const mine = got.filter((g) => g.event === event);
+      if (mine.length >= nth) return mine[nth - 1];
+      if (Date.now() > until) throw new Error(`no ${event} #${nth} on ${p} (got: ${got.map((g) => g.event).join(", ")})`);
+      await sleep(50);
+    }
+  }
+  return { got, ready, waitFor, res: () => res, close: () => ctrl.abort() };
+}
+const callRow = async (id) => (await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.id === id);
 
 async function leads() {
   const res = await fetch(`${BASE}/api/admin/leads`, { headers: { "x-api-key": KEY } });
@@ -334,18 +389,6 @@ async function main() {
   assert.ok(!/script-src [^;]*blob:/.test(csp), "no blob: scripts");
   pass("13. Permissions-Policy allows the mic for this site only, and the CSP allows blob: media, the worker and the assistant's hosts");
 
-  // 14. many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
-  //     from everyone (cases 1, 2, 4 and 6 have counted 5)
-  const fromMany = [];
-  for (let i = 0; i < 17; i++) {
-    const ip = `203.0.113.${10 + i}`;
-    const s = await start(phone(), {}, ip);
-    assert.equal(s.status, 201, "each address can start");
-    fromMany.push(await upload(s.body.token, webm(), "audio/webm", 3, ip));
-  }
-  assert.deepEqual(fromMany, [...Array(15).fill(201), 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
-  pass("14. voice messages from many addresses stop at 20 per 10 minutes");
-
   // 15. the assistant is off until Mohamed turns it on: option 1 says so, and nothing is asked of ElevenLabs
   const opts = await (await fetch(`${BASE}/api/call/options`)).json();
   assert.deepEqual(opts, { ai: false, owner: false }, "both off");
@@ -436,6 +479,168 @@ async function main() {
   assert.equal((await post("/api/call/transfer", {}, { "x-call-token": vm.body.token })).status, 404);
   assert.equal((await contact("f".repeat(32), phone())).status, 404, "an unknown token");
   pass("23. refused tokens, bots and other calls' tokens get nothing");
+
+  // 24. option 2 is off until Mohamed turns it on, and shows only while a device can ring
+  assert.equal((await options()).owner, false, "off by default");
+  assert.deepEqual((await live(phone(), {}, "198.51.100.20")).body, { available: false }, "no ring while off");
+  assert.equal((await admin("POST", "/api/admin/calls/settings", { ownerAvailable: true }, false)).status, 401, "not without the admin");
+  const onLive = await admin("POST", "/api/admin/calls/settings", { ownerAvailable: true });
+  assert.equal(onLive.status, 200);
+  assert.equal(onLive.body.ownerAvailable, true);
+  const devices = (await admin("GET", "/api/admin/push")).body?.devices ?? 0;
+  if (devices === 0) assert.equal((await options()).owner, false, "no device can ring yet");
+  assert.equal((await fetch(`${BASE}/api/admin/calls/live`)).status, 401, "the admin stream needs the admin");
+  const desk = sse("/api/admin/calls/live", { "x-api-key": KEY });
+  await desk.ready;
+  assert.equal(desk.res().headers.get("content-type")?.split(";")[0], "text/event-stream");
+  assert.match(desk.res().headers.get("cache-control") || "", /no-transform/);
+  assert.equal(desk.res().headers.get("x-accel-buffering"), "no");
+  const hello = await desk.waitFor("hello");
+  const streamId = hello.data.streamId;
+  assert.equal((await options()).owner, true, "an open admin page rings");
+  pass("24. option 2 is off by default; with the switch on, an open admin stream makes it available");
+
+  // 25. it rings every open admin page; a second caller meanwhile isn't put through
+  assert.deepEqual((await live(phone(), { website: "x" }, "198.51.100.21")).body, { available: false }, "the honeypot");
+  assert.equal((await live("123", {}, "198.51.100.21")).status, 400, "a bad number");
+  const p25 = phone();
+  const live25 = await live(p25, {}, "198.51.100.21");
+  assert.equal(live25.status, 201);
+  assert.equal(live25.body.available, true);
+  assert.match(live25.body.token, /^[0-9a-f]{32}$/);
+  assert.ok(Array.isArray(live25.body.iceServers), "ICE servers for this call");
+  assert.equal(live25.body.ringSeconds, 5);
+  const ring25 = await desk.waitFor("ring");
+  assert.equal(ring25.data.contact, e164(p25));
+  assert.equal(ring25.data.name, "متصل لايف");
+  const id25 = ring25.data.id;
+  assert.equal((await callRow(id25)).status, "ringing");
+  assert.deepEqual((await live(phone(), {}, "198.51.100.22")).body, { available: false }, "one call at a time");
+  assert.equal((await options()).owner, false, "busy");
+  pass("25. a live call rings the admin, one at a time, with a honeypot and number check");
+
+  // 26. the two sides connect through the server, as it happens, and only the right ones
+  const t25 = live25.body.token;
+  assert.equal((await fetch(`${BASE}/api/call/live/stream`, { headers: { "x-call-token": "f".repeat(32) } })).status, 404, "a stranger's stream");
+  assert.equal((await signal("f".repeat(32), { type: "hangup" })).status, 404, "a stranger's signal");
+  assert.equal((await post("/api/admin/calls/live", { action: "answer", callId: id25, streamId })).status, 401, "answering needs the admin");
+  const caller25 = sse("/api/call/live/stream", { "x-call-token": t25 });
+  await caller25.ready;
+  assert.equal(caller25.res().status, 200);
+  const ans = await admin("POST", "/api/admin/calls/live", { action: "answer", callId: id25, streamId });
+  assert.equal(ans.status, 200);
+  assert.ok(Array.isArray(ans.body.iceServers), "the admin gets ICE servers too");
+  const answered = await caller25.waitFor("answered");
+  assert.equal((await callRow(id25)).status, "answered");
+  await sleep(400);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "offer", callId: id25, streamId, sdp: "v=0 offer" })).status, 200);
+  const offer = await caller25.waitFor("offer");
+  assert.equal(offer.data.sdp, "v=0 offer");
+  assert.ok(offer.at - answered.at >= 300, "events arrive as they happen, not when the stream closes");
+  assert.equal((await signal(t25, { type: "answer", sdp: "v=0 answer" })).status, 200);
+  assert.equal((await desk.waitFor("answer")).data.sdp, "v=0 answer");
+  const cand = { candidate: "candidate:1 1 udp 2122260223 192.0.2.1 54400 typ host", sdpMid: "0", sdpMLineIndex: 0 };
+  assert.equal((await signal(t25, { type: "ice", candidate: cand })).status, 200);
+  assert.deepEqual((await desk.waitFor("ice")).data.candidate, cand);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "ice", callId: id25, streamId, candidate: cand })).status, 200);
+  assert.deepEqual((await caller25.waitFor("ice")).data.candidate, cand);
+  assert.equal((await signal(t25, { type: "answer", sdp: "x".repeat(21_000) })).status, 400, "an SDP over 20,000 characters");
+  assert.equal((await signal(t25, { type: "answer", sdp: "x".repeat(30_000) })).status, 413, "a body over 24 KB isn't read");
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "offer", callId: id25, streamId: crypto.randomUUID(), sdp: "v=0" })).status, 409, "another device can't signal");
+  // the caller hangs up: the admin hears it, the call is completed with a lead
+  assert.equal((await signal(t25, { type: "hangup" })).status, 200);
+  await desk.waitFor("hangup");
+  await sleep(400);
+  const row25 = await callRow(id25);
+  assert.equal(row25.status, "completed");
+  assert.ok(row25.answeredAt && row25.durationSeconds !== null, "answered, with its length");
+  const lead25 = (await leads()).filter((l) => l.contact === e164(p25));
+  assert.equal(lead25.length, 1, "one lead");
+  assert.match(lead25[0].notes, /محمد/);
+  const ev25 = await eventsFor(e164(p25));
+  assert.equal(ev25.length, 1);
+  assert.equal(ev25[0].body.call.kind, "live");
+  caller25.close();
+  pass("26. offer, answer and ICE reach the other side as they happen; strangers get 404; hang-up completes it with a lead");
+
+  // 27. "Not now": the caller is told, and leaves a voice message on the same call
+  const p27 = phone();
+  const live27 = await live(p27, {}, "198.51.100.23");
+  assert.equal(live27.status, 201);
+  const caller27 = sse("/api/call/live/stream", { "x-call-token": live27.body.token });
+  const ring27 = await desk.waitFor("ring", 4000, 2);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: ring27.data.id })).status, 200);
+  assert.equal((await caller27.waitFor("busy")).data.reason, "declined");
+  await sleep(300);
+  assert.equal((await callRow(ring27.data.id)).status, "unavailable");
+  assert.equal((await options()).owner, true, "free again");
+  assert.equal(await upload(live27.body.token, webm(), "audio/webm", 6, "198.51.100.23"), 201, "the voice message on the live call");
+  const row27 = await callRow(ring27.data.id);
+  assert.equal(row27.status, "completed");
+  assert.ok(row27.voicemailPath, "with its recording");
+  assert.equal((await leads()).filter((l) => l.contact === e164(p27)).length, 1, "one lead");
+  assert.equal((await eventsFor(e164(p27))).length, 1, "one n8n event");
+  caller27.close();
+  pass("27. a declined call says busy and takes a voice message on the same call");
+
+  // 28. no answer: the ring times out, and a caller who leaves without a message is a missed call
+  const p28 = phone();
+  const live28 = await live(p28, {}, "198.51.100.24");
+  const caller28 = sse("/api/call/live/stream", { "x-call-token": live28.body.token });
+  assert.equal((await caller28.waitFor("busy", 9000)).data.reason, "timeout");
+  assert.equal((await desk.waitFor("cancel", 2000, 2)).data.reason, "timeout");
+  assert.equal(await end(live28.body.token), 204);
+  await sleep(300);
+  const row28 = (await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.contact === e164(p28));
+  assert.equal(row28.status, "missed");
+  assert.equal((await leads()).filter((l) => l.contact === e164(p28)).length, 1, "a missed-call lead");
+  caller28.close();
+  pass("28. an unanswered ring times out to busy; leaving then makes a missed-call lead");
+
+  // 29. the caller leaves while it rings: the card goes away, and it's a missed call
+  const p29 = phone();
+  const live29 = await live(p29, {}, "198.51.100.25");
+  await desk.waitFor("ring", 4000, 4);
+  assert.equal(await end(live29.body.token), 204);
+  assert.equal((await desk.waitFor("cancel", 3000, 3)).data.reason, "caller-left");
+  await sleep(300);
+  assert.equal((await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.contact === e164(p29)).status, "missed");
+  assert.equal((await leads()).filter((l) => l.contact === e164(p29)).length, 1);
+  pass("29. a caller who leaves while it rings cancels the card and is a missed call");
+
+  // 30. the assistant can put a caller through only while Mohamed can take it
+  const ai30 = await ai("198.51.100.26");
+  assert.equal(ai30.body.available, true, "the assistant is still on");
+  assert.deepEqual((await post("/api/call/transfer", {}, { "x-call-token": ai30.body.token })).body, { ok: true }, "available");
+  const live30 = await live(phone(), {}, "198.51.100.27");
+  assert.deepEqual((await post("/api/call/transfer", {}, { "x-call-token": ai30.body.token })).body, { ok: false, reason: "busy" }, "in another call");
+  // 31. three rings per address an hour (answered busy or not)
+  for (let i = 0; i < 3; i++) assert.deepEqual((await live(phone(), {}, "198.51.100.28")).body, { available: false }, `busy ${i + 1}`);
+  assert.equal((await live(phone(), {}, "198.51.100.28")).status, 429, "the fourth in an hour");
+  const ring30 = await desk.waitFor("ring", 4000, 5);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: ring30.data.id })).status, 200);
+  await end(live30.body.token);
+  await end(ai30.body.token);
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "dance", callId: id25 })).status, 400, "an unknown action");
+  pass("30. transfer_to_mohamed says ok only while he can take the call");
+  pass("31. three rings per address an hour");
+
+  desk.close();
+  await sleep(200);
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
+  assert.equal((await options()).owner, false, "off again");
+
+  // 14. (run last: it uses up the shared upload limit) many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
+  //     from everyone (cases 1, 2, 4, 6 and 27 have counted 6)
+  const fromMany = [];
+  for (let i = 0; i < 17; i++) {
+    const ip = `203.0.113.${10 + i}`;
+    const s = await start(phone(), {}, ip);
+    assert.equal(s.status, 201, "each address can start");
+    fromMany.push(await upload(s.body.token, webm(), "audio/webm", 3, ip));
+  }
+  assert.deepEqual(fromMany, [...Array(14).fill(201), 429, 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
+  pass("14. voice messages from many addresses stop at 20 per 10 minutes");
 
   for (const f of filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f))) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
