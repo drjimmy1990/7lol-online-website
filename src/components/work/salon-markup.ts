@@ -91,7 +91,7 @@ ${nextHTML("salon-os", whatsappHref)}
 
 <footer>
   <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="/#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
+  <nav><a href="/#act-work">الشغل</a><a href="/lab">المعمل</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>
 `;
 }

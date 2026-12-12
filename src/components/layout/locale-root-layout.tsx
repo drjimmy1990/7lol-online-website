@@ -1,4 +1,5 @@
 import { AskWidget } from "@/components/ask/ask-widget";
+import { CallMount } from "@/components/call/call-mount";
 import { AppProviders } from "@/components/providers/app-providers";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/ui/footer";
@@ -33,6 +34,7 @@ export function LocaleRootLayout({
           <main className="flex-1">{children}</main>
           <SiteFooter />
           <AskWidget whatsapp={whatsappHref()} />
+          <CallMount whatsapp={whatsappHref()} />
         </AppProviders>
       </body>
     </html>

@@ -1,0 +1,203 @@
+/* «كلّمنا»: the same palette and fonts as the chat (ask-widget.css), above it */
+
+.callsheet {
+  --c-ink: #0b0907;
+  --c-card: #15100c;
+  --c-card2: #1c1611;
+  --c-line: #2a211b;
+  --c-line2: #3a2e25;
+  --c-ember: #ff5a1f;
+  --c-bone: #f4ece2;
+  --c-ash: #a39787;
+  --c-dim: #6b6158;
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: rgba(11, 9, 7, 0.62);
+  backdrop-filter: blur(3px);
+  font-family: var(--font-plex-arabic), system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--c-bone);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cs-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--c-line2);
+  border-radius: 22px;
+  background: linear-gradient(180deg, var(--c-card), #0f0b08);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+  outline: none;
+  animation: csIn 0.22s ease-out;
+}
+@keyframes csIn {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.cs-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; border-bottom: 1px solid var(--c-line); }
+.cs-head > div { flex: 1 1 auto; min-width: 0; }
+.cs-head b { display: block; font-family: var(--font-alexandria), var(--font-plex-arabic), sans-serif; font-weight: 700; font-size: 16px; line-height: 1.4; }
+.cs-head > div > span { display: block; font-size: 12.5px; color: var(--c-ash); }
+.cs-ava { flex: none; display: block; width: 40px; height: 40px; border-radius: 50%; background: var(--c-ink); }
+.cs-ava img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.cs-x { display: grid; place-items: center; flex: none; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 10px; background: none; color: var(--c-ash); cursor: pointer; }
+.cs-x:hover { background: var(--c-card2); color: var(--c-bone); }
+.cs-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.cs-line { margin: 0; padding: 16px 18px 4px; min-height: 3.2em; font-size: 15.5px; font-weight: 500; text-wrap: pretty; }
+.cs-body { padding: 10px 18px 18px; }
+
+.cs-menu { display: grid; gap: 10px; }
+.cs-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--c-line2);
+  border-radius: 14px;
+  background: var(--c-card2);
+  color: var(--c-bone);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.cs-opt:hover { border-color: var(--c-ember); background: rgba(255, 90, 31, 0.08); }
+.cs-opt kbd {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--c-ink);
+  border: 1px solid var(--c-line2);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--c-ember);
+}
+.cs-opt span { display: grid; min-width: 0; font-weight: 600; }
+.cs-opt small { font-size: 12.5px; font-weight: 400; color: var(--c-ash); }
+.cs-hint { margin: 2px 0 0; font-size: 12.5px; color: var(--c-dim); }
+
+.cs-card { display: grid; gap: 10px; }
+.cs-card label { display: grid; gap: 4px; }
+.cs-card label > span { font-size: 13px; font-weight: 600; }
+.cs-card label i { font-style: normal; font-weight: 400; color: var(--c-ash); }
+.cs-card input {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--c-line2);
+  border-radius: 12px;
+  background: var(--c-ink);
+  color: var(--c-bone);
+  font: inherit;
+  /* 16px keeps iPhone Safari from zooming into the field */
+  font-size: 16px;
+  outline: none;
+}
+.cs-card input[dir="ltr"] { text-align: left; }
+.cs-card input:focus { border-color: var(--c-ember); }
+.cs-card input[aria-invalid] { border-color: #e0533d; }
+.cs-card em, .cs-warn { font-style: normal; font-size: 12.5px; line-height: 1.5; color: #ff8a70; }
+.cs-warn { margin: 0; font-size: 14px; }
+.cs-trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; opacity: 0; }
+
+.cs-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--c-ember);
+  color: var(--c-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cs-go:disabled { opacity: 0.5; cursor: default; }
+.cs-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border: 1px solid var(--c-line2);
+  border-radius: 12px;
+  background: none;
+  color: var(--c-bone);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cs-ghost:hover { border-color: var(--c-ember); }
+.cs-wa { justify-self: center; font-size: 14px; font-weight: 600; color: #4fd18b; text-decoration: underline; text-underline-offset: 3px; }
+
+.cs-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.cs-row > * { flex: 1 1 120px; }
+.cs-col { display: grid; gap: 12px; }
+
+.cs-rec { display: grid; gap: 14px; justify-items: center; }
+.cs-rec .cs-go { width: 100%; }
+.cs-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 0;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
+  font-size: 15px;
+  color: var(--c-ash);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+}
+.cs-clock span { font-size: 30px; font-weight: 600; color: var(--c-bone); }
+.cs-clock i { width: 12px; height: 12px; border-radius: 50%; background: #e0533d; animation: csPulse 1.2s infinite ease-in-out; }
+@keyframes csPulse {
+  50% { opacity: 0.35; }
+}
+
+.cs-review { display: grid; gap: 12px; }
+.cs-review audio { width: 100%; height: 44px; }
+
+.cs-wait { height: 4px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--c-ember), transparent) 0 0 / 40% 100% no-repeat var(--c-line); animation: csWait 1.2s infinite linear; }
+@keyframes csWait {
+  from { background-position: -40% 0; }
+  to { background-position: 140% 0; }
+}
+
+.cs-x:focus-visible,
+.cs-opt:focus-visible,
+.cs-go:focus-visible,
+.cs-ghost:focus-visible,
+.cs-wa:focus-visible,
+.cs-card input:focus-visible { outline: 2px solid var(--c-ember); outline-offset: 2px; }
+
+/* phones: a sheet from the bottom */
+@media (max-width: 520px) {
+  .callsheet { place-items: end stretch; padding: 0; }
+  .cs-panel {
+    width: 100%;
+    max-height: calc(100dvh - 12px);
+    border-radius: 22px 22px 0 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-panel, .cs-clock i, .cs-wait { animation: none; }
+}

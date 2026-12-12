@@ -10,6 +10,7 @@ export function SiteFooter() {
         <Link href="/lab">المعمل</Link>
         <Link href="/about">عننا</Link>
         <Link href="/start">ابدأ</Link>
+        <a href="#call">كلّمنا</a>
         <Link href="/privacy">الخصوصية</Link>
         <Link href="/terms">الشروط</Link>
       </nav>

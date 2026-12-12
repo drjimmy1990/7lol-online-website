@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { AskWidget } from "@/components/ask/ask-widget";
+import { CallMount } from "@/components/call/call-mount";
 import { JsonLd } from "@/components/seo/json-ld";
 import { whatsappHref } from "@/lib/contact";
 import { fontVariables } from "@/lib/fonts";
@@ -25,6 +26,7 @@ export default function SiteRootLayout({ children }: { children: React.ReactNode
         <JsonLd data={buildGlobalJsonLd("ar")} />
         {children}
         <AskWidget whatsapp={whatsappHref()} />
+        <CallMount whatsapp={whatsappHref()} />
       </body>
     </html>
   );

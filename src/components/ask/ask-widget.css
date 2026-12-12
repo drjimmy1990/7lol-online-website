@@ -143,6 +143,25 @@ body:has(.chapter) .ask { --a-bottom: 66px; }
   cursor: pointer;
 }
 .ask-x:hover { background: var(--a-card2); color: var(--a-bone); }
+.ask-call {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--a-line2);
+  border-radius: 99px;
+  background: none;
+  color: var(--a-bone);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask-call:hover { border-color: var(--a-ember); background: rgba(255, 90, 31, 0.08); }
+.ask-call:focus-visible { outline: 2px solid var(--a-ember); outline-offset: 2px; }
+.ask-call svg { width: 15px; height: 15px; fill: none; stroke: var(--a-ember); stroke-width: 2; stroke-linejoin: round; }
 .ask-x svg { width: 18px; height: 18px; }
 
 .ask-log {
