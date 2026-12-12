@@ -1,5 +1,6 @@
 // npx tsx scripts/test-sync-call-agent.ts
 // Runs scripts/sync-call-agent.ts against a fake ElevenLabs on this machine: nothing leaves it.
+/* eslint-disable @typescript-eslint/no-explicit-any -- the fake API reads and asserts on free-form JSON bodies */
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import http from "node:http";

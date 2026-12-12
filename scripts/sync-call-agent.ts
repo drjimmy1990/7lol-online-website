@@ -17,7 +17,14 @@ const dryRun = process.argv.includes("--dry-run");
 
 class Refused extends Error {}
 
-async function api(method: string, path: string, body?: unknown): Promise<any> {
+/** The fields this script reads from ElevenLabs' answers; each one is checked before use. */
+interface Answer {
+  id?: unknown;
+  agent_id?: unknown;
+  tools?: unknown;
+}
+
+async function api(method: string, path: string, body?: unknown): Promise<Answer | null> {
   let res: Response;
   try {
     res = await fetch(`${base}${path}`, {
