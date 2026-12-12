@@ -9,6 +9,8 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   const tag = typeof data.tag === "string" && data.tag ? data.tag : undefined;
+  // an incoming call stays on screen until tapped, and vibrates; the rest go away on their own
+  const ringing = data.requireInteraction === true;
   event.waitUntil(
     self.registration.showNotification(data.title || "حلول أونلاين", {
       body: data.body || "",
@@ -16,7 +18,8 @@ self.addEventListener("push", (event) => {
       data: { url: typeof data.url === "string" ? data.url : "/admin?tab=calls" },
       // renotify needs a tag; every call has one
       renotify: Boolean(tag),
-      requireInteraction: false,
+      requireInteraction: ringing,
+      ...(ringing ? { vibrate: [400, 200, 400, 200, 400] } : {}),
       icon: "/icon.png",
       lang: "ar",
       dir: "rtl",

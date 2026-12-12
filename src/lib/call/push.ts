@@ -14,6 +14,8 @@ export interface PushPayload {
   url: string;
   /** a newer notification with the same tag replaces the older one */
   tag: string;
+  /** an incoming call: stays on screen until tapped, and vibrates */
+  requireInteraction?: boolean;
 }
 
 export type SendFn = (

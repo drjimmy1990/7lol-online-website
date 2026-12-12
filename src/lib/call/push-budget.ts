@@ -1,9 +1,9 @@
 /**
  * How many call notifications reach Mohamed's phone: missed calls at most 10 an hour, and every
- * call notification together at most 20 an hour. Past that the lead and the n8n event still
+ * call notification together (incoming calls too) at most 20 an hour. Past that the lead and the n8n event still
  * happen; only the phone stays quiet.
  */
-type Outcome = "voicemail" | "missed" | "ai" | "summary";
+type Outcome = "voicemail" | "missed" | "ai" | "summary" | "ring";
 
 const HOUR = 60 * 60 * 1000;
 

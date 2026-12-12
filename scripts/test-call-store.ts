@@ -121,6 +121,20 @@ async function main() {
   await store.finishCall(noConv.id, ["started"], "completed");
   assert.ok(!(await store.aiCallsAwaitingSummary(since)).some((c) => c.id === noConv.id), "nothing to fetch without a conversation id");
 
+  // live calls the sweep may have to close: ringing, answered or waiting for a voice message
+  const live = await store.createCall({ kind: "live", page: "/", name: "منى", contact: "+201012345678", email: "" });
+  const later2 = new Date(Date.now() + 120_000);
+  const staleIds = async () => (await store.staleLiveCalls(later2)).map((c) => c.id);
+  assert.ok(!(await staleIds()).includes(live.call.id), "a live call still 'started' isn't one of them");
+  for (const st of ["ringing", "answered", "unavailable"] as const) {
+    await store.updateCall(live.call.id, { status: st });
+    assert.ok((await staleIds()).includes(live.call.id), `${st} is open`);
+  }
+  assert.ok(!(await store.staleLiveCalls(new Date(Date.now() - 120_000))).some((c) => c.id === live.call.id), "not one from after `before`");
+  await store.finishCall(live.call.id, ["unavailable"], "missed");
+  assert.ok(!(await staleIds()).includes(live.call.id), "an ended one isn't");
+  assert.ok(!(await staleIds()).includes(ai.id), "only live calls");
+
   console.log(`call store (${driver}): all checks passed`);
   process.exit(0);
 }

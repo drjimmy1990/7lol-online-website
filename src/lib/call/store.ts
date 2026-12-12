@@ -305,6 +305,33 @@ export async function staleStartedCalls(before: Date, kind: CallKind, limit = 50
 }
 
 /**
+ * Live calls still open (ringing, answered, or waiting for a voice message) that started before
+ * `before`, oldest first. The sweep closes the ones the live hub no longer holds (a restart).
+ */
+export async function staleLiveCalls(before: Date, limit = 50): Promise<Call[]> {
+  const n = Math.min(Math.max(1, Math.floor(limit)), 200);
+  const open: CallStatus[] = ["ringing", "answered", "unavailable"];
+  const db = await readyDb();
+  if (db) {
+    const rows = await db
+      .select()
+      .from(calls)
+      .where(and(eq(calls.kind, "live"), inArray(calls.status, open), lt(calls.createdAt, before)))
+      .orderBy(asc(calls.createdAt))
+      .limit(n);
+    return rows.map(fromRow);
+  }
+  const cutoff = before.toISOString();
+  return withLocal((d) =>
+    d.calls
+      .filter((c) => c.kind === "live" && open.includes(c.status) && c.createdAt < cutoff)
+      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+      .slice(0, n)
+      .map(pub),
+  );
+}
+
+/**
  * Ended assistant calls whose summary hasn't been fetched yet, from `since` on, newest first (a
  * pile of calls with nothing to fetch can't keep a new one waiting). An empty summary ("") means
  * the fetch is done and there was nothing to keep.
