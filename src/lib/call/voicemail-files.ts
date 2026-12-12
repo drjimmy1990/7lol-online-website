@@ -50,13 +50,17 @@ export async function saveVoicemail(callId: string, bytes: Uint8Array, kind: Aud
   return rel;
 }
 
-export async function openVoicemail(relPath: string): Promise<{ stream: ReadableStream<Uint8Array>; size: number } | null> {
+/** The recording as a stream; `range` (inclusive, already inside the file) reads only those bytes. */
+export async function openVoicemail(
+  relPath: string,
+  range?: { start: number; end: number },
+): Promise<{ stream: ReadableStream<Uint8Array>; size: number } | null> {
   const full = resolve(relPath);
   if (!full) return null;
   try {
     const stat = await fs.stat(/*turbopackIgnore: true*/ full);
     if (!stat.isFile()) return null;
-    const stream = Readable.toWeb(createReadStream(/*turbopackIgnore: true*/ full)) as ReadableStream<Uint8Array>;
+    const stream = Readable.toWeb(createReadStream(/*turbopackIgnore: true*/ full, range)) as ReadableStream<Uint8Array>;
     return { stream, size: stat.size };
   } catch {
     return null;

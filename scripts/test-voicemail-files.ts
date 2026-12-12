@@ -48,6 +48,15 @@ async function main() {
   }
   assert.equal(Buffer.concat(chunks).length, 2048, "the stream carries the whole file");
 
+  // Safari plays audio only through byte ranges
+  const part = await openVoicemail(rel, { start: 0, end: 3 });
+  assert.ok(part, "a range opens");
+  assert.equal(part!.size, 2048, "size is still the whole file");
+  const head = Buffer.from(await new Response(part!.stream).arrayBuffer());
+  assert.deepEqual([...head], [0x1a, 0x45, 0xdf, 0xa3], "bytes 0 to 3, inclusive");
+  const tail = Buffer.from(await new Response((await openVoicemail(rel, { start: 2040, end: 2047 }))!.stream).arrayBuffer());
+  assert.equal(tail.length, 8, "the last eight bytes");
+
   // nothing outside the recordings folder, and no name that isn't ours
   fs.writeFileSync(path.join(process.cwd(), ".env"), "SECRET=1");
   assert.equal(await openVoicemail("../../.env"), null, "no path escapes");

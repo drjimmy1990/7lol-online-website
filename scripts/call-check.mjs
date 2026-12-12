@@ -86,6 +86,20 @@ async function leads() {
   return (await res.json()).leads ?? [];
 }
 
+async function admin(method, p, body, withKey = true) {
+  const headers = withKey ? { "x-api-key": KEY } : {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${BASE}${p}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  const text = await res.text();
+  let parsed = null;
+  try {
+    parsed = text ? JSON.parse(text) : null;
+  } catch {
+    parsed = null;
+  }
+  return { status: res.status, body: parsed };
+}
+
 async function eventsFor(e164Phone, want = 1, waitMs = 4000) {
   const until = Date.now() + waitMs;
   for (;;) {
@@ -172,6 +186,74 @@ async function main() {
   const added = filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f));
   assert.deepEqual(added.map((f) => path.extname(f)).sort(), [".mp4", ".webm"], "exactly the webm and the mp4");
   pass("7. the disk holds exactly the two accepted recordings");
+
+  // 8. no key, no admin route
+  const calls = await admin("GET", "/api/admin/calls");
+  const c1 = calls.body.calls.find((c) => c.contact === e164(p1));
+  assert.ok(c1, "case 1's call is listed");
+  assert.equal(c1.voicemailSeconds, 12);
+  assert.equal("tokenHash" in c1 || "token" in c1, false, "no token leaves the server");
+  const audioPath = `/api/admin/calls/${c1.id}/audio`;
+  const routes = [
+    ["GET", "/api/admin/calls"], ["GET", audioPath], ["DELETE", audioPath], ["GET", "/api/admin/push"],
+    ["POST", "/api/admin/push"], ["DELETE", "/api/admin/push"], ["POST", "/api/admin/push/test"],
+  ];
+  for (const [method, p] of routes) assert.equal((await admin(method, p, undefined, false)).status, 401, `${method} ${p} without a key`);
+  pass("8. every admin call route is 401 without a key");
+
+  // 9. the recording comes back byte for byte, private, and in ranges for Safari
+  const full = await fetch(`${BASE}${audioPath}`, { headers: { "x-api-key": KEY } });
+  assert.equal(full.status, 200);
+  assert.equal(full.headers.get("cache-control"), "private, no-store");
+  assert.equal(full.headers.get("x-content-type-options"), "nosniff");
+  assert.equal(full.headers.get("content-type"), "audio/webm");
+  assert.equal(full.headers.get("accept-ranges"), "bytes");
+  const got = Buffer.from(await full.arrayBuffer());
+  const onDisk = fs.readFileSync(added.find((f) => f.endsWith(".webm")));
+  assert.ok(got.equals(onDisk), "the same bytes");
+  const ranged = await fetch(`${BASE}${audioPath}`, { headers: { "x-api-key": KEY, Range: "bytes=0-1" } });
+  assert.equal(ranged.status, 206);
+  assert.equal(ranged.headers.get("content-range"), `bytes 0-1/${onDisk.length}`);
+  assert.deepEqual([...Buffer.from(await ranged.arrayBuffer())], [0x1a, 0x45]);
+  const past = await fetch(`${BASE}${audioPath}`, { headers: { "x-api-key": KEY, Range: `bytes=${onDisk.length}-` } });
+  assert.equal(past.status, 416);
+  assert.equal((await admin("GET", "/api/admin/calls/..%2F..%2F.env/audio")).status, 404, "not an id");
+  pass("9. the audio is the same bytes, private, nosniff, and 206 for a range");
+
+  // 10. one device stays one device
+  const before10 = (await admin("GET", "/api/admin/push")).body;
+  assert.ok("publicKey" in before10);
+  const sub = {
+    endpoint: `https://push.example.com/call-check/${crypto.randomUUID()}`,
+    keys: { p256dh: crypto.randomBytes(65).toString("base64url"), auth: crypto.randomBytes(16).toString("base64url") },
+  };
+  assert.equal((await admin("POST", "/api/admin/push", sub)).status, 201);
+  assert.equal((await admin("POST", "/api/admin/push", sub)).status, 201);
+  assert.equal((await admin("GET", "/api/admin/push")).body.devices, before10.devices + 1, "saved twice, counted once");
+  assert.equal((await admin("POST", "/api/admin/push", { ...sub, endpoint: "http://push.example.com/x" })).status, 400, "https only");
+  assert.equal((await admin("POST", "/api/admin/push", { ...sub, keys: { ...sub.keys, auth: "no spaces" } })).status, 400, "base64url keys");
+  const test = await admin("POST", "/api/admin/push/test");
+  assert.equal(test.status, 200);
+  assert.equal(typeof test.body.sent, "number");
+  assert.equal((await admin("DELETE", "/api/admin/push", { endpoint: sub.endpoint })).status, 204);
+  assert.equal((await admin("GET", "/api/admin/push")).body.devices, before10.devices, "and it's gone");
+  pass("10. a subscription saved twice counts once, and deletes");
+
+  // 11. deleting the recording
+  assert.equal((await admin("DELETE", audioPath)).status, 204);
+  assert.equal((await admin("GET", audioPath)).status, 404);
+  const after = (await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.id === c1.id);
+  assert.equal(after.voicemailPath, null);
+  assert.equal(fs.existsSync(added.find((f) => f.endsWith(".webm"))), false, "the file is gone");
+  pass("11. DELETE removes the recording: 204, then 404");
+
+  // 12. the service worker
+  const sw = await fetch(`${BASE}/admin/sw.js`);
+  assert.equal(sw.status, 200);
+  assert.match(sw.headers.get("content-type") ?? "", /javascript/);
+  const swText = await sw.text();
+  assert.ok(swText.includes("notificationclick") && !swText.includes('"fetch"'), "push and click only");
+  pass("12. /admin/sw.js is served as JavaScript");
 
   for (const f of added) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
