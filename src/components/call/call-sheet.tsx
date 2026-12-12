@@ -6,12 +6,15 @@ import { CALL_PROMPTS, promptUrl, type PromptId } from "@/lib/call/prompts";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import type { Conversation as AiConversation } from "@elevenlabs/client";
 import { aiEnd } from "./ai-end";
+import { ringTone, startLiveCall, type LiveCall, type LiveEvent } from "./live-call";
 import "./call-sheet.css";
 
 /**
  * «كلّمنا»: a short recorded menu. [1] is the voice assistant (ElevenLabs, over WebRTC, loaded only
- * when chosen), [3] leaves a message for Mohamed: name and number, the mic, up to two minutes,
- * listen, send.
+ * when chosen), [2] rings Mohamed himself (WebRTC to his admin page; only when he can take a call
+ * now), [3] leaves a message for Mohamed: name and number, the mic, up to two minutes, listen, send.
+ * The assistant can hand the visitor to [2] (its transfer_to_mohamed tool). When Mohamed can't
+ * answer, the visitor leaves a voice message on the same call.
  * Opened by CallMount, which made the AudioContext inside the visitor's tap (iPhone plays sound
  * only from a tap, and the prompts come after awaits).
  */
@@ -23,6 +26,11 @@ type Stage =
   | "ai"
   | "ai_card"
   | "ai_done"
+  | "live_card"
+  | "live_wait"
+  | "live_ring"
+  | "live_talk"
+  | "live_done"
   | "card"
   | "mic"
   | "recording"
@@ -39,6 +47,7 @@ interface Take {
   seconds: number;
 }
 type FieldErr = Partial<Record<"name" | "phone" | "email", string>>;
+type Who = { name: string; phone: string; email: string; website: string };
 
 const MAX_SECONDS = 120;
 const TYPES = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
@@ -55,6 +64,11 @@ const WORKLETS = { rawAudioProcessor: "/elevenlabs/rawAudioProcessor.js", audioC
 const CARD_WAIT_MS = 110_000;
 const PHONE_ERR = "الرقم ده مش مظبوط. اكتب رقم الواتساب بتاعك.";
 const EMAIL_ERR = "الإيميل ده مش مظبوط، أو سيبه فاضي.";
+const TOO_MANY = "اتصلت كتير ورا بعض. استنى شوية وجرّب تاني.";
+// the assistant's lines kept for Mohamed when it hands the visitor over
+const SAID_MAX = 40;
+// after transfer_to_mohamed says yes, the agent finishes its line; this long at most
+const TRANSFER_WAIT_MS = 6000;
 
 /* ───────── the recorded prompts ───────── */
 
@@ -200,7 +214,7 @@ export default function CallSheet({
   const [busy, setBusy] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const [take, setTake] = useState<Take | null>(null);
-  const [who] = useState(() => {
+  const [who, setWho] = useState(() => {
     try {
       return { name: "", phone: "", email: "", ...JSON.parse(sessionStorage.getItem(WHO_KEY) || "{}") } as {
         name: string;
@@ -233,6 +247,21 @@ export default function CallSheet({
   // the assistant's call ended with its card open: the card stays until it's sent or skipped
   const afterCall = useRef(false);
   const cardName = useRef<string | null>(null);
+  // the assistant's lines so far, and its hand-over to Mohamed
+  const said = useRef<string[]>([]);
+  const transferring = useRef<"no" | "asked" | "done">("no");
+  const transferSpoke = useRef(false);
+  const transferTimer = useRef(0);
+  // option 2: Mohamed live
+  const [ownerOn, setOwnerOn] = useState(false);
+  const ownerRef = useRef(false);
+  const live = useRef<LiveCall | null>(null);
+  const ringing = useRef<(() => void) | null>(null);
+  const liveContext = useRef("");
+  // the last card's details, for a call that needs them again
+  const lastWho = useRef<Who | null>(null);
+  // the plain functions the memoised callbacks call, kept current
+  const act = useRef({ transfer: () => {}, ring: (w: Who, context: string) => void [w, context] });
 
   const go = useCallback((next: Stage) => {
     stageRef.current = next;
@@ -255,6 +284,15 @@ export default function CallSheet({
     [audio],
   );
   const hush = useCallback(() => seq.current?.abort(), []);
+  const menuIds = useCallback((): PromptId[] => ["opt_ai", ...(ownerRef.current ? (["opt_owner"] as const) : []), "opt_voicemail"], []);
+
+  /** Ends this side of a live call: the ring tone, the connection, the mic. */
+  const stopLive = useCallback(() => {
+    ringing.current?.();
+    ringing.current = null;
+    live.current?.stop();
+    live.current = null;
+  }, []);
 
   const stopStream = useCallback(() => {
     stream.current?.getTracks().forEach((t) => t.stop());
@@ -290,13 +328,15 @@ export default function CallSheet({
   const close = useCallback(() => {
     if (closed.current) return;
     closed.current = true;
+    window.clearTimeout(transferTimer.current);
     endCall();
     stopAi();
+    stopLive();
     hush();
     if (recorder.current?.state === "recording") recorder.current.stop();
     stopStream();
     onClose();
-  }, [endCall, stopAi, hush, stopStream, onClose]);
+  }, [endCall, stopAi, stopLive, hush, stopStream, onClose]);
 
   const fail = useCallback(() => {
     go("error");
@@ -305,19 +345,27 @@ export default function CallSheet({
 
   /* the menu plays once the sheet is up */
   useEffect(() => {
-    const t = window.setTimeout(() => void speak(["welcome", "opt_ai", "opt_voicemail"]), 0);
+    // the options are known by the time the welcome ends
+    const t = window.setTimeout(async () => {
+      if (await speak(["welcome"])) void speak(menuIds());
+    }, 0);
     return () => {
       window.clearTimeout(t);
       seq.current?.abort();
     };
-  }, [speak]);
+  }, [speak, menuIds]);
 
-  /* what option 1 can do right now */
+  /* what options 1 and 2 can do right now */
   useEffect(() => {
     let live = true;
     fetch("/api/call/options", { cache: "no-store" })
       .then((r) => r.json())
-      .then((j: { ai?: unknown }) => live && setAiOn(j.ai === true))
+      .then((j: { ai?: unknown; owner?: unknown }) => {
+        if (!live) return;
+        setAiOn(j.ai === true);
+        ownerRef.current = j.owner === true;
+        setOwnerOn(j.owner === true);
+      })
       .catch(() => live && setAiOn(null));
     return () => {
       live = false;
@@ -338,6 +386,9 @@ export default function CallSheet({
       cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
       void conv.current?.endSession().catch(() => {});
       conv.current = null;
+      window.clearTimeout(transferTimer.current);
+      ringing.current?.();
+      live.current?.stop();
     };
   }, [endCall]);
 
@@ -345,7 +396,7 @@ export default function CallSheet({
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    if (stage === "card" || stage === "ai_card") el.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    if (stage === "card" || stage === "ai_card" || stage === "live_card") el.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
     else if (!el.contains(document.activeElement)) el.focus();
   }, [stage]);
 
@@ -360,6 +411,13 @@ export default function CallSheet({
     return () => window.clearInterval(timer);
   }, [stage]);
 
+  /* the clock while talking to Mohamed */
+  useEffect(() => {
+    if (stage !== "live_talk") return;
+    const timer = window.setInterval(() => setElapsed(Math.floor((Date.now() - startedAt.current) / 1000)), 500);
+    return () => window.clearInterval(timer);
+  }, [stage]);
+
   /** The assistant is away: say so, end its call if one was opened, and back to the menu. */
   const aiDown = useCallback(async () => {
     stopAi();
@@ -367,9 +425,9 @@ export default function CallSheet({
     go("down");
     if (await speak(["ai_down"])) {
       go("menu");
-      void speak(["opt_ai", "opt_voicemail"]);
+      void speak(menuIds());
     }
-  }, [stopAi, endCall, go, speak]);
+  }, [stopAi, endCall, go, speak, menuIds]);
 
   /** The assistant's call is over: the server is told, and the visitor is thanked. */
   const endAiCall = useCallback(() => {
@@ -386,6 +444,8 @@ export default function CallSheet({
     connected.current = false;
     afterCall.current = false;
     cardName.current = null;
+    said.current = [];
+    transferring.current = "no";
     setMuted(false);
     setMode("listening");
     go("ai_wait");
@@ -453,6 +513,13 @@ export default function CallSheet({
                 body: JSON.stringify({ reason: String(params?.reason ?? "").slice(0, 300) }),
               });
               const j = (await res.json().catch(() => null)) as { ok?: unknown; reason?: unknown } | null;
+              if (j?.ok === true && !closed.current) {
+                // he can take it: the agent says its line, then the sheet rings him
+                transferring.current = "asked";
+                transferSpoke.current = false;
+                window.clearTimeout(transferTimer.current);
+                transferTimer.current = window.setTimeout(() => act.current.transfer(), TRANSFER_WAIT_MS);
+              }
               return JSON.stringify(j && typeof j.ok === "boolean" ? j : { ok: false, reason: "busy" });
             } catch {
               return JSON.stringify({ ok: false, reason: "busy" });
@@ -464,11 +531,21 @@ export default function CallSheet({
           if (!closed.current) go("ai");
         },
         onMessage: ({ message, role }) => {
-          if (role === "agent" && message && !closed.current) setLine(message);
+          if (!message) return;
+          said.current = [...said.current, `${role === "agent" ? "المساعد" : "الزائر"}: ${message}`].slice(-SAID_MAX);
+          if (role === "agent" && !closed.current) setLine(message);
         },
-        onModeChange: ({ mode: m }) => setMode(m === "speaking" ? "speaking" : "listening"),
+        onModeChange: ({ mode: m }) => {
+          setMode(m === "speaking" ? "speaking" : "listening");
+          // the hand-over waits for the agent's last line to end
+          if (transferring.current !== "asked") return;
+          if (m === "speaking") transferSpoke.current = true;
+          else if (transferSpoke.current) act.current.transfer();
+        },
         onDisconnect: (details) => {
           conv.current = null;
+          // handed over to Mohamed: the sheet already moved on
+          if (transferring.current === "done") return;
           const end = aiEnd(
             {
               closed: closed.current,
@@ -501,7 +578,19 @@ export default function CallSheet({
   }, [audio, hush, go, pathname, aiDown, endCall, endAiCall]);
 
   const choose = useCallback(
-    async (option: 1 | 3) => {
+    async (option: 1 | 2 | 3) => {
+      if (option === 2) {
+        hush();
+        liveContext.current = "";
+        // the assistant's card already gave the details: ring straight away
+        const w = cardName.current ? lastWho.current : null;
+        if (w) return void act.current.ring(w, "");
+        setErrs({});
+        setNote("");
+        go("live_card");
+        setLine("سيب اسمك ورقمك، ونرن على محمد.");
+        return;
+      }
       if (option === 3) {
         hush();
         go("card");
@@ -524,6 +613,7 @@ export default function CallSheet({
     const next = !muted;
     setMuted(next);
     conv.current?.setMicMuted(next);
+    live.current?.setMuted(next);
   }
 
   function hangUp() {
@@ -531,6 +621,157 @@ export default function CallSheet({
     if (!c) return void aiDown();
     void c.endSession().catch(() => {});
   }
+
+  /* ───── option 2: Mohamed live ───── */
+
+  /** The assistant's hand-over: its call ends, and Mohamed rings with what was said so far. */
+  function transferNow() {
+    if (transferring.current !== "asked") return;
+    transferring.current = "done";
+    window.clearTimeout(transferTimer.current);
+    const c = conv.current;
+    conv.current = null;
+    cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
+    if (c) void c.endSession().catch(() => {});
+    // the assistant's call ends here; its summary comes later
+    endCall();
+    const context = said.current.join("\n");
+    const w = cardName.current ? lastWho.current : null;
+    if (w) return void ringOwner(w, context);
+    liveContext.current = context;
+    setErrs({});
+    setNote("");
+    go("live_card");
+    setLine("سيب اسمك ورقمك، ونرن على محمد.");
+  }
+
+  /** Rings Mohamed: the mic first (his phone rings only for a caller who can talk), then the call. */
+  async function ringOwner(w: Who, context: string) {
+    hush();
+    setErrs({});
+    setNote("");
+    go("live_wait");
+    setLine("اسمح للمتصفح يستخدم المايك، ونرن على محمد.");
+    let mic: MediaStream;
+    try {
+      if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === "undefined") throw new Error("no WebRTC");
+      mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch {
+      if (closed.current) return;
+      go("mic_denied");
+      setLine(DENIED);
+      return;
+    }
+    const dropMic = () => mic.getTracks().forEach((t) => t.stop());
+    if (closed.current) return dropMic();
+    setLine("بنرن على محمد…");
+
+    let status = 0;
+    let got: { available?: unknown; token?: unknown; iceServers?: unknown; error?: unknown } = {};
+    try {
+      const res = await fetch("/api/call/live", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name: w.name, phone: w.phone, email: w.email, page: pathname, website: w.website, context }),
+      });
+      status = res.status;
+      got = (await res.json().catch(() => ({}))) ?? {};
+    } catch {
+      status = 0;
+    }
+    const callToken = typeof got.token === "string" ? got.token : null;
+    if (closed.current) {
+      // closed while it was ringing: the call ends as a missed call now
+      dropMic();
+      if (callToken) beacon(callToken);
+      return;
+    }
+    if (status === 400 || status === 429) {
+      dropMic();
+      go("live_card");
+      if (status === 429) setNote(TOO_MANY);
+      else setErrs(got.error === "email" ? { email: EMAIL_ERR } : { phone: PHONE_ERR });
+      return;
+    }
+    if (got.available !== true || !callToken) {
+      dropMic();
+      return void ownerBusy(callToken);
+    }
+    token.current = callToken;
+    sent.current = false;
+    setMuted(false);
+    go("live_ring");
+    ringing.current = ringTone(audio);
+    live.current = startLiveCall({
+      token: callToken,
+      iceServers: Array.isArray(got.iceServers) ? (got.iceServers as RTCIceServer[]) : [],
+      mic,
+      onEvent: onLive,
+    });
+  }
+
+  function onLive(e: LiveEvent) {
+    if (closed.current) return;
+    if (e.type === "answered") {
+      ringing.current?.();
+      ringing.current = null;
+      startedAt.current = e.at;
+      setElapsed(0);
+      go("live_talk");
+      setLine("محمد ردّ… ثانية ونوصّلك.");
+      return;
+    }
+    if (e.type === "talking") return setLine("انت مع محمد دلوقتي.");
+    stopLive();
+    if (e.type === "busy") return void ownerBusy(token.current);
+    // over (or broken): the server is told, if it doesn't know yet
+    endCall();
+    if (e.type === "failed") return fail();
+    go("live_done");
+    setLine(e.reason === "cap" ? "خلصت النص ساعة. شكراً إنك كلّمتنا." : "شكراً إنك كلّمتنا.");
+  }
+
+  /**
+   * Mohamed can't answer: a voice message after the beep, on the same call. With no call (the ring
+   * never started), the voice-message card, filled in already.
+   */
+  async function ownerBusy(t: string | null) {
+    stopLive();
+    if (!t) {
+      go("card");
+      setLine("محمد مش فاضي دلوقتي. كمّل وسجّل رسالتك، وهيرجعلك.");
+      return;
+    }
+    token.current = t;
+    go("mic");
+    if (!(await speak(["owner_busy"])) || closed.current) return;
+    await openMic(false);
+  }
+
+  /** «اقفل» while it rings or during the call. */
+  function hangUpLive() {
+    const wasRinging = stageRef.current === "live_ring";
+    stopLive();
+    endCall();
+    go("live_done");
+    setLine(wasRinging ? "اتقفلت قبل ما محمد يرد. تقدر تسيب رسالة صوتية." : "شكراً إنك كلّمتنا.");
+  }
+
+  function submitLiveCard(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    // a fresh tap: wake the sound before anything is awaited (iPhone)
+    void audio?.resume().catch(() => {});
+    const w = readCard(e.currentTarget);
+    if (!w) return;
+    const context = liveContext.current;
+    liveContext.current = "";
+    void ringOwner(w, context);
+  }
+
+  // the memoised callbacks (the assistant's tools, the menu) reach these through act
+  useEffect(() => {
+    act.current = { transfer: transferNow, ring: (w, context) => void ringOwner(w, context) };
+  });
 
   function startRecording() {
     const s = stream.current;
@@ -629,7 +870,10 @@ export default function CallSheet({
     } catch {
       /* private mode */
     }
-    return { name, phone: phone.phone, email, website: String(data.get("website") || "") };
+    const w = { name, phone: phone.phone, email, website: String(data.get("website") || "") };
+    lastWho.current = w;
+    setWho({ name, phone: phone.phone, email });
+    return w;
   }
 
   /** The assistant's card: saved on the call (the lead is made there), then the agent goes on. */
@@ -759,7 +1003,7 @@ export default function CallSheet({
     window.dispatchEvent(new CustomEvent("ask:open"));
   }
 
-  /* Esc, keeping Tab inside, and 1 and 3 in the menu (also on an Arabic keyboard) */
+  /* Esc, keeping Tab inside, and 1, 2 and 3 in the menu (also on an Arabic keyboard) */
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -787,6 +1031,9 @@ export default function CallSheet({
       if (e.code === "Digit1" || e.code === "Numpad1" || e.key === "1" || e.key === "١") {
         e.preventDefault();
         void choose(1);
+      } else if (ownerRef.current && stageRef.current === "menu" && (e.code === "Digit2" || e.code === "Numpad2" || e.key === "2" || e.key === "٢")) {
+        e.preventDefault();
+        void choose(2);
       } else if (e.code === "Digit3" || e.code === "Numpad3" || e.key === "3" || e.key === "٣") {
         e.preventDefault();
         void choose(3);
@@ -852,6 +1099,15 @@ export default function CallSheet({
                   </span>
                 </button>
               )}
+              {stage === "menu" && ownerOn && (
+                <button type="button" className="cs-opt" onClick={() => void choose(2)}>
+                  <kbd>2</kbd>
+                  <span>
+                    كلّم محمد بنفسه
+                    <small>مكالمة صوت من المتصفح، لو فاضي دلوقتي</small>
+                  </span>
+                </button>
+              )}
               <button type="button" className="cs-opt" onClick={() => void choose(3)}>
                 <kbd>3</kbd>
                 <span>
@@ -865,6 +1121,52 @@ export default function CallSheet({
 
           {stage === "card" && (
             <CardForm onSubmit={submitCard} submitLabel="كمّل وسجّل رسالتك" who={who} errs={errs} note={note} busy={busy} />
+          )}
+
+          {stage === "live_card" && (
+            <CardForm onSubmit={submitLiveCard} submitLabel="رن على محمد" who={who} errs={errs} note={note} busy={busy} />
+          )}
+
+          {stage === "live_wait" && <div className="cs-wait" aria-hidden="true" />}
+
+          {stage === "live_ring" && (
+            <div className="cs-ai">
+              <p className="cs-mode" data-mode="speaking">
+                <i aria-hidden="true" />
+                بيرن…
+              </p>
+              <div className="cs-row">
+                <button type="button" className="cs-go cs-hang" onClick={hangUpLive}>
+                  اقفل
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === "live_talk" && (
+            <div className="cs-ai">
+              <p className="cs-clock">
+                <i aria-hidden="true" />
+                <span>{clock(elapsed)}</span>
+              </p>
+              <div className="cs-row">
+                <button type="button" className="cs-ghost" aria-pressed={muted} onClick={toggleMute}>
+                  {muted ? "افتح المايك" : "اقفل المايك"}
+                </button>
+                <button type="button" className="cs-go cs-hang" onClick={hangUpLive}>
+                  اقفل المكالمة
+                </button>
+              </div>
+            </div>
+          )}
+
+          {stage === "live_done" && (
+            <div className="cs-row">
+              <button type="button" className="cs-go" onClick={() => void choose(3)}>
+                سيب رسالة صوتية
+              </button>
+              {closeBtn}
+            </div>
           )}
 
           {stage === "ai_wait" && <div className="cs-wait" aria-hidden="true" />}
