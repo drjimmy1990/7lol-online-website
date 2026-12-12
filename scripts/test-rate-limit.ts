@@ -17,6 +17,11 @@ const flood = rateLimiter({ windowMs: MIN, perIp: 100, overall: 3 });
 for (let i = 0; i < 3; i++) assert.equal(flood(`10.0.0.${i}`, t0), false);
 assert.equal(flood("10.0.0.9", t0), true, "the overall cap stops a flood from many addresses");
 
+// «كلّمنا» start: 10 per address and 60 from everyone, so switching addresses can't flood Mohamed
+const callStart = rateLimiter({ windowMs: 10 * MIN, perIp: 10, overall: 60 });
+for (let i = 0; i < 60; i++) assert.equal(callStart(`20.0.${i >> 8}.${i & 255}`, t0 + i), false);
+assert.equal(callStart("20.1.0.0", t0 + 61), true, "the 61st start from a 61st address is limited");
+
 const req = (h: Record<string, string>) => new Request("http://x/", { headers: h });
 assert.equal(clientIp(req({ "x-real-ip": "9.9.9.9", "x-forwarded-for": "1.1.1.1, 8.8.8.8" })), "9.9.9.9");
 assert.equal(clientIp(req({ "x-forwarded-for": "1.1.1.1, 8.8.8.8" })), "8.8.8.8", "the proxy's entry, not the client's");

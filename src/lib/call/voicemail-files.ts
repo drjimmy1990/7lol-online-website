@@ -16,6 +16,8 @@ export type AudioKind = "webm" | "ogg" | "mp4";
 const MIME: Record<string, AudioKind> = { "audio/webm": "webm", "audio/ogg": "ogg", "audio/mp4": "mp4" };
 const REL_RE = /^calls\/voicemail\/\d{4}\/\d{2}\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(webm|ogg|mp4)$/;
 
+// the paths below are built at run time and checked by resolve(); turbopackIgnore keeps the build
+// from tracing the whole project because of them
 const dataDir = () => path.join(process.cwd(), "data");
 const startsWith = (head: Uint8Array, at: number, sig: number[]) => sig.every((b, i) => head[at + i] === b);
 
@@ -43,8 +45,8 @@ export async function saveVoicemail(callId: string, bytes: Uint8Array, kind: Aud
   const rel = `calls/voicemail/${yyyy}/${mm}/${callId.toLowerCase()}.${kind}`;
   const full = resolve(rel);
   if (!full) throw new Error("bad recording path");
-  await fs.mkdir(path.dirname(full), { recursive: true });
-  await fs.writeFile(full, bytes, { flag: "wx" });
+  await fs.mkdir(/*turbopackIgnore: true*/ path.dirname(full), { recursive: true });
+  await fs.writeFile(/*turbopackIgnore: true*/ full, bytes, { flag: "wx" });
   return rel;
 }
 
@@ -52,9 +54,9 @@ export async function openVoicemail(relPath: string): Promise<{ stream: Readable
   const full = resolve(relPath);
   if (!full) return null;
   try {
-    const stat = await fs.stat(full);
+    const stat = await fs.stat(/*turbopackIgnore: true*/ full);
     if (!stat.isFile()) return null;
-    const stream = Readable.toWeb(createReadStream(full)) as ReadableStream<Uint8Array>;
+    const stream = Readable.toWeb(createReadStream(/*turbopackIgnore: true*/ full)) as ReadableStream<Uint8Array>;
     return { stream, size: stat.size };
   } catch {
     return null;
@@ -64,5 +66,5 @@ export async function openVoicemail(relPath: string): Promise<{ stream: Readable
 export async function deleteVoicemail(relPath: string): Promise<void> {
   const full = resolve(relPath);
   if (!full) return;
-  await fs.rm(full, { force: true });
+  await fs.rm(/*turbopackIgnore: true*/ full, { force: true });
 }
