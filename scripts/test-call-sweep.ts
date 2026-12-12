@@ -27,7 +27,8 @@ async function main() {
   assert.equal((await store.findCall(call.id))?.status, "started", "a fresh call stays open");
 
   // 2. half an hour on and nobody finished it (the tab was killed, the beacon lost): a missed call
-  const later = new Date(Date.now() + STALE_MS + 1000);
+  // a minute of slack: the database stamps created_at with its own clock, which can run ahead
+  const later = new Date(Date.now() + STALE_MS + 60_000);
   assert.ok(STALE_MS >= 30 * 60 * 1000, "long enough for someone sitting on the review screen");
   await sweepStaleCalls(later);
   const swept = await store.findCall(call.id);
