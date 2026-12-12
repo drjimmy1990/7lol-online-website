@@ -177,6 +177,8 @@ export const calls = pgTable(
     aiTopic: text("ai_topic"),
     aiSummary: text("ai_summary"),
     aiTranscript: text("ai_transcript"),
+    heardName: text("heard_name").notNull().default(""),
+    heardContact: text("heard_contact").notNull().default(""),
     voicemailPath: text("voicemail_path"),
     voicemailMime: text("voicemail_mime"),
     voicemailSeconds: integer("voicemail_seconds"),

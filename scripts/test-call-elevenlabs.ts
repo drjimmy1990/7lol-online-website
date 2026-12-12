@@ -115,6 +115,53 @@ async function main() {
   assert.equal(c.seconds, 95);
   assert.equal(c.transcript, "المساعد: أهلاً، أنا المساعد الآلي بتاع حلول أونلاين.\nالزائر: عايز سيستم حجوزات لصالون", "one line a turn, empty turns left out");
 
+  assert.equal(c.heardName, "", "no name said");
+  assert.equal(c.heardPhone, "", "no number said");
+
+  // the Arabic summary wins over ElevenLabs' own (English) one; the name and number said on the call
+  conversations.conv_ar = {
+    status: 200,
+    body: done("conv_ar", {
+      analysis: {
+        transcript_summary: "The user wants a booking system.",
+        data_collection_results: {
+          summary_ar: { value: "  منى عايزة سيستم حجوزات لصالونها.  " },
+          caller_name: { value: " منى " },
+          caller_phone: { value: "0101 234 5678" },
+        },
+      },
+    }),
+  };
+  const ar = await el.fetchConversation("conv_ar");
+  assert.equal(ar?.summary, "منى عايزة سيستم حجوزات لصالونها.", "the Arabic summary, trimmed");
+  assert.equal(ar?.heardName, "منى");
+  assert.equal(ar?.heardPhone, "0101 234 5678", "as said: the summary step checks it");
+  // an empty Arabic summary falls back; placeholders for "nothing said" are nothing
+  conversations.conv_none = {
+    status: 200,
+    body: done("conv_none", {
+      analysis: {
+        transcript_summary: "The user asked about prices.",
+        data_collection_results: {
+          summary_ar: { value: "" },
+          caller_name: { value: "null" },
+          caller_phone: { value: "غير معروف" },
+        },
+      },
+    }),
+  };
+  const none = await el.fetchConversation("conv_none");
+  assert.equal(none?.summary, "The user asked about prices.", "no Arabic summary: ElevenLabs' own");
+  assert.equal(none?.heardName, "", "\"null\" is no name");
+  assert.equal(none?.heardPhone, "", "\"غير معروف\" is no number");
+  conversations.conv_long = {
+    status: 200,
+    body: done("conv_long", { analysis: { data_collection_results: { caller_name: { value: "م".repeat(300) }, caller_phone: { value: 1234 } } } }),
+  };
+  const lng = await el.fetchConversation("conv_long");
+  assert.equal(lng?.heardName.length, 80, "a name is cut to 80");
+  assert.equal(lng?.heardPhone, "", "a number that isn't text is dropped");
+
   // a failed one is ready too; one still being analysed isn't
   conversations.conv_failed = { status: 200, body: { ...done("conv_failed"), status: "failed", analysis: null } };
   const f = await el.fetchConversation("conv_failed");

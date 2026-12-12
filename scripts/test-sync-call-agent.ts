@@ -128,9 +128,13 @@ async function main() {
   assert.equal(ps.privacy.record_voice, false, "the call's audio isn't kept");
   assert.equal(ps.privacy.retention_days, 30);
   assert.equal(ps.privacy.zero_retention_mode, false, "the summary must stay readable");
-  assert.deepEqual(Object.keys(ps.data_collection).sort(), ["project_summary", "topic"]);
+  assert.deepEqual(Object.keys(ps.data_collection).sort(), ["caller_name", "caller_phone", "project_summary", "summary_ar", "topic"]);
   assert.deepEqual(ps.data_collection.topic.enum, ["project", "question", "other"]);
-  assert.equal(ps.data_collection.project_summary.type, "string");
+  for (const k of ["project_summary", "summary_ar", "caller_name", "caller_phone"]) {
+    assert.equal(ps.data_collection[k].type, "string", `${k} is text`);
+    assert.ok(ps.data_collection[k].description.length > 20, `${k} says what to fill`);
+  }
+  assert.match(ps.data_collection.summary_ar.description, /بالعربي/, "the summary is asked for in Arabic");
 
   assert.equal(cc.conversation.max_duration_seconds, 240);
   assert.equal(cc.tts.voice_id, VOICE);
@@ -145,6 +149,7 @@ async function main() {
   assert.ok(!text.includes("{{"), "nothing in it can be filled from the browser");
   assert.match(cc.agent.first_message, /مساعد آلي|المساعد الآلي/, "the first line says it's an automated assistant");
   assert.match(cc.agent.prompt.prompt, /محمد/);
+  assert.match(cc.agent.prompt.prompt, /اسمك إيه/, "it asks the visitor's name, so the call shows who it was");
   assert.ok(!/\d[\d,.]*\s*(ريال|جنيه|درهم|\$)/.test(cc.agent.prompt.prompt), "no prices in the instructions");
   assert.match(cc.agent.prompt.prompt, /صالون بيحجز لوحده/, "the projects are in it");
 

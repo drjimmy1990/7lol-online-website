@@ -86,9 +86,18 @@ export interface AiConversation {
   /** one line a turn, «المساعد: …» or «الزائر: …» */
   transcript: string;
   seconds: number | null;
+  /** the name and number the visitor said, as the analysis wrote them; "" when none */
+  heardName: string;
+  heardPhone: string;
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+// what the analysis writes when nothing was said
+const NOTHING = new Set(["null", "none", "n/a", "na", "unknown", "-", "غير معروف", "مش معروف", "لا يوجد", "مفيش", "لم يذكر", "مقالش"]);
+const said = (v: unknown, max: number) => {
+  const s = str(v);
+  return NOTHING.has(s.toLowerCase()) ? "" : s.slice(0, max);
+};
 
 function transcriptText(items: unknown): string {
   if (!Array.isArray(items)) return "";
@@ -121,10 +130,13 @@ export async function fetchConversation(id: string): Promise<AiConversation | nu
   const secs = b.metadata?.call_duration_secs;
   return {
     ready: b.status === "done" || b.status === "failed",
-    summary: str(b.analysis?.transcript_summary).slice(0, 1500),
+    // ours, asked for in Arabic; ElevenLabs' own summary comes in English
+    summary: (str(results?.summary_ar?.value) || str(b.analysis?.transcript_summary)).slice(0, 1500),
     topic: (TOPICS as readonly string[]).includes(topic) ? (topic as AiTopic) : null,
     projectSummary: str(results?.project_summary?.value).slice(0, 400),
     transcript: transcriptText(b.transcript),
     seconds: typeof secs === "number" && Number.isFinite(secs) ? Math.max(0, Math.round(secs)) : null,
+    heardName: said(results?.caller_name?.value, 80),
+    heardPhone: said(results?.caller_phone?.value, 40),
   };
 }

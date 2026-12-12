@@ -261,6 +261,8 @@ export default function CallSheet({
   const live = useRef<LiveCall | null>(null);
   const ringing = useRef<(() => void) | null>(null);
   const liveContext = useRef("");
+  // the assistant call a hand-over comes from: its row gets the name and number typed to ring him
+  const liveFrom = useRef<string | null>(null);
   // the last card's details, for a call that needs them again
   const lastWho = useRef<Who | null>(null);
   // the plain functions the memoised callbacks call, kept current
@@ -585,6 +587,7 @@ export default function CallSheet({
       if (option === 2) {
         hush();
         liveContext.current = "";
+        liveFrom.current = null;
         // the assistant's card already gave the details: ring straight away
         const w = cardName.current ? lastWho.current : null;
         if (w) return void act.current.ring(w, "");
@@ -637,11 +640,13 @@ export default function CallSheet({
     cardAnswer.current?.(JSON.stringify({ status: "skipped" }));
     if (c) void c.endSession().catch(() => {});
     // the assistant's call ends here; its summary comes later
+    const from = token.current;
     endCall();
     const context = said.current.join("\n").slice(-CONTEXT_MAX);
     const w = cardName.current ? lastWho.current : null;
-    if (w) return void ringOwner(w, context);
+    if (w) return void ringOwner(w, context, from);
     liveContext.current = context;
+    liveFrom.current = from;
     setErrs({});
     setNote("");
     go("live_card");
@@ -649,7 +654,7 @@ export default function CallSheet({
   }
 
   /** Rings Mohamed: the mic first (his phone rings only for a caller who can talk), then the call. */
-  async function ringOwner(w: Who, context: string) {
+  async function ringOwner(w: Who, context: string, from: string | null = null) {
     hush();
     setErrs({});
     setNote("");
@@ -675,7 +680,15 @@ export default function CallSheet({
       const res = await fetch("/api/call/live", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: w.name, phone: w.phone, email: w.email, page: pathname, website: w.website, context }),
+        body: JSON.stringify({
+          name: w.name,
+          phone: w.phone,
+          email: w.email,
+          page: pathname,
+          website: w.website,
+          context,
+          ...(from ? { assistantToken: from } : {}),
+        }),
       });
       status = res.status;
       got = (await res.json().catch(() => ({}))) ?? {};
@@ -769,8 +782,9 @@ export default function CallSheet({
     const w = readCard(e.currentTarget);
     if (!w) return;
     const context = liveContext.current;
+    const from = liveFrom.current;
     liveContext.current = "";
-    void ringOwner(w, context);
+    void ringOwner(w, context, from);
   }
 
   // the memoised callbacks (the assistant's tools, the menu) reach these through act

@@ -1,5 +1,6 @@
 import { appendLeadNotes } from "@/lib/cms/repository";
 import { errorLabel } from "@/lib/error-label";
+import { normalizePhone } from "@/lib/contact-format";
 import { fetchConversation } from "./elevenlabs";
 import { phone } from "./outcome";
 import { sendPush } from "./push";
@@ -37,11 +38,16 @@ export async function collectSummary(callId: string, now = Date.now()): Promise<
     }
 
     const summary = [conv.summary, conv.projectSummary ? `المشروع: ${conv.projectSummary}` : ""].filter(Boolean).join("\n");
+    // what the visitor said, kept apart from the card: a number that isn't one is left out
+    const heardPhone = conv.heardPhone ? normalizePhone(conv.heardPhone) : null;
+    const heardContact = heardPhone && "phone" in heardPhone ? heardPhone.phone : "";
     // "" means fetched and empty: it won't be asked again
     await updateCall(call.id, {
       aiSummary: summary,
       aiTopic: conv.topic,
       aiTranscript: conv.transcript || null,
+      heardName: conv.heardName,
+      heardContact,
       ...(conv.seconds !== null ? { durationSeconds: conv.seconds } : {}),
     });
     if (!summary) return "saved";
@@ -51,7 +57,8 @@ export async function collectSummary(callId: string, now = Date.now()): Promise<
       await appendLeadNotes(call.leadId, `ملخص المساعد${topic}: ${summary}`);
     }
     if (phone("summary")) {
-      const who = call.name ? `${call.name}: ` : "";
+      const name = call.name || conv.heardName;
+      const who = name ? `${name}: ` : "";
       void sendPush({
         title: "ملخص من المساعد",
         body: `${who}${summary}`.slice(0, 120),

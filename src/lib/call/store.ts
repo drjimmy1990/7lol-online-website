@@ -41,6 +41,8 @@ function clean(patch: CallPatch): CallPatch {
   if (patch.aiTopic !== undefined) out.aiTopic = textOrNull(patch.aiTopic, MAX.topic);
   if (patch.aiSummary !== undefined) out.aiSummary = textOrNull(patch.aiSummary, MAX.summary);
   if (patch.aiTranscript !== undefined) out.aiTranscript = textOrNull(patch.aiTranscript, MAX.transcript);
+  if (patch.heardName !== undefined) out.heardName = clip(patch.heardName, MAX.name);
+  if (patch.heardContact !== undefined) out.heardContact = clip(patch.heardContact, MAX.contact);
   if (patch.providerConversationId !== undefined) out.providerConversationId = textOrNull(patch.providerConversationId, MAX.summary);
   if (patch.answeredAt !== undefined) out.answeredAt = isoOrNull(patch.answeredAt);
   if (patch.durationSeconds !== undefined) out.durationSeconds = intOrNull(patch.durationSeconds);
@@ -71,6 +73,8 @@ function ensureCallTables(db: Db): Promise<void> {
           ai_topic text,
           ai_summary text,
           ai_transcript text,
+          heard_name text NOT NULL DEFAULT '',
+          heard_contact text NOT NULL DEFAULT '',
           voicemail_path text,
           voicemail_mime text,
           voicemail_seconds integer,
@@ -80,6 +84,9 @@ function ensureCallTables(db: Db): Promise<void> {
           duration_seconds integer
         )
       `);
+      // added after the table first shipped
+      await db.execute(sql`ALTER TABLE calls ADD COLUMN IF NOT EXISTS heard_name text NOT NULL DEFAULT ''`);
+      await db.execute(sql`ALTER TABLE calls ADD COLUMN IF NOT EXISTS heard_contact text NOT NULL DEFAULT ''`);
       await db.execute(sql`CREATE INDEX IF NOT EXISTS calls_created_idx ON calls (created_at)`);
       await db.execute(
         sql`CREATE UNIQUE INDEX IF NOT EXISTS calls_provider_conv_idx ON calls (provider_conversation_id) WHERE provider_conversation_id IS NOT NULL`,
@@ -129,6 +136,8 @@ function fromRow(r: typeof calls.$inferSelect): Call {
     aiTopic: r.aiTopic,
     aiSummary: r.aiSummary,
     aiTranscript: r.aiTranscript,
+    heardName: r.heardName,
+    heardContact: r.heardContact,
     voicemailPath: r.voicemailPath,
     voicemailMime: r.voicemailMime,
     voicemailSeconds: r.voicemailSeconds,
@@ -190,7 +199,8 @@ function withLocal<T>(fn: (d: LocalData) => T, write = false): Promise<T> {
 function pub(c: LocalCall): Call {
   const { tokenHash: _hash, ...call } = c;
   void _hash;
-  return call;
+  // a record saved before these fields existed
+  return { ...call, heardName: call.heardName ?? "", heardContact: call.heardContact ?? "" };
 }
 
 /* ───────────── calls ───────────── */
@@ -229,6 +239,8 @@ export async function createCall(input: {
     aiTopic: null,
     aiSummary: null,
     aiTranscript: null,
+    heardName: "",
+    heardContact: "",
     voicemailPath: null,
     voicemailMime: null,
     voicemailSeconds: null,

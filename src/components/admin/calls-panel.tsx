@@ -77,7 +77,11 @@ export function CallsPanel({
       ) : (
         <ul className="space-y-3">
           {calls.map((call) => {
-            const digits = call.contact.replace(/\D/g, "");
+            // no card: the name and number the visitor said to the assistant, marked as such
+            const heard = !call.name && !call.contact && Boolean(call.heardName || call.heardContact);
+            const name = call.name || call.heardName;
+            const contact = call.contact || call.heardContact;
+            const digits = contact.replace(/\D/g, "");
             const seconds = call.voicemailSeconds ?? call.durationSeconds;
             return (
               <li
@@ -101,9 +105,14 @@ export function CallsPanel({
                   >
                     {call.status}
                   </span>
-                  <bdi dir="rtl" className="text-sm font-semibold text-foreground">
-                    {call.name}
-                  </bdi>
+                  {name ? (
+                    <bdi dir="rtl" className="text-sm font-semibold text-foreground">
+                      {name}
+                    </bdi>
+                  ) : (
+                    call.kind === "ai" &&
+                    call.status !== "started" && <span className="text-sm text-muted-foreground">No name given</span>
+                  )}
                   {digits && (
                     <a
                       href={`https://wa.me/${digits}`}
@@ -113,8 +122,16 @@ export function CallsPanel({
                       className="inline-flex items-center gap-1 font-mono text-xs text-primary hover:underline"
                     >
                       <MessageSquare className="size-3.5 text-emerald-accent" />
-                      {call.contact}
+                      {contact}
                     </a>
+                  )}
+                  {heard && (
+                    <span
+                      className="rounded border border-amber-500/40 px-1.5 py-0.5 text-[10px] text-amber-600 dark:text-amber-400"
+                      title="The visitor said this to the assistant; they didn't type it. Check it before you rely on it."
+                    >
+                      said on the call
+                    </span>
                   )}
                   {call.email && (
                     <a href={`mailto:${call.email}`} dir="ltr" className="font-mono text-xs text-muted-foreground hover:underline">

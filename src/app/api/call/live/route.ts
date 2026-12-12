@@ -4,7 +4,7 @@ import { hub, ownerAvailable } from "@/lib/call/live";
 import { ringSeconds } from "@/lib/call/live-hub";
 import { phone as pushAllowed } from "@/lib/call/outcome";
 import { sendPush } from "@/lib/call/push";
-import { createCall, finishCall, getCallSettings, updateCall } from "@/lib/call/store";
+import { createCall, findCallByToken, finishCall, getCallSettings, setCallContact, updateCall } from "@/lib/call/store";
 import { sweepNowAndThen } from "@/lib/call/sweep";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import { errorLabel } from "@/lib/error-label";
@@ -17,6 +17,8 @@ import { readJsonBody } from "@/lib/request-body";
  * token that comes back is for this call only: its stream, its signaling, and a voice message if
  * he can't answer. Not available: `{available:false}`, and the caller leaves a voice message.
  * The relay's credentials come on the call's stream once he answers, never with the ring.
+ * From the assistant's hand-over, the assistant call's own token comes too: the name and number typed
+ * here are put on that call as well, so its row says who it was.
  */
 export const dynamic = "force-dynamic";
 
@@ -33,7 +35,12 @@ const schema = z.object({
   website: z.string().max(200).optional(),
   // any length (the body is capped at 16 KB): only the last part is kept
   context: z.string().optional(),
+  // the assistant call this rings from, when it's the assistant's hand-over
+  assistantToken: z.string().max(64).optional(),
 });
+
+// the hand-over comes right after the assistant's call ends
+const HANDOVER_MS = 10 * 60 * 1000;
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: NO_STORE });
 const NOT_NOW = { available: false };
@@ -67,6 +74,7 @@ export async function POST(request: Request) {
     if (!(await ownerAvailable())) return json(NOT_NOW);
     const { call, token } = await createCall({ kind: "live", page: page || "/", name, contact: phone.phone, email });
     await updateCall(call.id, { status: "ringing", ...(context ? { aiTranscript: context } : {}) });
+    await nameAssistantCall(parsed.data.assistantToken, { name, contact: phone.phone, email });
     // the check and the ring happen together in the hub: a second caller who got this far loses
     if (!hub().ring({ id: call.id, name, contact: phone.phone, email, context })) {
       await finishCall(call.id, ["ringing"], "unavailable");
@@ -85,5 +93,19 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("[calls] could not start a live call:", errorLabel(err));
     return json({ error: "server" }, 500);
+  }
+}
+
+/**
+ * The assistant call this hand-over came from gets the caller's name and number, if it has none yet
+ * (no lead: the live call makes it). Only the visitor holds that token. Never stops the ring.
+ */
+async function nameAssistantCall(token: string | undefined, who: { name: string; contact: string; email: string }) {
+  if (!token) return;
+  try {
+    const ai = await findCallByToken(token.trim());
+    if (ai?.kind === "ai") await setCallContact(ai.id, who, { endedSince: new Date(Date.now() - HANDOVER_MS) });
+  } catch (err) {
+    console.error("[calls] could not name the assistant call:", errorLabel(err));
   }
 }

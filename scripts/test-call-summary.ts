@@ -92,6 +92,44 @@ async function main() {
   assert.equal((await store.findCall(fresh.id))?.aiSummary, "عايز موقع لمطعم", "the newest one is fetched first");
   assert.ok(asked <= 5, "at most 5 a pass");
 
+  // 5. no card: the name and number said on the call are kept apart from the card's, and make no lead;
+  //    the Arabic summary and the transcript are kept
+  const d = await open("conv_said");
+  await store.finishCall(d.id, ["started"], "completed");
+  convs.set("conv_said", {
+    ...conv("done"),
+    analysis: {
+      transcript_summary: "The caller wants a website.",
+      data_collection_results: {
+        topic: { value: "project" },
+        summary_ar: { value: "كريم عايز موقع لمطعمه." },
+        caller_name: { value: "كريم" },
+        caller_phone: { value: "0101 234 5678" },
+      },
+    },
+  });
+  assert.equal(await collectSummary(d.id), "saved");
+  const said = await store.findCall(d.id);
+  assert.equal(said?.aiSummary, "كريم عايز موقع لمطعمه.", "the Arabic summary");
+  assert.equal(said?.heardName, "كريم");
+  assert.equal(said?.heardContact, "+201012345678", "the number said, as a WhatsApp number");
+  assert.equal(said?.name, "", "the card's name stays empty");
+  assert.equal(said?.contact, "", "the card's number stays empty");
+  assert.equal(said?.leadId, null, "what was said makes no lead");
+  assert.equal(said?.aiTranscript, "الزائر: عايز موقع", "the transcript is kept");
+
+  // a number that isn't one is left out; the name stays
+  const e = await open("conv_badnum");
+  await store.finishCall(e.id, ["started"], "completed");
+  convs.set("conv_badnum", {
+    ...conv("done"),
+    analysis: { transcript_summary: "x", data_collection_results: { caller_name: { value: "سارة" }, caller_phone: { value: "123" } } },
+  });
+  await collectSummary(e.id);
+  const bad = await store.findCall(e.id);
+  assert.equal(bad?.heardName, "سارة");
+  assert.equal(bad?.heardContact, "", "not a phone number: left out");
+
   console.log("call summary: all checks passed");
   fake.close();
   process.exit(0);

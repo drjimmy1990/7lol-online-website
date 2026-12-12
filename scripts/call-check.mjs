@@ -679,10 +679,31 @@ async function main() {
   const ai30 = await ai("198.51.100.26");
   assert.equal(ai30.body.available, true, "the assistant is still on");
   assert.deepEqual((await post("/api/call/transfer", {}, { "x-call-token": ai30.body.token })).body, { ok: true }, "available");
-  const live30 = await live(phone(), {}, "198.51.100.27");
+  // the hand-over rings with the assistant call's token: the name and number typed for it land on
+  // the assistant's row too (no second lead: the live call makes one)
+  const p30 = phone();
+  const live30 = await live(p30, { assistantToken: ai30.body.token }, "198.51.100.27");
+  assert.equal(live30.body.available, true, "the hand-over rings");
+  const aiRow30 = (await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.kind === "ai" && c.contact === e164(p30));
+  assert.ok(aiRow30, "the assistant's row has the number typed for the hand-over");
+  assert.equal(aiRow30.name, "متصل لايف");
+  assert.equal(aiRow30.leadId, null, "no lead of its own");
   assert.deepEqual((await post("/api/call/transfer", {}, { "x-call-token": ai30.body.token })).body, { ok: false, reason: "busy" }, "in another call");
-  // 31. three rings per address an hour (answered busy or not)
-  for (let i = 0; i < 3; i++) assert.deepEqual((await live(phone(), {}, "198.51.100.28")).body, { available: false }, `busy ${i + 1}`);
+  // 31. three rings per address an hour (answered busy or not); a token that isn't an open assistant
+  //     call's changes nothing and doesn't stop the ring
+  const p31 = phone();
+  assert.deepEqual((await live(p31, { assistantToken: ai30.body.token }, "198.51.100.28")).body, { available: false }, "busy 1");
+  assert.equal(
+    (await admin("GET", "/api/admin/calls")).body.calls.filter((c) => c.kind === "ai" && c.contact === e164(p31)).length,
+    0,
+    "an assistant row that has a number keeps it",
+  );
+  for (let i = 1; i < 3; i++) {
+    const odd = i === 1 ? { assistantToken: "0".repeat(32) } : { assistantToken: 42 };
+    const r = await live(phone(), odd, "198.51.100.28");
+    assert.deepEqual(r.body, i === 1 ? { available: false } : { error: "invalid" }, `busy ${i + 1}`);
+  }
+  assert.deepEqual((await live(phone(), {}, "198.51.100.28")).body, { available: false }, "busy 3");
   assert.equal((await live(phone(), {}, "198.51.100.28")).status, 429, "the fourth in an hour");
   const ring30 = await desk.waitFor("ring", 4000, 8);
   assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: ring30.data.id })).status, 200);

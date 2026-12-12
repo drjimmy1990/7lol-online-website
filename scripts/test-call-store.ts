@@ -25,6 +25,15 @@ async function main() {
   assert.equal(call.leadId, null);
   assert.equal(call.voicemailPath, null);
   assert.equal(call.endedAt, null);
+  assert.equal(call.heardName, "", "nothing heard yet");
+  assert.equal(call.heardContact, "");
+
+  // what the assistant heard: kept, cut to size, and cleared with ""
+  const heard = await store.updateCall(call.id, { heardName: "س".repeat(120), heardContact: "+201011112222" });
+  assert.equal(heard?.heardName.length, 80, "a heard name is cut to 80");
+  assert.equal(heard?.heardContact, "+201011112222");
+  assert.equal((await store.findCall(call.id))?.heardContact, "+201011112222", "and read back");
+  await store.updateCall(call.id, { heardName: "", heardContact: "" });
 
   assert.equal((await store.findCallByToken(token))?.id, call.id, "found by its token");
   assert.equal(await store.findCallByToken("0".repeat(32)), null, "a wrong token finds nothing");
@@ -148,6 +157,19 @@ async function main() {
   await store.finishCall(live.call.id, ["unavailable"], "missed");
   assert.ok(!(await staleIds()).includes(live.call.id), "an ended one isn't");
   assert.ok(!(await staleIds()).includes(ai.id), "only live calls");
+
+  // a call saved before the heard fields existed reads them as empty
+  if (driver === "json") {
+    const file = path.join(process.cwd(), "data", "call-store.json");
+    const data = JSON.parse(fs.readFileSync(file, "utf8")) as { calls: Record<string, unknown>[] };
+    const before = data.calls.find((c) => c.id === old.id)!;
+    delete before.heardName;
+    delete before.heardContact;
+    fs.writeFileSync(file, JSON.stringify(data), "utf8");
+    const legacy = await store.findCall(old.id);
+    assert.equal(legacy?.heardName, "", "an old record: no heard name");
+    assert.equal(legacy?.heardContact, "", "and no heard number");
+  }
 
   console.log(`call store (${driver}): all checks passed`);
   process.exit(0);
