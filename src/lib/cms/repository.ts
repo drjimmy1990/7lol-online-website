@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, sql } from "drizzle-orm";
 import { getDb, isPostgresConfigured } from "@/db";
 import { ensureDbBootstrapped } from "@/db/bootstrap";
 import { leads, mediaAssets, posts, solutions } from "@/db/schema";
@@ -631,6 +631,23 @@ export async function createLead(
   store.leads.unshift(created);
   await writeLocalStore(store);
   return created;
+}
+
+/** Adds a paragraph to a lead's notes (the assistant's summary after the call). */
+export async function appendLeadNotes(id: string, text: string): Promise<void> {
+  const db = await getReadyDb();
+  if (db) {
+    await db
+      .update(leads)
+      .set({ notes: sql`CASE WHEN ${leads.notes} = '' THEN ${text} ELSE ${leads.notes} || ${"\n\n"} || ${text} END` })
+      .where(eq(leads.id, id));
+    return;
+  }
+  const store = await readLocalStore();
+  const lead = store.leads.find((l) => l.id === id);
+  if (!lead) return;
+  lead.notes = lead.notes ? `${lead.notes}\n\n${text}` : text;
+  await writeLocalStore(store);
 }
 
 export async function updateLeadStatus(id: string, status: LeadStatus): Promise<CmsLead | null> {

@@ -1,12 +1,15 @@
 import { recordOutcome } from "@/lib/call/outcome";
 import { findCallByToken, finishCall } from "@/lib/call/store";
+import { collectSummaryLater } from "@/lib/call/summary";
 import { clientIp, rateLimiter } from "@/lib/rate-limit";
 import { readBodyText } from "@/lib/request-body";
 
 /**
  * The caller closed the sheet or left the page. Sent with navigator.sendBeacon, so the body is
- * text/plain `{"token":"…"}` and nobody reads the answer. A call that was still open, with a
- * name and number but no recording, becomes a missed call that reaches Mohamed, once.
+ * text/plain `{"token":"…"}` and nobody reads the answer. A voice-message call that was still
+ * open, with a name and number but no recording, becomes a missed call that reaches Mohamed, once.
+ * An assistant call ends as completed (its card already made the lead), and its summary is
+ * fetched once ElevenLabs has it.
  */
 export const dynamic = "force-dynamic";
 
@@ -27,10 +30,14 @@ export async function POST(request: Request) {
   }
 
   const call = token ? await findCallByToken(token) : null;
-  // phase 1 only has voice messages; an open one with no recording is a missed call
+  // an open voice message with no recording is a missed call
   if (call && call.kind === "voicemail" && call.status === "started") {
     const missed = await finishCall(call.id, ["started"], "missed");
     if (missed) await recordOutcome(missed, "missed");
+  }
+  if (call && call.kind === "ai" && call.status === "started") {
+    const ended = await finishCall(call.id, ["started"], "completed");
+    if (ended) collectSummaryLater(ended.id);
   }
   return done();
 }

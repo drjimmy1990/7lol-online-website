@@ -13,20 +13,24 @@ import type { Call } from "./types";
  */
 
 // someone switching addresses could make many calls: past the budget the leads still land, but
-// his phone stays quiet
-const phone = pushBudget();
+// his phone stays quiet. One budget for every call notification, the summaries' too.
+export const phone = pushBudget();
+
+export type Outcome = "voicemail" | "missed" | "ai";
 
 const SITE = () => process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/$/, "") || "https://7lol.online";
 
-function notesFor(call: Call, outcome: "voicemail" | "missed"): string {
+function notesFor(call: Call, outcome: Outcome): string {
   const first =
     outcome === "voicemail"
       ? `رسالة صوتية (${call.voicemailSeconds ?? 0} ثانية). اسمعها من تاب Calls في الأدمن.`
-      : "مكالمة فايتة: ساب اسمه ورقمه ومابعتش رسالة.";
+      : outcome === "ai"
+        ? "مكالمة مع المساعد الذكي. الملخص هيتضاف هنا بعد المكالمة."
+        : "مكالمة فايتة: ساب اسمه ورقمه ومابعتش رسالة.";
   return [first, call.email ? `الإيميل: ${call.email}` : ""].filter(Boolean).join("\n\n");
 }
 
-export async function recordOutcome(call: Call, outcome: "voicemail" | "missed"): Promise<void> {
+export async function recordOutcome(call: Call, outcome: Outcome): Promise<void> {
   let leadId = call.leadId;
   try {
     if (!leadId && call.contact) {
@@ -50,11 +54,9 @@ export async function recordOutcome(call: Call, outcome: "voicemail" | "missed")
   const url = `/admin?tab=calls&call=${call.id}`;
   const tasks: Promise<unknown>[] = [];
   if (phone(outcome)) {
-    tasks.push(
-      outcome === "voicemail"
-        ? sendPush({ title: "رسالة صوتية جديدة", body: `${call.name} · ${call.voicemailSeconds ?? 0} ثانية`, url, tag: `call-${call.id}` })
-        : sendPush({ title: "مكالمة فايتة", body: `${call.name} · ${call.contact}`, url, tag: `call-${call.id}` }),
-    );
+    const title = outcome === "voicemail" ? "رسالة صوتية جديدة" : outcome === "ai" ? "حد ساب رقمه للمساعد" : "مكالمة فايتة";
+    const body = outcome === "voicemail" ? `${call.name} · ${call.voicemailSeconds ?? 0} ثانية` : `${call.name} · ${call.contact}`;
+    tasks.push(sendPush({ title, body, url, tag: `call-${call.id}` }));
   }
   tasks.push(
     notifyN8n(process.env.N8N_CALL_WEBHOOK_URL || process.env.N8N_LEAD_WEBHOOK_URL, {

@@ -1,0 +1,45 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { aiConfigured } from "@/lib/call/elevenlabs";
+import { getCallSettings, setCallSetting } from "@/lib/call/store";
+import { requireAdmin } from "@/lib/cms/auth";
+import { errorLabel } from "@/lib/error-label";
+import { readJsonBody } from "@/lib/request-body";
+
+/** The Calls tab's switches: the assistant on or off (and, from phase 3, Mohamed available). */
+export const dynamic = "force-dynamic";
+
+const NO_STORE = { "Cache-Control": "no-store" };
+const schema = z.object({ aiEnabled: z.boolean().optional() }).strict();
+
+async function current() {
+  const s = await getCallSettings();
+  return { aiEnabled: s.aiEnabled, ownerAvailable: s.ownerAvailable, aiConfigured: aiConfigured() };
+}
+
+export async function GET(request: Request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+  try {
+    return NextResponse.json(await current(), { headers: NO_STORE });
+  } catch (err) {
+    console.error("[calls] could not read the call settings:", errorLabel(err));
+    return NextResponse.json({ error: "server" }, { status: 500, headers: NO_STORE });
+  }
+}
+
+export async function POST(request: Request) {
+  const denied = await requireAdmin(request);
+  if (denied) return denied;
+  const read = await readJsonBody(request, 1024);
+  if (!read.ok) return NextResponse.json({ error: "bad_request" }, { status: read.status, headers: NO_STORE });
+  const parsed = schema.safeParse(read.value);
+  if (!parsed.success) return NextResponse.json({ error: "invalid" }, { status: 400, headers: NO_STORE });
+  try {
+    if (parsed.data.aiEnabled !== undefined) await setCallSetting("ai_enabled", parsed.data.aiEnabled);
+    return NextResponse.json(await current(), { headers: NO_STORE });
+  } catch (err) {
+    console.error("[calls] could not save the call settings:", errorLabel(err));
+    return NextResponse.json({ error: "server" }, { status: 500, headers: NO_STORE });
+  }
+}

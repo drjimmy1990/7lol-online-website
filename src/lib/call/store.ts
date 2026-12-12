@@ -362,6 +362,31 @@ export async function finishCall(id: string, from: CallStatus[], to: CallStatus,
   }, true);
 }
 
+/**
+ * The assistant's contact card on an open assistant call, only if it has none yet, in one step:
+ * two cards sent at once save one. Null when the call isn't an open assistant call or already has
+ * a number.
+ */
+export async function setCallContact(id: string, who: { name: string; contact: string; email: string }): Promise<Call | null> {
+  if (!isUuid(id)) return null;
+  const set = clean({ name: who.name, contact: who.contact, email: who.email });
+  const db = await readyDb();
+  if (db) {
+    const [row] = await db
+      .update(calls)
+      .set(pgSet(set))
+      .where(and(eq(calls.id, id), eq(calls.kind, "ai"), eq(calls.status, "started"), eq(calls.contact, "")))
+      .returning();
+    return row ? fromRow(row) : null;
+  }
+  return withLocal((d) => {
+    const c = d.calls.find((x) => x.id === id);
+    if (!c || c.kind !== "ai" || c.status !== "started" || c.contact !== "") return null;
+    Object.assign(c, set);
+    return pub(c);
+  }, true);
+}
+
 export async function updateCall(id: string, patch: CallPatch): Promise<Call | null> {
   if (!isUuid(id)) return null;
   const set = clean(patch);

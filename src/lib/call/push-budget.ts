@@ -3,7 +3,7 @@
  * call notification together at most 20 an hour. Past that the lead and the n8n event still
  * happen; only the phone stays quiet.
  */
-type Outcome = "voicemail" | "missed";
+type Outcome = "voicemail" | "missed" | "ai" | "summary";
 
 const HOUR = 60 * 60 * 1000;
 

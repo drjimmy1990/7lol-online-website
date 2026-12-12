@@ -5,6 +5,8 @@
 //     N8N_CALL_WEBHOOK_URL=http://127.0.0.1:59792/events
 //     N8N_WEBHOOK_SECRET=test-secret
 //     ADMIN_API_KEY, ADMIN_PASSWORD, SESSION_SECRET   (test values, made with openssl, never echoed)
+//     ELEVENLABS_API_BASE=http://127.0.0.1:59793  ELEVENLABS_API_KEY=test-el-key  ELEVENLABS_AGENT_ID=agent_check
+//     (the fake ElevenLabs below: no call leaves this machine)
 //   then: node scripts/call-check.mjs   with the same ADMIN_API_KEY in its environment
 //   CALL_BASE (default http://localhost:3014), CALL_DATA_DIR (default ./data: the site's data folder)
 import assert from "node:assert/strict";
@@ -45,6 +47,43 @@ const fake = http.createServer((req, res) => {
   });
 });
 
+/* ───────── the fake ElevenLabs ───────── */
+
+const AGENT = "agent_check";
+const elSeen = [];
+let elRefuse = false;
+let nextConv = 1;
+const convs = new Map(); // conversation id → what GET answers
+const elFake = http.createServer((req, res) => {
+  const url = new URL(req.url || "/", "http://x");
+  elSeen.push({ path: url.pathname, agent: url.searchParams.get("agent_id"), key: req.headers["xi-api-key"] });
+  const send = (status, body) => {
+    res.writeHead(status, { "Content-Type": "application/json" });
+    res.end(JSON.stringify(body));
+  };
+  if (url.pathname === "/v1/convai/conversation/token") {
+    if (elRefuse) return send(402, { detail: { status: "insufficient_credits" } });
+    const id = `conv_check_${nextConv++}`;
+    convs.set(id, {
+      agent_id: AGENT,
+      status: "done",
+      transcript: [
+        { role: "agent", message: "أهلاً، أنا المساعد الآلي بتاع حلول أونلاين.", time_in_call_secs: 0 },
+        { role: "user", message: "عايز سيستم حجوزات", time_in_call_secs: 3 },
+      ],
+      metadata: { call_duration_secs: 61 },
+      analysis: {
+        transcript_summary: `ملخص تجربة ${id}`,
+        data_collection_results: { topic: { value: "project" }, project_summary: { value: "حجوزات لصالون" } },
+      },
+    });
+    return send(200, { token: `lk_${id}`, conversation_id: id });
+  }
+  const m = /^\/v1\/convai\/conversations\/([^/]+)$/.exec(url.pathname);
+  if (m && convs.has(m[1])) return send(200, convs.get(m[1]));
+  send(404, { detail: { status: "not_found" } });
+});
+
 /* ───────── helpers ───────── */
 
 const phone = () => `010${String(crypto.randomInt(0, 1e8)).padStart(8, "0")}`;
@@ -82,6 +121,18 @@ async function end(token) {
   });
   return res.status;
 }
+
+async function post(p, body, headers = {}) {
+  const res = await fetch(`${BASE}${p}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...headers },
+    body: JSON.stringify(body),
+  });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+const ai = (ip, extra = {}) => post("/api/call/ai", { page: "/call-check", ...extra }, from(ip));
+const contact = (token, p, extra = {}, ip) =>
+  post("/api/call/contact", { name: "زائر المساعد", phone: p, email: "", ...extra }, { "x-call-token": token, ...from(ip) });
 
 async function leads() {
   const res = await fetch(`${BASE}/api/admin/leads`, { headers: { "x-api-key": KEY } });
@@ -124,6 +175,7 @@ function filesUnder(dir) {
 async function main() {
   assert.ok(KEY, "set ADMIN_API_KEY to the site's test key");
   await new Promise((r) => fake.listen(59792, "127.0.0.1", r));
+  await new Promise((r) => elFake.listen(59793, "127.0.0.1", r));
   const before = new Set(filesUnder(VOICEMAIL_DIR));
 
   // 1. a voice message in webm reaches the leads, n8n and the disk
@@ -287,9 +339,101 @@ async function main() {
   assert.deepEqual(fromMany, [...Array(15).fill(201), 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
   pass("14. voice messages from many addresses stop at 20 per 10 minutes");
 
+  // 15. the assistant is off until Mohamed turns it on: option 1 says so, and nothing is asked of ElevenLabs
+  const opts = await (await fetch(`${BASE}/api/call/options`)).json();
+  assert.deepEqual(opts, { ai: false, owner: false }, "both off");
+  for (let i = 0; i < 3; i++) assert.deepEqual((await ai("198.51.100.7")).body, { available: false }, "not available while off");
+  assert.equal(elSeen.length, 0, "no token asked for");
+  pass("15. the assistant is off by default: option 1 isn't available and ElevenLabs isn't called");
+
+  // 16. Mohamed turns it on from the Calls tab
+  assert.equal((await admin("POST", "/api/admin/calls/settings", { aiEnabled: true }, false)).status, 401, "not without the admin");
+  const on = await admin("POST", "/api/admin/calls/settings", { aiEnabled: true });
+  assert.equal(on.status, 200, "turned on");
+  const settings = await admin("GET", "/api/admin/calls/settings");
+  assert.deepEqual(settings.body, { aiEnabled: true, ownerAvailable: false, aiConfigured: true });
+  assert.equal((await (await fetch(`${BASE}/api/call/options`)).json()).ai, true, "option 1 is on");
+  pass("16. the admin's switch turns the assistant on");
+
+  // 17. a call: a token for this call only, for our agent (the calls while it was off didn't count)
+  const a1 = await ai("198.51.100.7");
+  assert.equal(a1.status, 201);
+  assert.equal(a1.body.available, true);
+  assert.match(a1.body.token, /^[0-9a-f]{32}$/, "our call token");
+  assert.match(a1.body.conversationToken, /^lk_conv_check_/, "ElevenLabs' token for the browser");
+  assert.equal(elSeen.at(-1).agent, AGENT, "for our agent");
+  assert.equal(elSeen.at(-1).key, "test-el-key", "with the key, from the server");
+  pass("17. option 1 gets a WebRTC token from the server, for our agent");
+
+  // 18. the agent's card: one lead straight away, n8n told; the card can't be sent twice
+  const p18 = phone();
+  assert.equal((await contact(a1.body.token, "123")).status, 400, "a bad number");
+  const card18 = await contact(a1.body.token, p18, { email: "visitor@example.com" });
+  assert.equal(card18.status, 201, JSON.stringify(card18.body));
+  const ev18 = await eventsFor(e164(p18));
+  assert.equal(ev18.length, 1, "one call.created");
+  assert.equal(ev18[0].body.call.kind, "ai");
+  const lead18 = (await leads()).filter((l) => l.contact === e164(p18));
+  assert.equal(lead18.length, 1, "one lead");
+  assert.equal(lead18[0].track, "call");
+  assert.ok(lead18[0].notes.includes("المساعد"), "it says the assistant took it");
+  assert.ok(lead18[0].notes.includes("visitor@example.com"), "with the email");
+  assert.equal((await contact(a1.body.token, phone())).status, 409, "the card is sent once");
+  assert.equal((await eventsFor(e164(p18), 2, 800)).length, 1, "still one event");
+  pass("18. the assistant's contact card makes one lead and one n8n event at once, and can't be sent twice");
+
+  // 19. asking for Mohamed: not available yet
+  const t19 = await post("/api/call/transfer", { reason: "عايز محمد" }, { "x-call-token": a1.body.token });
+  assert.equal(t19.status, 200);
+  assert.deepEqual(t19.body, { ok: false, reason: "busy" });
+  pass("19. transfer_to_mohamed answers busy");
+
+  // 20. the call ends; the summary is pulled from ElevenLabs and reaches the call and the lead, once
+  assert.equal(await end(a1.body.token), 204);
+  const list20 = await admin("GET", "/api/admin/calls");
+  const call20 = list20.body.calls.find((c) => c.contact === e164(p18));
+  assert.equal(call20.kind, "ai");
+  assert.equal(call20.status, "completed");
+  assert.ok(call20.aiSummary?.startsWith("ملخص تجربة conv_check_"), `the summary: ${call20.aiSummary}`);
+  assert.ok(call20.aiSummary.includes("حجوزات لصالون"), "with the project");
+  assert.equal(call20.aiTopic, "project");
+  assert.ok(call20.aiTranscript.includes("الزائر: عايز سيستم حجوزات"), "the transcript");
+  assert.equal(call20.durationSeconds, 61);
+  await admin("GET", "/api/admin/calls");
+  const notes20 = (await leads()).find((l) => l.contact === e164(p18)).notes;
+  assert.equal(notes20.split("ملخص المساعد").length - 1, 1, "added to the lead once");
+  assert.equal((await contact(a1.body.token, phone())).status, 404, "an ended call takes no card");
+  pass("20. after the call the summary reaches the call and its lead, once");
+
+  // 21. two assistant calls per address a day
+  const a2 = await ai("198.51.100.7");
+  assert.equal(a2.body.available, true, "the second");
+  assert.deepEqual((await ai("198.51.100.7")).body, { available: false }, "not a third");
+  pass("21. two assistant calls per address in 24 hours");
+
+  // 22. a call with no number still gets its summary, and makes no lead
+  const before22 = (await leads()).length;
+  assert.equal(await end(a2.body.token), 204);
+  const call22 = (await admin("GET", "/api/admin/calls")).body.calls.find((c) => c.kind === "ai" && c.contact === "" && c.aiSummary);
+  assert.ok(call22, "its summary is there");
+  assert.equal((await leads()).length, before22, "no lead without a number");
+  pass("22. an assistant call without a number keeps its summary and makes no lead");
+
+  // 23. no minutes left, a bot, and a voice message's token on the assistant's card
+  elRefuse = true;
+  assert.deepEqual((await ai("198.51.100.8")).body, { available: false }, "ElevenLabs refused");
+  elRefuse = false;
+  assert.deepEqual((await ai("198.51.100.9", { website: "x" })).body, { available: false }, "the honeypot");
+  const vm = await start(phone());
+  assert.equal((await contact(vm.body.token, phone())).status, 404, "a voice message's token");
+  assert.equal((await post("/api/call/transfer", {}, { "x-call-token": vm.body.token })).status, 404);
+  assert.equal((await contact("f".repeat(32), phone())).status, 404, "an unknown token");
+  pass("23. refused tokens, bots and other calls' tokens get nothing");
+
   for (const f of filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f))) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
   fake.close();
+  elFake.close();
   process.exit(0);
 }
 

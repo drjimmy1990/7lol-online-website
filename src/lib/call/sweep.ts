@@ -1,6 +1,7 @@
 import { errorLabel } from "@/lib/error-label";
 import { recordOutcome } from "./outcome";
 import { finishCall, staleStartedCalls } from "./store";
+import { collectPendingSummaries } from "./summary";
 
 /**
  * A visitor who left a name and number always reaches Mohamed. The beacon usually ends an open
@@ -9,11 +10,19 @@ import { finishCall, staleStartedCalls } from "./store";
  * on the review screen.
  */
 export const STALE_MS = 30 * 60 * 1000;
+// ElevenLabs ends an assistant call at 4 minutes; one still open after 10 lost its beacon
+export const AI_STALE_MS = 10 * 60 * 1000;
 const EVERY_MS = 5 * 60 * 1000;
 
 export async function sweepStaleCalls(now = new Date()): Promise<number> {
-  const open = await staleStartedCalls(new Date(now.getTime() - STALE_MS), "voicemail");
   let ended = 0;
+  // an assistant call's card already made its lead: it just ends, and its summary is fetched
+  for (const call of await staleStartedCalls(new Date(now.getTime() - AI_STALE_MS), "ai")) {
+    if (await finishCall(call.id, ["started"], "completed")) ended++;
+  }
+  await collectPendingSummaries(now.getTime());
+
+  const open = await staleStartedCalls(new Date(now.getTime() - STALE_MS), "voicemail");
   for (const call of open) {
     // the conditional update decides: a call ended meanwhile by its beacon or upload is skipped
     const missed = await finishCall(call.id, ["started"], "missed");

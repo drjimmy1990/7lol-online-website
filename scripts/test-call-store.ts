@@ -93,6 +93,13 @@ async function main() {
   const { call: ai } = await store.createCall({ kind: "ai", page: "/", name: "", contact: "", email: "", providerConversationId: conv });
   assert.equal(ai.kind, "ai");
   assert.equal(ai.providerConversationId, conv, "the conversation id is kept");
+  // the assistant's card: taken once, only on an open assistant call
+  const [one, two] = await Promise.all([
+    store.setCallContact(ai.id, { name: "أول", contact: "+201011111111", email: "" }),
+    store.setCallContact(ai.id, { name: "تاني", contact: "+201022222222", email: "" }),
+  ]);
+  assert.equal([one, two].filter(Boolean).length, 1, "two cards at once: one wins");
+  assert.equal(await store.setCallContact(open.id, { name: "x", contact: "+201033333333", email: "" }), null, "not on a voice message");
   const named = await store.updateCall(ai.id, { name: "س".repeat(120), contact: "+201012345678", email: "a@b.co" });
   assert.equal(named?.name.length, 80, "the name is clipped like createCall's");
   assert.equal(named?.contact, "+201012345678");
