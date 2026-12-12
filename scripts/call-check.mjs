@@ -51,6 +51,8 @@ const fake = http.createServer((req, res) => {
 
 const AGENT = "agent_check";
 const elSeen = [];
+// token requests only: summaries of earlier runs' calls may be fetched at any time
+const elTokens = () => elSeen.filter((r) => r.path === "/v1/convai/conversation/token");
 let elRefuse = false;
 let nextConv = 1;
 // a fresh prefix each run: a reused database still holds the last run's conversation ids
@@ -348,7 +350,7 @@ async function main() {
   const opts = await (await fetch(`${BASE}/api/call/options`)).json();
   assert.deepEqual(opts, { ai: false, owner: false }, "both off");
   for (let i = 0; i < 3; i++) assert.deepEqual((await ai("198.51.100.7")).body, { available: false }, "not available while off");
-  assert.equal(elSeen.length, 0, "no token asked for");
+  assert.equal(elTokens().length, 0, "no token asked for");
   pass("15. the assistant is off by default: option 1 isn't available and ElevenLabs isn't called");
 
   // 16. Mohamed turns it on from the Calls tab
@@ -366,8 +368,8 @@ async function main() {
   assert.equal(a1.body.available, true);
   assert.match(a1.body.token, /^[0-9a-f]{32}$/, "our call token");
   assert.match(a1.body.conversationToken, /^lk_conv_check_/, "ElevenLabs' token for the browser");
-  assert.equal(elSeen.at(-1).agent, AGENT, "for our agent");
-  assert.equal(elSeen.at(-1).key, "test-el-key", "with the key, from the server");
+  assert.equal(elTokens().at(-1).agent, AGENT, "for our agent");
+  assert.equal(elTokens().at(-1).key, "test-el-key", "with the key, from the server");
   pass("17. option 1 gets a WebRTC token from the server, for our agent");
 
   // 18. the agent's card: one lead straight away, n8n told; the card can't be sent twice
