@@ -225,6 +225,62 @@ async function main() {
   hub2.fromCaller("c17", { type: "hangup", failed: true });
   assert.equal(ends.at(-1)?.how, "caller-left", "while it rings, it's just leaving");
 
+  {
+    // 18. when a ring ends, the paired phones are told once: timeout, declined, caller-left, answered
+    type RingEnd = Parameters<Parameters<typeof hub.setOnRingEnd>[0]>[1];
+    const rang: [string, RingEnd][] = [];
+    const ended: string[] = [];
+    const hub3 = createLiveHub({ ringMs: 200, capMs: 400, graceMs: 100 });
+    hub3.setOnEnd((id) => ended.push(id));
+    hub3.setOnRingEnd((id, why) => rang.push([id, why]));
+    const desk = sink();
+    const pocket = sink();
+    const d1 = hub3.attachAdmin(desk.send);
+    const d2 = hub3.attachAdmin(pocket.send);
+    assert.equal(desk.got[0].data.ringing, null, "hello says nothing rings");
+
+    hub3.ring(who("r1"));
+    await sleep(260);
+    assert.deepEqual(rang, [["r1", "timeout"]], "the ring timed out");
+
+    hub3.ring(who("r2"));
+    const late = sink();
+    const d3 = hub3.attachAdmin(late.send);
+    assert.equal(late.got[0].event, "hello");
+    assert.equal(late.got[0].data.ringing, "r2", "a stream that opens mid-ring is told which call rings");
+    d3.detach();
+    hub3.decline("r2");
+    assert.deepEqual(rang.at(-1), ["r2", "declined"]);
+
+    hub3.ring(who("r3"));
+    hub3.callerLeft("r3");
+    assert.deepEqual(rang.at(-1), ["r3", "caller-left"]);
+
+    hub3.ring(who("r4"));
+    assert.equal(hub3.answer("r4", d1.streamId), "ok");
+    assert.equal(hub3.answer("r4", d2.streamId), "taken");
+    const after = sink();
+    const d4 = hub3.attachAdmin(after.send);
+    assert.equal(after.got[0].data.ringing, null, "answered: nothing rings any more");
+    d4.detach();
+    hub3.fromAdmin("r4", d1.streamId, { type: "hangup" });
+    assert.deepEqual(rang.filter(([id]) => id === "r4"), [["r4", "answered"]], "once, for the first answer only");
+    assert.equal(rang.length, 4, "one per call");
+    assert.deepEqual(ended, ["r1", "r2", "r3", "r4"], "the database hook still runs for each");
+
+    // a hook that throws doesn't stop the call from ending
+    const hub4 = createLiveHub({ ringMs: 200, capMs: 400 });
+    const ended4: string[] = [];
+    hub4.setOnEnd((id) => ended4.push(id));
+    hub4.setOnRingEnd(() => {
+      throw new Error("boom");
+    });
+    hub4.ring(who("r5"));
+    assert.equal(hub4.decline("r5"), true);
+    assert.equal(hub4.busy(), false, "the call ended anyway");
+    assert.deepEqual(ended4, ["r5"]);
+  }
+
   console.log("live hub: all checks passed");
   process.exit(0);
 }

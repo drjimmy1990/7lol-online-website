@@ -8,6 +8,10 @@
 //     ELEVENLABS_API_BASE=http://127.0.0.1:59793  ELEVENLABS_API_KEY=test-el-key  ELEVENLABS_AGENT_ID=agent_check
 //     (the fake ElevenLabs below: no call leaves this machine)
 //     CALL_RING_SECONDS=5   (the live-call cases wait for a ring to time out)
+//     FCM_PROJECT_ID=hlol-check  FCM_CLIENT_EMAIL=check@hlol-check.iam.gserviceaccount.com
+//     FCM_PRIVATE_KEY=<a throwaway RSA key made with openssl, newlines as \n, never echoed>
+//     FCM_API_BASE=http://127.0.0.1:59794  FCM_OAUTH_URL=http://127.0.0.1:59794/token
+//     (the fake FCM below: the paired-phone cases ring it instead of Google)
 //   then: node scripts/call-check.mjs   with the same ADMIN_API_KEY in its environment
 //   CALL_BASE (default http://localhost:3014), CALL_DATA_DIR (default ./data: the site's data folder)
 import assert from "node:assert/strict";
@@ -88,6 +92,41 @@ const elFake = http.createServer((req, res) => {
   if (m && convs.has(m[1])) return send(200, convs.get(m[1]));
   send(404, { detail: { status: "not_found" } });
 });
+
+/* ───────── the fake FCM ───────── */
+
+const fcmSeen = []; // every message the site sent to a phone: { raw, body }
+const fcmGone = new Set(); // FCM tokens Google says are gone
+const fcmFake = http.createServer((req, res) => {
+  let raw = "";
+  req.on("data", (c) => (raw += c));
+  req.on("end", () => {
+    const send = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+    if (req.url === "/token") return send(200, { access_token: "fake-at", expires_in: 3600, token_type: "Bearer" });
+    let body = null;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return send(400, {});
+    }
+    fcmSeen.push({ raw, body, auth: req.headers.authorization });
+    if (fcmGone.has(body?.message?.token)) {
+      return send(404, { error: { code: 404, status: "NOT_FOUND", details: [{ "@type": "type.googleapis.com/google.firebase.fcm.v1.FcmError", errorCode: "UNREGISTERED" }] } });
+    }
+    send(200, { name: "projects/hlol-check/messages/1" });
+  });
+});
+const fcmData = (t) => fcmSeen.map((m) => m.body.message.data).filter((d) => d.t === t);
+async function until(test, ms = 4000, what = "a condition") {
+  const end = Date.now() + ms;
+  while (!test()) {
+    if (Date.now() > end) throw new Error(`timed out waiting for ${what}`);
+    await sleep(50);
+  }
+}
 
 /* ───────── helpers ───────── */
 
@@ -251,8 +290,71 @@ async function main() {
   assert.ok(KEY, "set ADMIN_API_KEY to the site's test key");
   await new Promise((r) => fake.listen(59792, "127.0.0.1", r));
   await new Promise((r) => elFake.listen(59793, "127.0.0.1", r));
+  await new Promise((r) => fcmFake.listen(59794, "127.0.0.1", r));
   const before = new Set(filesUnder(VOICEMAIL_DIR));
   await unpairAll();
+
+  // 35. (first: the hour's notification budget is still fresh) with no admin page open, a paired
+  //     phone makes option 2 available, and a ring wakes it over FCM with no name or number
+  const fcm35 = await admin("GET", "/api/admin/calls/devices");
+  assert.equal(fcm35.body.fcm, true, "start the site with the FCM_* test env (see the header)");
+  const code35 = await admin("POST", "/api/admin/calls/devices");
+  const phone35 = await pair(code35.body.code, "198.51.100.50", { fcmToken: "p".repeat(40) });
+  assert.equal(phone35.status, 201);
+  assert.equal((await options()).owner, false, "the switch is still off");
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: true });
+  assert.equal((await options()).owner, true, "a paired phone is enough for option 2");
+  const p35 = phone();
+  const live35 = await live(p35, { name: "منى الفحص" }, "198.51.100.51");
+  assert.equal(live35.status, 201, `it rings: ${JSON.stringify(live35.body)}`);
+  await until(() => fcmData("ring").length === 1, 4000, "the FCM ring");
+  const ring35 = fcmData("ring")[0];
+  assert.deepEqual(Object.keys(ring35).sort(), ["call", "t", "until"], "the ring carries t, call and until only");
+  const left35 = Number(ring35.until) - Date.now();
+  assert.ok(left35 > 0 && left35 <= 5000, `until is the ring's end (${left35} ms away)`);
+  const msg35 = fcmSeen[0].body.message;
+  assert.deepEqual(Object.keys(msg35).sort(), ["android", "data", "token"]);
+  assert.equal(msg35.android.priority, "HIGH");
+  assert.match(msg35.android.ttl, /^[1-5]s$/, "it expires with the ring");
+  assert.equal(fcmSeen[0].auth, "Bearer fake-at");
+  assert.equal(msg35.token, "p".repeat(40));
+  // the phone's stream says which call rings
+  const stream35 = sse(`/api/admin/calls/live?tab=${phone35.body.deviceId}`, { "x-device-token": phone35.body.token });
+  assert.equal((await stream35.waitFor("hello")).data.ringing, ring35.call, "hello names the ringing call");
+  assert.equal((await stream35.waitFor("ring")).data.name, "منى الفحص", "the name comes over the stream");
+  stream35.close();
+  await sleep(500);
+  await until(() => fcmData("cancel").some((d) => d.call === ring35.call), 7000, "the cancel after the ring timed out");
+  await sleep(500);
+  assert.equal(fcmData("cancel").filter((d) => d.call === ring35.call).length, 1, "one cancel when the ring times out");
+  assert.deepEqual(Object.keys(fcmData("cancel")[0]).sort(), ["call", "t"]);
+  pass("35. a paired phone alone makes option 2 available, and rings over FCM until the ring times out");
+
+  // 36. he declines from the admin: the phone is told once
+  const live36 = await live(phone(), {}, "198.51.100.52");
+  assert.equal(live36.status, 201);
+  await until(() => fcmData("ring").length === 2, 4000, "the second FCM ring");
+  const call36 = fcmData("ring")[1].call;
+  assert.equal((await admin("POST", "/api/admin/calls/live", { action: "decline", callId: call36 })).status, 200);
+  await sleep(600);
+  assert.equal(fcmData("cancel").filter((d) => d.call === call36).length, 1, "one cancel when he declines");
+  pass("36. declining sends the phones one cancel");
+
+  // 37. Google says the phone is gone: it is removed, and option 2 goes with it
+  fcmGone.add("p".repeat(40));
+  const live37 = await live(phone(), {}, "198.51.100.53");
+  assert.equal(live37.status, 201);
+  await until(() => fcmData("ring").length === 3, 4000, "the third FCM ring");
+  await sleep(300);
+  assert.equal((await admin("GET", "/api/admin/calls/devices")).body.devices.length, 0, "the gone phone is removed");
+  await admin("POST", "/api/admin/calls/live", { action: "decline", callId: fcmData("ring")[2].call });
+  assert.equal((await options()).owner, false, "no phone, no page: option 2 is gone");
+  const raw35 = fcmSeen.map((m) => m.raw).join("\n");
+  for (const secret of ["منى الفحص", "متصل لايف", p35, e164(p35), p35.slice(1)]) {
+    assert.ok(!raw35.includes(secret), `no FCM message carries the caller's details (${secret === p35 || secret.startsWith("+") ? "number" : "name"})`);
+  }
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
+  pass("37. a phone Google says is gone is removed; no FCM message ever carries a name or number");
 
   // 1. a voice message in webm reaches the leads, n8n and the disk
   const p1 = phone();
@@ -823,10 +925,22 @@ async function main() {
   assert.deepEqual(fromMany, [...Array(13).fill(201), 429, 429, 429, 429], "the 21st voice message in 10 minutes is 429, from any address");
   pass("14. voice messages from many addresses stop at 20 per 10 minutes");
 
+  // 38. (after 14: its voice messages used up the hour's budget) the budget is one count for every
+  //     route: the upload route spent it, and /api/call/options sees it and hides option 2
+  const code38 = await admin("POST", "/api/admin/calls/devices");
+  const phone38 = await pair(code38.body.code, "198.51.100.60", { fcmToken: "q".repeat(40) });
+  assert.equal(phone38.status, 201);
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: true });
+  assert.equal((await options()).owner, false, "a used-up budget hides option 2: the phone would stay quiet");
+  await admin("DELETE", `/api/admin/calls/devices?id=${phone38.body.deviceId}`);
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
+  pass("38. the notification budget is shared by every route");
+
   for (const f of filesUnder(VOICEMAIL_DIR).filter((f) => !before.has(f))) fs.rmSync(f, { force: true });
   console.log(`\nall ${passed} checks passed`);
   fake.close();
   elFake.close();
+  fcmFake.close();
   process.exit(0);
 }
 

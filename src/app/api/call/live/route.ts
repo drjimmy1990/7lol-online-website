@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { hub, ownerAvailable } from "@/lib/call/live";
 import { ringSeconds } from "@/lib/call/live-hub";
-import { phone as pushAllowed } from "@/lib/call/outcome";
-import { sendPush } from "@/lib/call/push";
+import { notifyRing } from "@/lib/call/ring-notify";
 import { createCall, findCallByToken, finishCall, getCallSettings, setCallContact, updateCall } from "@/lib/call/store";
 import { sweepNowAndThen } from "@/lib/call/sweep";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
@@ -80,15 +79,8 @@ export async function POST(request: Request) {
       await finishCall(call.id, ["ringing"], "unavailable");
       return json({ available: false, token });
     }
-    if (pushAllowed("ring")) {
-      void sendPush({
-        title: "مكالمة جاية",
-        body: `${name} · ${phone.phone}`,
-        url: `/admin?tab=calls&call=${call.id}`,
-        tag: `call-${call.id}`,
-        requireInteraction: true,
-      });
-    }
+    // his phones over FCM, or the browsers' notifications: never awaited, the caller hears it ring
+    void notifyRing({ id: call.id, name, contact: phone.phone }, Date.now() + ringSeconds() * 1000).catch(() => {});
     return json({ available: true, token, ringSeconds: ringSeconds() }, 201);
   } catch (err) {
     console.error("[calls] could not start a live call:", errorLabel(err));
