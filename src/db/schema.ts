@@ -203,3 +203,13 @@ export const pushSubscriptions = pgTable("push_subscriptions", {
   userAgent: text("user_agent").notNull().default(""),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+/** Mohamed's paired phones: the calls app's device token (sha256 only) and where FCM reaches it. */
+export const appDevices = pgTable("app_devices", {
+  id: uuid("id").primaryKey(),
+  name: text("name").notNull(),
+  tokenHash: char("token_hash", { length: 64 }).notNull().unique(),
+  fcmToken: text("fcm_token").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).defaultNow().notNull(),
+});
