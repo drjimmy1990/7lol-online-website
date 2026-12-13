@@ -33,6 +33,20 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.CallActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:showWhenLocked="true"
+            android:taskAffinity="online.hlol.calls.call"
+            android:turnScreenOn="true" />
+
+        <service
+            android:name=".call.RingService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone" />
+
         <service
             android:name=".push.FcmService"
             android:exported="false">

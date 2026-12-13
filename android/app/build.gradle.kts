@@ -81,6 +81,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(libs.androidx.core.telecom)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
 }

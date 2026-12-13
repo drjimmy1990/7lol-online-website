@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import okhttp3.OkHttpClient
+import androidx.core.telecom.CallsManager
+import online.hlol.calls.call.IncomingNotification
 import online.hlol.calls.data.Api
 import online.hlol.calls.data.TokenStore
 import java.util.concurrent.TimeUnit
@@ -31,6 +33,13 @@ class App : Application() {
             .writeTimeout(15, TimeUnit.SECONDS)
             .build()
         api = Api(BuildConfig.BASE_URL, auth, http)
+        IncomingNotification.channels(this)
+        try {
+            // Telecom must know the app before RingService adds a call
+            CallsManager(this).registerAppWithTelecom(CallsManager.CAPABILITY_BASELINE)
+        } catch (e: Exception) {
+            // an old build without it: RingService's addCall fails and leaves a note
+        }
     }
 }
 
