@@ -44,8 +44,11 @@ android {
 
     buildTypes {
         debug {
-            // the dev server on the PC, reached through `adb reverse tcp:3000 tcp:3000`
-            buildConfigField("String", "BASE_URL", "\"http://localhost:3000\"")
+            // the dev server on the PC: localhost through `adb reverse tcp:3000 tcp:3000`, or the PC's
+            // address on the home Wi-Fi with `-PdevBaseUrl=http://<pc-ip>:3000` (kept out of the repo)
+            val devBaseUrl = providers.gradleProperty("devBaseUrl").getOrElse("http://localhost:3000")
+            require(Regex("^https?://[^/\\s\"]+$").matches(devBaseUrl)) { "devBaseUrl must be http(s)://host[:port], got $devBaseUrl" }
+            buildConfigField("String", "BASE_URL", "\"$devBaseUrl\"")
         }
         release {
             isMinifyEnabled = false
