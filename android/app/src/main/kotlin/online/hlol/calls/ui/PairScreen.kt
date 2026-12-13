@@ -19,8 +19,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,10 +33,29 @@ import online.hlol.calls.app
 import online.hlol.calls.data.PairResult
 import online.hlol.calls.push.FcmService
 
-/** `ABCD-EFGH` as he types it: letters and digits only, upper case, a dash after four. */
+/** What he types, kept as up to 8 letters and digits, upper case: the dash is only drawn ([CodeDash]). */
+internal fun cleanCode(raw: String): String = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8)
+
+/** `ABCD-EFGH`, the form the site makes and expects. */
 internal fun formatCode(raw: String): String {
-    val s = raw.uppercase().filter { it in 'A'..'Z' || it in '0'..'9' }.take(8)
+    val s = cleanCode(raw)
     return if (s.length > 4) s.substring(0, 4) + "-" + s.substring(4) else s
+}
+
+/**
+ * Draws the dash after four characters without putting it in the text, so the cursor stays after
+ * what he just typed. (Writing the dash into the text left the cursor before the 5th character, and
+ * the rest of the code went in backwards.)
+ */
+internal object CodeDash : VisualTransformation {
+    override fun filter(text: AnnotatedString): TransformedText {
+        if (text.length <= 4) return TransformedText(text, OffsetMapping.Identity)
+        val shown = AnnotatedString(text.text.substring(0, 4) + "-" + text.text.substring(4))
+        return TransformedText(shown, object : OffsetMapping {
+            override fun originalToTransformed(offset: Int) = if (offset <= 4) offset else offset + 1
+            override fun transformedToOriginal(offset: Int) = if (offset <= 4) offset else offset - 1
+        })
+    }
 }
 
 @Composable
@@ -54,7 +77,8 @@ fun PairScreen() {
         Text("Code from Admin → Calls:", style = MaterialTheme.typography.bodyMedium)
         OutlinedTextField(
             value = code,
-            onValueChange = { code = formatCode(it); error = null },
+            onValueChange = { code = cleanCode(it); error = null },
+            visualTransformation = CodeDash,
             singleLine = true,
             placeholder = { Text("XXXX-XXXX", fontFamily = FontFamily.Monospace) },
             textStyle = MaterialTheme.typography.headlineSmall.copy(
@@ -65,14 +89,14 @@ fun PairScreen() {
         )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
         Button(
-            enabled = !busy && code.length == 9,
+            enabled = !busy && code.length == 8,
             onClick = {
                 busy = true
                 scope.launch {
                     val fcm = FcmService.currentToken()
                     error = if (fcm == null) {
                         "This phone has no FCM token, so it can't ring. Is google-services.json in the build, and is the phone online?"
-                    } else when (app.api.pair(code, name, fcm)) {
+                    } else when (app.api.pair(formatCode(code), name, fcm)) {
                         is PairResult.Ok -> null
                         PairResult.BadCode -> "That code didn't work. Make a new one in Admin → Calls."
                         PairResult.TooMany -> "5 phones are paired already. Remove one in Admin → Calls."
