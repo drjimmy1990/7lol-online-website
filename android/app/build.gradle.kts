@@ -82,6 +82,7 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.core.telecom)
+    implementation(libs.stream.webrtc)
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
 }

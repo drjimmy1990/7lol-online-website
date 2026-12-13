@@ -16,6 +16,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import androidx.core.telecom.CallAttributesCompat
+import androidx.core.telecom.CallControlScope
 import androidx.core.telecom.CallEndpointCompat
 import androidx.core.telecom.CallsManager
 import kotlinx.coroutines.CancellationException
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import online.hlol.calls.BuildConfig
@@ -39,7 +41,7 @@ import online.hlol.calls.data.LiveStream
 
 /**
  * Owns one call from the FCM ring to the hang-up: a [CallMachine] whose effects run here (the
- * ringer, the admin stream, Telecom, the site's routes; WebRTC comes in with Task 10).
+ * ringer, the admin stream, Telecom, the site's routes, and the WebRTC audio).
  * Everything that touches the machine runs on the main thread.
  */
 class RingService : Service() {
@@ -76,6 +78,7 @@ class RingService : Service() {
     }
 
     override fun onDestroy() {
+        endPeer()
         ringer.stop()
         stream?.close()
         callJob?.cancel()
@@ -168,10 +171,10 @@ class RingService : Service() {
                         direction = CallAttributesCompat.DIRECTION_INCOMING,
                         callType = CallAttributesCompat.CALL_TYPE_AUDIO_CALL,
                     ),
-                    onAnswer = { feed(Input.Answer) },
+                    onAnswer = { answerFromTelecom() },
                     onDisconnect = { feed(if (ringingNotAnswered()) Input.Decline else Input.HangUp) },
-                    onSetActive = {},
-                    onSetInactive = {},
+                    onSetActive = { scope.launch { held = false; applyMute() } },
+                    onSetInactive = { scope.launch { held = true; applyMute() } },
                 ) {
                     val control = this
                     launch {
@@ -195,6 +198,22 @@ class RingService : Service() {
                 // Telecom refused the call (too many calls, an old build): don't ring without it
                 if (isActive(machine.state)) couldNotRing()
             }
+        }
+    }
+
+    /** Answer from a watch or a headset: the call screen first (for the mic), the answer anyway after 2 s. */
+    private fun answerFromTelecom() {
+        try {
+            startActivity(
+                Intent(this, online.hlol.calls.ui.CallActivity::class.java)
+                    .setAction(online.hlol.calls.ui.CallActivity.ANSWER).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        } catch (e: Exception) {
+            // Android may not let a background service open a screen; the fallback below answers
+        }
+        scope.launch {
+            delay(2_000)
+            if (ringingNotAnswered()) handle(Input.Answer)
         }
     }
 
@@ -229,8 +248,12 @@ class RingService : Service() {
         for (e in effects) when (e) {
             Effect.StartRinging -> ringer.start()
             Effect.StopRinging -> ringer.stop()
-            is Effect.ShowCaller ->
+            is Effect.ShowCaller -> try {
+                // the foreground notification, now with the caller's name; no permission, no update
                 if (canNotify()) NotificationManagerCompat.from(this).notify(IncomingNotification.ID, currentNotification())
+            } catch (e: SecurityException) {
+                Unit
+            }
             Effect.OpenStream -> openStream()
             Effect.CloseStream -> {
                 stream?.close()
@@ -290,18 +313,117 @@ class RingService : Service() {
     private fun canNotify() = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    // ---- the call's audio (Task 10) ----
+    // ---- the call's audio ----
 
-    /** Inputs the machine doesn't take itself: the WebRTC answer and ICE from the stream. */
-    private fun onInput(@Suppress("UNUSED_PARAMETER") input: Input) = Unit
+    private var peer: PeerSession? = null
+    private var control: CallControlScope? = null
+    private var connectGuard: Job? = null
+    private var held = false
 
-    private fun onCallControl(@Suppress("UNUSED_PARAMETER") control: androidx.core.telecom.CallControlScope) = Unit
+    private fun callIdOf(s: CallState): String? = when (s) {
+        is CallState.Ringing -> s.callId
+        is CallState.Connecting -> s.callId
+        is CallState.Talking -> s.callId
+        else -> null
+    }
 
-    private fun onAnswered() = Unit
+    private fun streamIdOf(s: CallState): String? = when (s) {
+        is CallState.Connecting -> s.streamId
+        is CallState.Talking -> s.streamId
+        else -> null
+    }
 
-    private fun startPeer(@Suppress("UNUSED_PARAMETER") servers: List<IceServerJson>) = Unit
+    /** Inputs the machine doesn't take itself: the caller's WebRTC answer and ICE from the stream. */
+    private fun onInput(input: Input) {
+        val e = (input as? Input.Stream)?.e ?: return
+        val call = callIdOf(machine.state) ?: return
+        when (e) {
+            is StreamEvent.Answer -> if (e.callId == call) peer?.setRemoteAnswer(e.sdp)
+            is StreamEvent.Ice -> if (e.callId == call) peer?.addRemote(e.candidate)
+            else -> Unit
+        }
+    }
 
-    private fun endPeer() = Unit
+    private fun onCallControl(c: CallControlScope) {
+        control = c
+    }
+
+    /**
+     * He answered: the call's notification, and the mic foreground. The call screen is in front by
+     * now (the notification's Answer opens it), which Android 11+ needs for a service to use the mic.
+     */
+    private fun onAnswered() {
+        val n = currentNotification()
+        val mic = if (Build.VERSION.SDK_INT >= 30) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
+        if (!goForeground(IncomingNotification.ID, n, phoneCallType() or mic)) goForeground(IncomingNotification.ID, n)
+    }
+
+    private val peerListener = object : PeerSession.Listener {
+        override fun onLocalCandidate(c: IceCandidateJson) {
+            scope.launch {
+                val call = callIdOf(machine.state) ?: return@launch
+                val stream = streamIdOf(machine.state) ?: return@launch
+                app.api.live(
+                    buildJsonObject {
+                        put("action", "ice"); put("callId", call); put("streamId", stream)
+                        put("candidate", Json.parseToJsonElement(candidateToJson(c)))
+                    },
+                )
+            }
+        }
+
+        override fun onConnected() = feed(Input.PeerConnected)
+        override fun onFailed() = feed(Input.PeerFailed)
+    }
+
+    private fun startPeer(servers: List<IceServerJson>) {
+        val s = machine.state as? CallState.Connecting ?: return
+        val p = try {
+            PeerSession(this, servers, peerListener)
+        } catch (e: Exception) {
+            handle(Input.PeerFailed)
+            return
+        }
+        peer = p
+        p.setMuted(muted.value || held)
+        // ICE that never settles leaves the call stuck on "Connecting…": give it up like a failure
+        connectGuard = scope.launch {
+            delay(CONNECT_TIMEOUT_MS)
+            if (peer === p && machine.state is CallState.Connecting) handle(Input.PeerFailed)
+        }
+        scope.launch {
+            val sdp = try {
+                p.createOffer()
+            } catch (e: Exception) {
+                if (peer === p) handle(Input.PeerFailed)
+                return@launch
+            }
+            val stream = streamIdOf(machine.state) ?: s.streamId
+            val (status, _) = app.api.live(
+                buildJsonObject { put("action", "offer"); put("callId", s.callId); put("streamId", stream); put("sdp", sdp) },
+            )
+            if (peer !== p) return@launch
+            when (status) {
+                200 -> Unit
+                409 -> handle(Input.OfferGone)
+                else -> handle(Input.PeerFailed)
+            }
+        }
+    }
+
+    private fun endPeer() {
+        connectGuard?.cancel()
+        connectGuard = null
+        peer?.close()
+        peer = null
+        control = null
+        held = false
+        muted.value = false
+    }
+
+    private fun applyMute() {
+        peer?.setMuted(muted.value || held)
+    }
 
     companion object {
         const val ACTION_RING = "online.hlol.calls.RING"
@@ -310,6 +432,7 @@ class RingService : Service() {
         const val ACTION_ANSWER = "online.hlol.calls.ANSWER"
         private const val EXTRA_CALL = "call"
         private const val EXTRA_UNTIL = "until"
+        private const val CONNECT_TIMEOUT_MS = 30_000L
         private const val NO_RING = "A call came in but Android didn't let the app ring. Open the app: Ready to ring."
 
         private val _state = MutableStateFlow<CallState>(CallState.Idle)
@@ -321,7 +444,24 @@ class RingService : Service() {
         val endpoints = MutableStateFlow<List<CallEndpointCompat>>(emptyList())
         val endpoint = MutableStateFlow<CallEndpointCompat?>(null)
 
+        /** The mic on the call, from the in-call screen. */
+        val muted = MutableStateFlow(false)
+
         @Volatile private var instance: RingService? = null
+
+        fun setMuted(on: Boolean) {
+            val svc = instance ?: return
+            svc.scope.launch {
+                muted.value = on
+                svc.applyMute()
+            }
+        }
+
+        /** Speaker, earpiece or Bluetooth: one of the endpoints Telecom listed. */
+        fun requestEndpoint(e: CallEndpointCompat) {
+            val svc = instance ?: return
+            svc.scope.launch { svc.control?.requestEndpointChange(e) }
+        }
 
         private fun isActive(s: CallState) = s is CallState.Ringing || s is CallState.Connecting || s is CallState.Talking
 
@@ -358,7 +498,11 @@ class RingService : Service() {
             if (Build.VERSION.SDK_INT >= 33 &&
                 ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
             ) return
-            NotificationManagerCompat.from(context).notify(IncomingNotification.QUIET_ID, IncomingNotification.quiet(context, text))
+            try {
+                NotificationManagerCompat.from(context).notify(IncomingNotification.QUIET_ID, IncomingNotification.quiet(context, text))
+            } catch (e: SecurityException) {
+                Unit // notifications turned off: «Ready to ring» already says so
+            }
         }
 
         /**
