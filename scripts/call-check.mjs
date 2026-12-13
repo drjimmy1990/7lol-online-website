@@ -142,6 +142,22 @@ const live = (p, extra = {}, ip) => post("/api/call/live", { name: "متصل ل�
 const signal = (token, body) => post("/api/call/live/signal", body, { "x-call-token": token });
 const options = async () => (await fetch(`${BASE}/api/call/options`)).json();
 
+/** A request as the calls app on a paired phone makes it: its device token, no admin key. */
+async function device(method, p, token, body) {
+  const headers = { "x-device-token": token };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const res = await fetch(`${BASE}${p}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+  return { status: res.status, body: await res.json().catch(() => null) };
+}
+const pair = (code, ip, extra = {}) => post("/api/app/pair", { code, name: "Xiaomi check", fcmToken: "c".repeat(40), ...extra }, from(ip));
+
+/** Removes every paired phone: a phone left by an earlier run would ring for case 32. */
+async function unpairAll() {
+  const list = await admin("GET", "/api/admin/calls/devices");
+  assert.equal(list.status, 200, "the admin lists the phones");
+  for (const d of list.body.devices) await admin("DELETE", `/api/admin/calls/devices?id=${d.id}`);
+}
+
 /** A Server-Sent Events stream read as it arrives: events, with when each one came. */
 function sse(p, headers = {}) {
   const ctrl = new AbortController();
@@ -236,6 +252,7 @@ async function main() {
   await new Promise((r) => fake.listen(59792, "127.0.0.1", r));
   await new Promise((r) => elFake.listen(59793, "127.0.0.1", r));
   const before = new Set(filesUnder(VOICEMAIL_DIR));
+  await unpairAll();
 
   // 1. a voice message in webm reaches the leads, n8n and the disk
   const p1 = phone();
@@ -725,6 +742,74 @@ async function main() {
   pass(`32. closing the admin's stream takes option 2 away (${Date.now() - gone32} ms)`);
   await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
   assert.equal((await options()).owner, false, "off again");
+
+  // 33. a paired phone: a one-time code from the admin, and a token that opens the calls routes only
+  const PAIR_IP = "198.51.100.40";
+  assert.equal((await pair("ABCD-EFGH", PAIR_IP)).status, 401, "a made-up code");
+  const code33 = await admin("POST", "/api/admin/calls/devices");
+  assert.equal(code33.status, 200);
+  assert.match(code33.body.code, /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/);
+  assert.ok(code33.body.expiresAt > Date.now(), "the code has an expiry");
+  const paired = await pair(code33.body.code.toLowerCase().replace("-", ""), PAIR_IP);
+  assert.equal(paired.status, 201, `pairing with the code: ${JSON.stringify(paired.body)}`);
+  assert.match(paired.body.deviceId, /^[0-9a-f-]{36}$/);
+  assert.match(paired.body.token, /^[0-9a-f]{64}$/);
+  assert.equal((await pair(code33.body.code, PAIR_IP)).status, 401, "the code works once");
+  const tok = paired.body.token;
+  assert.equal((await post("/api/app/pair", { code: "x" }, from("198.51.100.41"))).status, 400, "a malformed request");
+
+  // what the token opens
+  assert.equal((await device("GET", "/api/admin/calls/settings", tok)).status, 200, "the switches");
+  const on33 = await device("POST", "/api/admin/calls/settings", tok, { ownerAvailable: true });
+  assert.equal(on33.status, 200);
+  assert.equal(on33.body.ownerAvailable, true, "the phone turns live calls on");
+  const phoneStream = sse(`/api/admin/calls/live?tab=${paired.body.deviceId}`, { "x-device-token": tok });
+  await phoneStream.ready;
+  assert.equal(phoneStream.res()?.status, 200, "the calls stream");
+  assert.equal((await phoneStream.waitFor("hello")).data.live, null);
+  phoneStream.close();
+
+  // and what it doesn't
+  for (const p of ["/api/admin/calls", `/api/admin/calls/${id25}/audio`, "/api/admin/leads", "/api/admin/posts", "/api/admin/media", "/api/admin/push", "/api/admin/calls/devices"]) {
+    assert.equal((await device("GET", p, tok)).status, 401, `the phone's token can't open ${p}`);
+  }
+  assert.equal((await device("GET", "/api/admin/calls/settings", "f".repeat(64))).status, 401, "a made-up token");
+  assert.equal((await device("GET", "/api/admin/calls/settings", "nope")).status, 401, "a malformed token");
+
+  // the admin's list never shows a token
+  const list33 = await admin("GET", "/api/admin/calls/devices");
+  assert.equal(list33.status, 200);
+  assert.equal(typeof list33.body.fcm, "boolean");
+  const row33 = list33.body.devices.find((d) => d.id === paired.body.deviceId);
+  assert.ok(row33, "the phone is listed");
+  assert.equal(row33.name, "Xiaomi check");
+  assert.ok(row33.createdAt && row33.lastSeenAt);
+  const raw33 = JSON.stringify(list33.body);
+  assert.ok(!raw33.includes("fcmToken") && !raw33.includes(tok) && !raw33.includes("c".repeat(40)), "no token in the list");
+
+  // a new FCM token, then unpairing from the phone
+  const moved33 = await device("POST", "/api/app/device", tok, { fcmToken: "h".repeat(40) });
+  assert.equal(moved33.status, 200);
+  assert.deepEqual(moved33.body, { ok: true, deviceId: paired.body.deviceId });
+  assert.deepEqual((await device("DELETE", "/api/app/device", tok)).body, { ok: true });
+  assert.equal((await device("GET", "/api/admin/calls/settings", tok)).status, 401, "unpaired: the token stops working");
+
+  // the admin removes a phone
+  const code33b = await admin("POST", "/api/admin/calls/devices");
+  const second = await pair(code33b.body.code, "198.51.100.42", { fcmToken: "d".repeat(40) });
+  assert.equal(second.status, 201);
+  assert.deepEqual((await admin("DELETE", `/api/admin/calls/devices?id=${second.body.deviceId}`)).body, { ok: true });
+  assert.equal((await device("GET", "/api/admin/calls/settings", second.body.token)).status, 401, "removed: the token stops working");
+  assert.equal((await admin("DELETE", `/api/admin/calls/devices?id=${second.body.deviceId}`)).status, 404, "already gone");
+  assert.equal((await admin("POST", "/api/admin/calls/devices", undefined, false)).status, 401, "a code needs the admin");
+  pass("33. a paired phone's token opens the calls stream and switches, nothing else");
+
+  // 34. pairing tries: five per address in 10 minutes (case 33 used three from this one)
+  assert.equal((await pair("ABCD-EFGH", PAIR_IP)).status, 401);
+  assert.equal((await pair("ABCD-EFGH", PAIR_IP)).status, 401);
+  assert.equal((await pair("ABCD-EFGH", PAIR_IP)).status, 429, "the sixth try is refused");
+  pass("34. pairing is limited per address");
+  await admin("POST", "/api/admin/calls/settings", { ownerAvailable: false });
 
   // 14. (run last: it uses up the shared upload limit) many addresses can't flood the disk or Mohamed's phone: 20 voice messages per 10 minutes
   //     from everyone (cases 1, 2, 4, 6, 27 and 29b have counted 7)
