@@ -101,7 +101,7 @@ function withLocal<T>(fn: (d: { devices: LocalDevice[] }) => T, write = false): 
   return run;
 }
 
-const pub = ({ tokenHash: _hash, ...device }: LocalDevice): AppDevice => ({ ...device });
+const pub = (d: LocalDevice): AppDevice => ({ id: d.id, name: d.name, fcmToken: d.fcmToken, createdAt: d.createdAt, lastSeenAt: d.lastSeenAt });
 
 /* ───────────── API ───────────── */
 
