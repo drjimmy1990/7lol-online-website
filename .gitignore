@@ -53,3 +53,14 @@ next-env.d.ts
 # local agent workspace scratch files
 /.claude/
 /CLAUDE.md
+
+# the owner Android app (android/): local SDK path, build output, Firebase config, signing keys
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/.kotlin/
+android/app/google-services.json
+android/keystore.properties
+*.jks
+*.keystore
