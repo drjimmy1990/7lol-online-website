@@ -44,6 +44,14 @@ class PhoneChecks(private val context: Context) {
     private fun ticked(): Set<Gap> =
         prefs.getStringSet("xiaomi", emptySet()).orEmpty().mapNotNull { n -> Gap.entries.find { it.name == n } }.toSet()
 
+    /** How many Xiaomi steps he has ticked (0 on other makers): «Show the Xiaomi steps I ticked» brings them back. */
+    fun tickedCount(): Int = if (isXiaomi) ticked().size else 0
+
+    /** Clears his ticks, so every Xiaomi step is listed again to check. */
+    fun untickAll() {
+        prefs.edit().remove("xiaomi").apply()
+    }
+
     /** Mohamed confirms a Xiaomi step himself: there's no API that says it's on. */
     fun tick(gap: Gap, done: Boolean) {
         val now = ticked().map { it.name }.toMutableSet()

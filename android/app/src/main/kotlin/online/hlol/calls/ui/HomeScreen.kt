@@ -81,6 +81,7 @@ fun HomeScreen(resumed: Int) {
 
     val inputs = remember(resumed, recheck) { checks.inputs(paired = true) }
     val missing = gaps(inputs)
+    val ticked = remember(resumed, recheck) { checks.tickedCount() }
 
     fun save(ai: Boolean? = null, owner: Boolean? = null) {
         saving = true
@@ -130,6 +131,15 @@ fun HomeScreen(resumed: Int) {
                     onTick = if (gap in XIAOMI_STEPS) ({ done -> checks.tick(gap, done); recheck++ }) else null,
                 )
             }
+            if (missing.any { it in XIAOMI_STEPS }) {
+                Text(
+                    "Android can't read these Xiaomi settings, so it can't check them: tick each one once you've set it.",
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        if (ticked > 0) {
+            TextButton(onClick = { checks.untickAll(); recheck++ }) { Text("Show the Xiaomi steps I ticked ($ticked)") }
         }
 
         HorizontalDivider()
