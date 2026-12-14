@@ -6,12 +6,12 @@ import assert from "node:assert/strict";
 const call = { id: "6f1c2b9e-1111-4a2b-9c3d-123456789abc", name: "منى", contact: "+201012345678" };
 const UNTIL = 1_700_000_035_000;
 
-function fakes(allow: boolean, ready: boolean) {
+function fakes(allow: boolean, ready: boolean, fcm = { sent: 1, removed: 0 }) {
   const seen = { allow: [] as string[], fcm: [] as [string, number][], push: [] as unknown[] };
   const deps = {
     allow: (o: "ring") => (seen.allow.push(o), allow),
     phonesReady: async () => ready,
-    ringPhones: async (id: string, until: number) => (seen.fcm.push([id, until]), { sent: 1, removed: 0 }),
+    ringPhones: async (id: string, until: number) => (seen.fcm.push([id, until]), fcm),
     sendPush: async (payload: unknown) => (seen.push.push(payload), { sent: 1, removed: 0 }),
   };
   return { seen, deps };
@@ -29,6 +29,16 @@ async function main() {
   assert.equal(await notifyRing(call, UNTIL, phones.deps), "fcm");
   assert.deepEqual(phones.seen.fcm, [[call.id, UNTIL]], "the phones ring until the ring ends");
   assert.equal(phones.seen.push.length, 0, "no Web Push «مكالمة جاية» once a phone is ready");
+
+  // FCM is set up but no phone got the ring (a revoked role, a bad key, every send failed, the
+  // phone unregistered): the browsers' «مكالمة جاية» still goes out, so the ring isn't lost
+  for (const result of [{ sent: 0, removed: 0 }, { sent: 0, removed: 1 }]) {
+    const dead = fakes(true, true, result);
+    assert.equal(await notifyRing(call, UNTIL, dead.deps), "webpush", `FCM ${JSON.stringify(result)} falls back`);
+    assert.deepEqual(dead.seen.fcm, [[call.id, UNTIL]], "the phones are tried first");
+    assert.equal(dead.seen.push.length, 1, "then Web Push, as before");
+    assert.deepEqual(dead.seen.allow, ["ring"], "still one slot of the budget");
+  }
 
   const browsers = fakes(true, false);
   assert.equal(await notifyRing(call, UNTIL, browsers.deps), "webpush");

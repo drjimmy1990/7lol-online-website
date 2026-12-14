@@ -4,7 +4,7 @@ import { sendPush } from "./push";
 
 /**
  * Where a ring goes besides the open admin pages: Mohamed's paired phones over FCM when one is
- * ready, otherwise the browsers' Web Push «مكالمة جاية» as before. One slot of the hour's budget
+ * ready and got it, otherwise the browsers' Web Push «مكالمة جاية» as before. One slot of the hour's budget
  * either way; past the budget nothing is sent (the open pages still ring).
  */
 export async function notifyRing(
@@ -19,9 +19,10 @@ export async function notifyRing(
 ): Promise<"fcm" | "webpush" | "budget"> {
   const allow = deps.allow ?? ((o: "ring") => sharedPushBudget()(o));
   if (!allow("ring")) return "budget";
+  // a phone that got it rings; when none did (a revoked role, a bad key, Google down), the browsers do
   if (await (deps.phonesReady ?? phonesReady)()) {
-    await (deps.ringPhones ?? ringPhones)(call.id, untilMs);
-    return "fcm";
+    const { sent } = await (deps.ringPhones ?? ringPhones)(call.id, untilMs);
+    if (sent > 0) return "fcm";
   }
   await (deps.sendPush ?? sendPush)({
     title: "مكالمة جاية",

@@ -61,7 +61,13 @@ async function accessToken(c: Config, f: typeof fetch, now: number): Promise<str
 
   const iat = Math.floor(now / 1000);
   const unsigned = `${b64({ alg: "RS256", typ: "JWT" })}.${b64({ iss: c.clientEmail, scope: SCOPE, aud: c.oauthUrl, iat, exp: iat + 3600 })}`;
-  const signature = crypto.createSign("RSA-SHA256").update(unsigned).sign(c.privateKey).toString("base64url");
+  let signature: string;
+  try {
+    signature = crypto.createSign("RSA-SHA256").update(unsigned).sign(c.privateKey).toString("base64url");
+  } catch {
+    console.error("[fcm] the private key can't sign (check FCM_PRIVATE_KEY)");
+    return null;
+  }
   const res = await f(c.oauthUrl, {
     method: "POST",
     headers: { "content-type": "application/x-www-form-urlencoded" },
@@ -86,7 +92,11 @@ function isUnregistered(status: number, body: unknown): boolean {
   return Array.isArray(details) && details.some((d) => d?.errorCode === "UNREGISTERED");
 }
 
-async function sendAll(data: Record<string, string>, ttlSeconds: number, deps: FcmDeps = {}): Promise<Result> {
+/**
+ * `HIGH` only for a ring, which always shows a call: FCM deprioritizes an app whose HIGH messages
+ * show nothing, and then the rings stop waking the phone.
+ */
+async function sendAll(data: Record<string, string>, ttlSeconds: number, priority: "HIGH" | "NORMAL", deps: FcmDeps = {}): Promise<Result> {
   const c = config();
   if (!c) return NONE;
   const f = deps.fetch ?? fetch;
@@ -103,7 +113,7 @@ async function sendAll(data: Record<string, string>, ttlSeconds: number, deps: F
           const res = await f(url, {
             method: "POST",
             headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-            body: JSON.stringify({ message: { token: phone.fcmToken, data, android: { priority: "HIGH", ttl: `${ttlSeconds}s` } } }),
+            body: JSON.stringify({ message: { token: phone.fcmToken, data, android: { priority, ttl: `${ttlSeconds}s` } } }),
             signal: AbortSignal.timeout(TIMEOUT_MS),
           });
           if (res.ok) return "sent";
@@ -132,10 +142,13 @@ async function sendAll(data: Record<string, string>, ttlSeconds: number, deps: F
 export function ringPhones(callId: string, untilMs: number, deps?: FcmDeps): Promise<Result> {
   const now = (deps?.now ?? Date.now)();
   const ttl = Math.max(1, Math.ceil((untilMs - now) / 1000));
-  return sendAll({ t: "ring", call: callId, until: String(untilMs) }, ttl, deps);
+  return sendAll({ t: "ring", call: callId, until: String(untilMs) }, ttl, "HIGH", deps);
 }
 
-/** Tells every paired phone the ring is over (answered, declined, timed out or the caller left). */
+/**
+ * Tells every paired phone the ring is over (answered, declined, timed out or the caller left).
+ * NORMAL: a ringing phone has its stream open, which carries the cancel at once.
+ */
 export function cancelPhones(callId: string, deps?: FcmDeps): Promise<Result> {
-  return sendAll({ t: "cancel", call: callId }, 60, deps);
+  return sendAll({ t: "cancel", call: callId }, 60, "NORMAL", deps);
 }

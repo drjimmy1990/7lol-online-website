@@ -96,14 +96,15 @@ async function main() {
   await fcm.ringPhones(callId, NOW + 200, deps(fakeFetch(short)));
   assert.ok(short.filter((s) => s.url !== OAUTH).every((s) => JSON.parse(s.body).message.android.ttl === "1s"));
 
-  // a cancel: t and call only, 60s; the OAuth token is reused
+  // a cancel: t and call only, 60s, NORMAL (it never shows anything, and HIGH messages that show
+  // nothing get a phone's rings deprioritized); the OAuth token is reused
   const cancel: Seen[] = [];
   assert.deepEqual(await fcm.cancelPhones(callId, deps(fakeFetch(cancel))), { sent: 2, removed: 0 });
   assert.equal(cancel.filter((s) => s.url === OAUTH).length, 0, "the cached access token is reused");
   for (const s of cancel) {
     const body = JSON.parse(s.body);
     assert.deepEqual(body.message.data, { t: "cancel", call: callId });
-    assert.deepEqual(body.message.android, { priority: "HIGH", ttl: "60s" });
+    assert.deepEqual(body.message.android, { priority: "NORMAL", ttl: "60s" });
   }
 
   // Google says a phone is gone: it is removed
@@ -133,6 +134,21 @@ async function main() {
   const after: Seen[] = [];
   await fcm.ringPhones(callId, NOW + 30_000, deps(fakeFetch(after)));
   assert.equal(after.filter((s) => s.url === OAUTH).length, 1, "a new access token after a 401");
+
+  // a key that doesn't sign (a bad paste into .env): no ring, no fetch, and the log says it's the key
+  env.FCM_CLIENT_EMAIL = "other@hlol-test.iam.gserviceaccount.com"; // a new cache key: no cached token
+  env.FCM_PRIVATE_KEY = "-----BEGIN PRIVATE KEY-----\\nbm90IGEga2V5\\n-----END PRIVATE KEY-----";
+  const logged: string[] = [];
+  const error = console.error;
+  console.error = (...args: unknown[]) => void logged.push(args.map(String).join(" "));
+  const badKey: Seen[] = [];
+  try {
+    assert.deepEqual(await fcm.ringPhones(callId, NOW + 30_000, deps(fakeFetch(badKey))), { sent: 0, removed: 0 });
+  } finally {
+    console.error = error;
+  }
+  assert.equal(badKey.length, 0, "nothing is sent with a key that can't sign");
+  assert.deepEqual(logged, ["[fcm] the private key can't sign (check FCM_PRIVATE_KEY)"]);
 
   console.log("fcm: all checks passed");
 }
