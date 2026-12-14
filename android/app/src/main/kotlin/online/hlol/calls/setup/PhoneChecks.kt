@@ -1,6 +1,7 @@
 package online.hlol.calls.setup
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
@@ -12,6 +13,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import online.hlol.calls.call.IncomingNotification
 
 /** Reads what «Ready to ring» needs from the phone, and opens the screen that fixes each gap. */
 class PhoneChecks(private val context: Context) {
@@ -34,11 +36,18 @@ class PhoneChecks(private val context: Context) {
             paired = paired,
             mic = granted(Manifest.permission.RECORD_AUDIO),
             notifications = notifications,
+            callChannel = callChannelUp(nm),
             // Android 13 grants full-screen intents at install; 14 lets the user take it away
             fullScreen = Build.VERSION.SDK_INT < 34 || nm.canUseFullScreenIntent(),
             batteryUnrestricted = pm.isIgnoringBatteryOptimizations(context.packageName),
             xiaomiDone = if (isXiaomi) ticked() else XIAOMI_STEPS,
         )
+    }
+
+    /** The ring's channel floats (HIGH, which the full-screen call also needs) and isn't hidden on the lock screen. */
+    private fun callChannelUp(nm: NotificationManager): Boolean {
+        val ch = nm.getNotificationChannel(IncomingNotification.CHANNEL) ?: return true // made at startup, HIGH
+        return ch.importance >= NotificationManager.IMPORTANCE_HIGH && ch.lockscreenVisibility != Notification.VISIBILITY_SECRET
     }
 
     private fun ticked(): Set<Gap> =
@@ -69,6 +78,13 @@ class PhoneChecks(private val context: Context) {
     /** The settings screen for a gap, or null when the fix is a runtime permission or a tick. */
     fun fixIntent(gap: Gap): List<Intent> = when (gap) {
         Gap.Notifications -> listOf(
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
+            appDetails(),
+        )
+        Gap.CallChannel -> listOf(
+            Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                .putExtra(Settings.EXTRA_CHANNEL_ID, IncomingNotification.CHANNEL),
             Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName),
             appDetails(),
         )
@@ -108,6 +124,7 @@ fun Gap.label(): String = when (this) {
     Gap.NotPaired -> "Pair this phone"
     Gap.Mic -> "Microphone permission"
     Gap.Notifications -> "Notifications are off"
+    Gap.CallChannel -> "Incoming calls notifications: Floating and Lock screen ON"
     Gap.FullScreen -> "Full-screen calls aren't allowed"
     Gap.Battery -> "Battery saver can stop the app"
     Gap.XiaomiAutostart -> "Autostart: ON"
