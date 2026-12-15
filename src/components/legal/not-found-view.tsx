@@ -17,7 +17,7 @@ export function NotFoundView({ locale }: { locale: LocaleCode }) {
         </h1>
         <p className="text-sm leading-relaxed text-muted-foreground">
           {isAr
-            ? "الرابط ده ممكن يكون اتغيّر أو اتشال. ارجع للرئيسية، أو شوف شغلنا والمعمل."
+            ? "الرابط ده ممكن يكون اتغيّر أو اتشال. ارجع للرئيسية، أو شوف شغلنا والشروحات."
             : "The URL you requested may have moved or no longer exists. Jump back to our main engineering hubs below."}
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
@@ -31,7 +31,7 @@ export function NotFoundView({ locale }: { locale: LocaleCode }) {
             href={localeHref("/lab", locale)}
             className="inline-flex h-10 items-center rounded-lg border border-border bg-card px-4 text-xs font-medium text-foreground hover:bg-accent"
           >
-            {isAr ? "المعمل" : "Lab"}
+            {isAr ? "الشروحات" : "Lab"}
           </Link>
           <a
             href={"/#act-work"}

@@ -86,11 +86,11 @@ ${siteHeaderHTML("home")}
 </section>
 
 <!-- ACT 4 -->
-<section class="act-lab" id="act-lab" aria-label="المعمل">
+<section class="act-lab" id="act-lab" aria-label="الشروحات">
   <div class="lab-stage">
     <div class="lab-head">
-      <div class="k">04 — المعمل</div>
-      <h2>المعمل.</h2>
+      <div class="k">04 — الشروحات</div>
+      <h2>الشروحات.</h2>
       <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات، ومواقع، وذكاء اصطناعي. لأصحاب البيزنس وللمطورين.</p>
       <div class="lab-nav"><div class="lab-count" aria-hidden="true"><b id="labI">01</b><i id="labBar"></i><span id="labT">05</span></div><a class="lab-all" href="/lab">كل المقالات <span aria-hidden="true">←</span></a></div>
     </div>

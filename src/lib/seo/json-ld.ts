@@ -162,7 +162,7 @@ export function buildGuideArticleJsonLd(post: CmsPost, locale: LocaleCode) {
     buildBreadcrumbJsonLd(
       [
         { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-        { name: locale === "ar" ? "المعمل" : "Lab", path: "/lab" },
+        { name: locale === "ar" ? "الشروحات" : "Lab", path: "/lab" },
         { name: headline, path: `/lab/${post.slug}` },
       ],
       locale,
@@ -199,7 +199,7 @@ export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
         "@type": "CollectionPage",
         "@id": `${url}#collection`,
         url,
-        name: locale === "ar" ? "المعمل: مقالات وشروحات" : "Lab: articles and guides",
+        name: locale === "ar" ? "الشروحات: مقالات بالعربي من شغل حقيقي" : "Lab: articles and guides",
         inLanguage: locale === "ar" ? "ar-EG" : "en-US",
         isPartOf: { "@id": `${SITE_URL}/#website` },
         mainEntity: {
@@ -215,7 +215,7 @@ export function buildGuidesHubJsonLd(posts: CmsPost[], locale: LocaleCode) {
       buildBreadcrumbJsonLd(
         [
           { name: locale === "ar" ? "الرئيسية" : "Home", path: "/" },
-          { name: locale === "ar" ? "المعمل" : "Lab", path: "/lab" },
+          { name: locale === "ar" ? "الشروحات" : "Lab", path: "/lab" },
         ],
         locale,
       ),

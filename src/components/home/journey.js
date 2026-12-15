@@ -569,7 +569,7 @@ if (!REDUCED) {
 document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, duration: 1.6 }); }));
 cleanups.push(initMenu({ on, lenis }));
 
-const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'المعمل'], ['05', 'ابدأ']];
+const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'الشروحات'], ['05', 'ابدأ']];
 // the header marks the act on screen; the first act has no link of its own
 const SEC = [null, 'act-work', 'act-stack', 'act-lab', 'act-start'];
 let chap = -1;

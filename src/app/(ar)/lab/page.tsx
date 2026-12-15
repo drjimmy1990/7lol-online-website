@@ -10,7 +10,7 @@ export const revalidate = 300;
 export const metadata: Metadata = buildPageMetadata({
   locale: "ar",
   arPath: "/lab",
-  title: "المعمل: مقالات وشروحات",
+  title: "الشروحات: مقالات بالعربي من شغل حقيقي",
   description:
     "بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات على المقاس، مواقع وتطبيقات، وذكاء اصطناعي وأتمتة في الإنتاج.",
   image: "/og/lab.jpg",

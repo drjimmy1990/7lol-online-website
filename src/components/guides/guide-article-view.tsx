@@ -100,7 +100,7 @@ export function GuideArticleView({
             className="inline-flex items-center gap-1.5 font-medium hover:text-foreground"
           >
             <ArrowLeft className="size-3.5 rtl:rotate-180" />
-            <span>{locale === "ar" ? "المعمل" : "All Guides"}</span>
+            <span>{locale === "ar" ? "الشروحات" : "All Guides"}</span>
           </Link>
         </nav>
 

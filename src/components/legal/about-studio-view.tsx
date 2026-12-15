@@ -118,7 +118,7 @@ export function AboutStudioView({ locale }: { locale: LocaleCode }) {
                 href={localeHref("/lab", locale)}
                 className="inline-flex h-10 items-center rounded-lg border border-border bg-background px-4 text-xs font-medium text-foreground hover:bg-accent"
               >
-                {isAr ? "اقرا مقالات المعمل" : "Read the lab"}
+                {isAr ? "اقرا الشروحات" : "Read the lab"}
               </Link>
               <Link
                 href={localeHref("/start", locale)}

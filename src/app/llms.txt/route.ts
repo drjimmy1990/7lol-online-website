@@ -19,7 +19,7 @@ export async function GET() {
     "## الشغل",
     ...projects.map((p) => line(p.title, projectPath(p.slug), p.problem)),
     "",
-    "## المعمل",
+    "## الشروحات",
     line("كل المقالات", "/lab"),
     ...posts.map((p) => line(p.titleAr, `/lab/${p.slug}`, p.descriptionAr)),
     "",

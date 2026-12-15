@@ -78,11 +78,11 @@ export function GuidesListingSection({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl space-y-2.5">
             <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
-              {locale === "ar" ? "الشروحات" : "GUIDES & ENGINEERING EXPLAINERS"}
+              {locale === "ar" ? "03 — الشروحات" : "GUIDES & ENGINEERING EXPLAINERS"}
             </p>
             <HeadingTag className="font-title text-3xl text-foreground sm:text-4xl">
               {locale === "ar"
-                ? "المعمل."
+                ? "الشروحات."
                 : "Practical blueprints on systems, AI bots, and real engineering."}
             </HeadingTag>
             <p className="text-sm leading-relaxed text-muted-foreground sm:text-base">
@@ -107,7 +107,7 @@ export function GuidesListingSection({
           <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <div
               role="tablist"
-              aria-label="أقسام المعمل"
+              aria-label="أقسام الشروحات"
               className="flex flex-wrap items-center gap-1 rounded-lg border border-border bg-muted p-1"
             >
               {categories.map((cat) => {
@@ -141,7 +141,7 @@ export function GuidesListingSection({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder={locale === "ar" ? "ابحث في المعمل…" : "Search guides..."}
+                placeholder={locale === "ar" ? "ابحث في الشروحات…" : "Search guides..."}
                 className="h-9 w-full rounded-lg border border-border bg-card ps-9 pe-3 text-base text-foreground sm:text-sm outline-none placeholder:text-muted-foreground focus-visible:border-primary"
               />
             </div>

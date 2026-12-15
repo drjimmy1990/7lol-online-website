@@ -25,7 +25,7 @@ export const fontBody = IBM_Plex_Sans_Arabic({
 });
 
 // the voice: the big colloquial lines ("الفوضى دي ليها حل", "ده مثال واحد", "عندك فوضى؟")
-// and the homepage section headings ("الأسامي مستخبية", "المعمل.")
+// and the homepage section headings ("الأسامي مستخبية", "الشروحات.")
 export const fontVoice = Marhey({
   variable: "--font-marhey",
   subsets: ["arabic"],
