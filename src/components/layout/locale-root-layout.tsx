@@ -1,3 +1,4 @@
+import { Analytics } from "@/components/analytics/analytics";
 import { AskWidget } from "@/components/ask/ask-widget";
 import { CallMount } from "@/components/call/call-mount";
 import { AppProviders } from "@/components/providers/app-providers";
@@ -35,6 +36,7 @@ export function LocaleRootLayout({
           <SiteFooter />
           <AskWidget whatsapp={whatsappHref()} />
           <CallMount whatsapp={whatsappHref()} />
+          <Analytics />
         </AppProviders>
       </body>
     </html>

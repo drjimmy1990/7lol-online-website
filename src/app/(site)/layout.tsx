@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Analytics } from "@/components/analytics/analytics";
 import { AskWidget } from "@/components/ask/ask-widget";
 import { CallMount } from "@/components/call/call-mount";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -27,6 +28,7 @@ export default function SiteRootLayout({ children }: { children: React.ReactNode
         {children}
         <AskWidget whatsapp={whatsappHref()} />
         <CallMount whatsapp={whatsappHref()} />
+        <Analytics />
       </body>
     </html>
   );

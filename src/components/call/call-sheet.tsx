@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { track } from "@/lib/analytics";
 import { CALL_PROMPTS, promptUrl, type PromptId } from "@/lib/call/prompts";
 import { normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import type { Conversation as AiConversation } from "@elevenlabs/client";
@@ -533,6 +534,7 @@ export default function CallSheet({
         },
         onConnect: () => {
           connected.current = true;
+          track("call_start", { call_kind: "assistant" });
           if (!closed.current) go("ai");
         },
         onMessage: ({ message, role }) => {
@@ -717,6 +719,9 @@ export default function CallSheet({
     sent.current = false;
     setMuted(false);
     go("live_ring");
+    track("call_start", { call_kind: "owner" });
+    // handed over by the assistant: those details were counted with its card
+    if (!from) track("generate_lead", { lead_source: "call" });
     ringing.current = ringTone(audio);
     live.current = startLiveCall({ token: callToken, mic, onEvent: onLive });
   }
@@ -920,6 +925,7 @@ export default function CallSheet({
         return;
       }
       if (res.ok || res.status === 409) {
+        if (res.ok) track("generate_lead", { lead_source: "call" });
         cardName.current = who.name;
         if (afterCall.current) return endAiCall();
         cardAnswer.current?.(JSON.stringify({ status: "filled", name: who.name }));
@@ -1007,6 +1013,7 @@ export default function CallSheet({
     if (landed) {
       sent.current = true;
       token.current = null;
+      track("generate_lead", { lead_source: "voicemail" });
       go("sent");
       void speak(["sent", "bye"]);
       return;

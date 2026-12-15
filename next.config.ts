@@ -2,7 +2,8 @@ import type { NextConfig } from "next";
 
 // What pages may load: this site, YouTube and Vimeo frames for lab articles, and https images (a
 // post's cover may live elsewhere, which the post validator allows), plus Cloudflare Web Analytics,
-// whose beacon script Cloudflare adds to each page and which reports to cloudflareinsights.com.
+// whose beacon script Cloudflare adds to each page and which reports to cloudflareinsights.com, and
+// Google Analytics (src/lib/analytics.ts), without the addresses Google's ads would need.
 // «كلّمنا» plays back the visitor's own recording from a blob: URL before it's sent, and the admin's
 // notification worker is a script from this site.
 // Scripts keep 'unsafe-inline' because Next's own bootstrap scripts are inline; nonces instead would
@@ -10,12 +11,12 @@ import type { NextConfig } from "next";
 // without.
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+  "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
   // the voice assistant: ElevenLabs' WebRTC (LiveKit) and its API
-  "connect-src 'self' https://cloudflareinsights.com https://api.elevenlabs.io wss://livekit.rtc.elevenlabs.io https://livekit.rtc.elevenlabs.io",
+  "connect-src 'self' https://cloudflareinsights.com https://api.elevenlabs.io wss://livekit.rtc.elevenlabs.io https://livekit.rtc.elevenlabs.io https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   "media-src 'self' https: blob:",
   "worker-src 'self'",
   "frame-src https://www.youtube.com https://www.youtube-nocookie.com https://player.vimeo.com",

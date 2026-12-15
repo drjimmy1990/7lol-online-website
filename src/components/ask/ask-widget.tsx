@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { bareLink, openFullLink, track } from "@/lib/analytics";
 import { QUESTION_MIN, normalizeEmail, normalizePhone } from "@/lib/contact-format";
 import "./ask-widget.css";
 
@@ -337,6 +338,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
   function toggle(next: boolean) {
     setOpen(next);
     if (next) {
+      track("chat_open");
       setNudge(false);
       setUnread(false);
     }
@@ -357,6 +359,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         body: JSON.stringify({ question: q, name: w.name, contact: w.phone, email: w.email, page: pathname, website: trap }),
       });
       if (res.ok) {
+        track("generate_lead", { lead_source: "chat" });
         setPending("");
         say(mk("us", `وصل سؤالك. محمد هيرد عليك على ${iso(w.phone)} في أقرب وقت.`));
         return;
@@ -502,6 +505,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         return;
       }
       if (!res.ok) throw new Error(String(res.status));
+      track("generate_lead", { lead_source: "chat" });
       const j = (await res.json()) as { token?: string };
       if (j.token && j.token !== token) {
         setToken(j.token);
@@ -581,7 +585,12 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
                 {LABEL[m.from] && <small>{LABEL[m.from]}</small>}
                 {m.text}
                 {m.link && (
-                  <a href={m.link.href} target="_blank" rel="noopener noreferrer">
+                  <a
+                    href={bareLink(m.link.href)}
+                    onClick={(e) => openFullLink(e, m.link!.href)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
                     {m.link.label}
                   </a>
                 )}
@@ -636,7 +645,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
                   ابعت لمحمد
                 </button>
                 {waHref && (
-                  <a className="ask-wa" href={waHref} target="_blank" rel="noopener noreferrer">
+                  <a className="ask-wa" href={bareLink(waHref)} onClick={(e) => openFullLink(e, waHref)} target="_blank" rel="noopener noreferrer">
                     أو كلّمنا على الواتساب على طول
                   </a>
                 )}
@@ -645,7 +654,13 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
           </div>
 
           {live && status === "human" && waHref && (
-            <a className="ask-wa ask-wa-foot" href={waHref} target="_blank" rel="noopener noreferrer">
+            <a
+              className="ask-wa ask-wa-foot"
+              href={bareLink(waHref)}
+              onClick={(e) => openFullLink(e, waHref)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               أو كمّل مع محمد على الواتساب
             </a>
           )}

@@ -14,6 +14,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/app-providers";
+import { bareLink, openFullLink, track } from "@/lib/analytics";
 import {
   Questionnaire,
   QuestionnaireActions,
@@ -192,7 +193,8 @@ function QuestionnaireStepsContent({
         <div className="flex flex-wrap items-center gap-3">
           {waHref ? (
             <a
-              href={waHref}
+              href={bareLink(waHref)}
+              onClick={(e) => openFullLink(e, waHref)}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90"
@@ -474,6 +476,7 @@ export function StartScoperView() {
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error || "Failed to save lead");
       }
+      track("generate_lead", { lead_source: "form" });
       const data = (await res.json()) as { id?: string; lead?: { id?: string } };
       setSavedLeadId(data.id ?? data.lead?.id ?? null);
     } catch (err) {
