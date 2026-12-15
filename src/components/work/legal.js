@@ -114,7 +114,7 @@ function boot() {
   size(); render(0);
   W.pinScene('#scene', 3.4, render);
   W.extras();
-  W.on(window, 'resize', () => { size(); render(lastP < 0 ? 0 : lastP); });
+  W.onResize(() => { size(); render(lastP < 0 ? 0 : lastP); });
   ScrollTrigger.refresh();
 }
 return boot;

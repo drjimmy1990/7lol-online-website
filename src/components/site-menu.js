@@ -1,11 +1,10 @@
 /* The header's menu on phones and tablets (site-nav.ts draws it), and the jump to a section.
  * Shared by the homepage (journey.js) and every other page (work-kit.js). */
+import { topOf } from './stick';
 
-/** Scroll to a section. A pinned section is measured by its trigger: once the reader is past it,
- * the element itself sits at the end of its pin, and scrolling to it would land there. */
-export function goTo(target, { lenis, ScrollTrigger, duration = 1.5 }) {
-  const st = ScrollTrigger.getAll().find((s) => s.pin && s.trigger === target);
-  const y = st ? st.start + 2 : target.getBoundingClientRect().top + scrollY;
+/** Scroll to a section. */
+export function goTo(target, { lenis, duration = 1.5 }) {
+  const y = topOf(target);
   if (lenis) lenis.scrollTo(y, { duration, force: true });
   else scrollTo({ top: y, behavior: 'auto' });
 }

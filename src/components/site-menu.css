@@ -1,9 +1,17 @@
 /* The header's current item, and its menu on phones and tablets (site-nav.ts, site-menu.js). */
 .nav a.on{color:var(--bone);background:rgba(244,236,226,.06)}
-.mbtn{display:none}
+.mbtn,.hdr-posts{display:none}
 .mnav{display:none}
 @media (max-width: 900px){
   .mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line2);border-radius:50%;background:rgba(11,9,7,.62);color:var(--bone);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .2s,background .2s}
+  .hdr-posts{display:block;padding:10px 8px;font-family:var(--fd);font-weight:600;font-size:14px;line-height:1.6;color:var(--bone);white-space:nowrap;transition:color .2s}
+  .hdr-posts:hover,.hdr-posts[aria-current]{color:var(--ember2)}
+  .hdr-posts:focus-visible{outline:2px solid var(--ember);outline-offset:-2px;border-radius:8px}
+  html.menu-open .hdr-posts{visibility:hidden} /* the open menu has it */
+  /* a blur over scenes that move on every frame is the costliest thing a phone can be asked to paint,
+     and at this opacity it can't be seen */
+  html .hdr.solid{background:rgba(11,9,7,.95);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html .hdr .mbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
   .mbtn:hover,.mbtn[aria-expanded="true"]{border-color:rgba(255,90,31,.6)}
   .mbtn i{display:block;width:17px;height:1.6px;border-radius:2px;background:currentColor;transition:transform .4s cubic-bezier(.6,0,.2,1)}
   .mbtn[aria-expanded="true"] i:first-child{transform:translateY(3.8px) rotate(45deg)}
@@ -31,6 +39,7 @@
   html.menu-open .ask{visibility:hidden}
   html.menu-open .site-hdr{z-index:1000}
 }
+@media (max-width: 340px){.hdr-posts{display:none}} /* no room: it stays in the menu */
 @media (max-width: 760px){
   .hdr-cta{gap:8px}
   .hdr-cta .pill{padding:10px 16px}

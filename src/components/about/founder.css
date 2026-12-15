@@ -67,7 +67,7 @@
   .fd-photo{justify-self:stretch;max-width:none;order:-1}
   .fd-card{grid-template-columns:1fr;gap:4px;min-height:0;top:calc(var(--hdr) + 3svh + var(--i) * 12px);border-radius:22px}
   .fd-card .n{font-size:64px}
-  .fd-strip{gap:10px;margin-block:34px 30px}
+  .fd-strip{gap:10px;margin:34px -20px 30px} /* the phone's own side padding (work.css): --pad is wider, and pushed the page 6px past the screen */
   .fd-row{gap:10px}
   .fd-row li{padding:10px 16px;font-size:14px;gap:10px;border-radius:14px}
   .fd-row li svg,.fd-row li .mono{width:22px;height:22px}

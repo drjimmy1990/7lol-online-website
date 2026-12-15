@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand-mark";
-import { awayHref, NAV_ITEMS } from "@/components/site-nav";
+import { awayHref, NAV_ITEMS, POSTS_LINK } from "@/components/site-nav";
 import { initMenu } from "@/components/site-menu";
 import "@/components/site-menu.css";
 
@@ -75,6 +75,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hdr-cta">
+          <NavLink href={POSTS_LINK.page} className="hdr-posts" current={isCurrent(POSTS_LINK.page)}>
+            {POSTS_LINK.label}
+          </NavLink>
           <Link className="pill" href="/start">
             ابدأ مشروعك
           </Link>

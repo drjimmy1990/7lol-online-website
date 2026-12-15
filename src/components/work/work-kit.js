@@ -7,6 +7,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { PROJECTS, createField } from '@/lib/visuals/constellations';
 import { goTo, initMenu } from '../site-menu';
+import { onPageResize, stick } from '../stick';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -36,6 +37,10 @@ if (!REDUCED) {
   gsap.ticker.lagSmoothing(0);
 }
 const scrollY_ = () => (lenis ? lenis.scroll : scrollY);
+/** Calls fn when the page's real size changes (see stick.js). */
+const onResize = (fn) => cleanups.push(onPageResize(fn));
+/** Holds a section on screen for `screens` more screens of scroll; returns what ScrollTrigger needs to follow it. */
+const hold = (el, screens) => { const h = stick(el, `${screens * 100}svh`); cleanups.push(h.release); return { trigger: h.track, start: 'top top', end: h.end }; };
 
 /* hero: the project's own constellation assembles out of the dust, then drifts */
 function heroField(key) {
@@ -78,18 +83,19 @@ function reveals() {
     gsap.to(o, { v: to, duration: 1.6, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 88%' }, onUpdate: () => { el.textContent = pre + fmt(Math.round(o.v)); } });
   });
   if (REDUCED) return;
-  gsap.utils.toArray('.rv').forEach(el => gsap.from(el, { opacity: 0, y: 26, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 86%' } }));
+  // from the screen's edge, so a fast scroll doesn't meet an empty section
+  gsap.utils.toArray('.rv').forEach(el => gsap.from(el, { opacity: 0, y: 26, duration: .9, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 97%' } }));
   // the feature track and the tools stack animate their own cards
-  gsap.utils.toArray('.rv-list').filter(l => !l.closest('.w-does, .w-tools')).forEach(list => gsap.from(list.children, { opacity: 0, y: 22, duration: .8, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: list, start: 'top 84%' } }));
+  gsap.utils.toArray('.rv-list').filter(l => !l.closest('.w-does, .w-tools')).forEach(list => gsap.from(list.children, { opacity: 0, y: 22, duration: .8, ease: 'expo.out', stagger: .07, scrollTrigger: { trigger: list, start: 'top 97%' } }));
 }
 
-/* the signature scene: pinned, driven by scroll progress (0..1) */
+/* the signature scene: held on screen, driven by scroll progress (0..1) */
 function pinScene(sel, vh, onP) {
   const el = $(sel); if (!el) return null;
   const bar = el.querySelector('.scene-bar i');
   const run = (p) => { onP(p); if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`; };
   if (REDUCED) { el.classList.add('static'); requestAnimationFrame(() => run(1)); return null; }
-  return ScrollTrigger.create({ trigger: el, start: 'top top', end: () => '+=' + Math.round(innerHeight * vh), pin: true, anticipatePin: 1,
+  return ScrollTrigger.create({ ...hold(el, vh),
     onUpdate: (s) => run(s.progress), onRefresh: (s) => run(s.progress) });
 }
 /* «بيعمل إيه»: the feature cards ride a pinned track sideways; the card in the middle wakes up and lists what it does */
@@ -127,7 +133,7 @@ function doesTrack() {
     ghost.style.transform = `translateX(${(p * 14).toFixed(2)}vw)`;
   };
   measure(); render(0);
-  ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(innerHeight * .6 * n), pin: true, anticipatePin: 1,
+  ScrollTrigger.create({ ...hold(sec, .6 * n),
     onUpdate: (s) => render(s.progress), onRefresh: (s) => { measure(); render(s.progress); } });
 }
 
@@ -174,7 +180,7 @@ function toolsScene() {
     if (cnt.textContent !== String(landed)) cnt.textContent = landed;
   };
   measure(); render(0);
-  ScrollTrigger.create({ trigger: sec, start: 'top top', end: () => '+=' + Math.round(innerHeight * 2.6), pin: true, anticipatePin: 1,
+  ScrollTrigger.create({ ...hold(sec, 2.6),
     onUpdate: (s) => render(s.progress), onRefresh: (s) => { measure(); render(s.progress); } });
 }
 
@@ -191,12 +197,12 @@ function steps(list, p, edges) {
 function chrome() {
   ScrollTrigger.create({ trigger: '.w-hero', start: 'bottom ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (s) => $('.hdr').classList.toggle('solid', s.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (s) => { $('#prog').style.transform = `scaleX(${s.progress})`; } });
-  document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, ScrollTrigger, duration: 1.4 }); }));
+  document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, duration: 1.4 }); }));
   cleanups.push(initMenu({ on, lenis }));
-  on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => ScrollTrigger.refresh(), 150); });
+  onResize(() => { clearTimeout(rT); rT = setTimeout(() => ScrollTrigger.refresh(), 150); });
 }
 
-return { $, REDUCED, clamp, lerp, ss, ar, isMob, heroField, heroIn, reveals, pinScene, extras, steps, chrome, on, FD, FB, get lenis() { return lenis; },
+return { $, REDUCED, clamp, lerp, ss, ar, isMob, heroField, heroIn, reveals, pinScene, extras, steps, chrome, on, onResize, FD, FB, get lenis() { return lenis; },
   destroy() { clearTimeout(rT); cleanups.splice(0).reverse().forEach((f) => f()); if (lenis) lenis.destroy(); if (window.lenis === lenis) delete window.lenis; } };
 }
 

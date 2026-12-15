@@ -326,6 +326,11 @@ body:has(.chapter) .ask { --a-bottom: 66px; }
   .ask-fab { min-height: 48px; padding: 4px 6px 4px 14px; gap: 8px; }
   .ask-fab .ask-ava { width: 38px; height: 38px; }
   .ask-fab-t small { display: none; }
+  /* over a scene the launcher is just the face: the scenes keep their words clear of a round button */
+  .ask-fab { transition: padding 0.3s, gap 0.3s; }
+  .ask-fab-t { max-width: 80px; overflow: hidden; white-space: nowrap; transition: max-width 0.3s, opacity 0.2s; }
+  .ask[data-mini]:not([data-open]) .ask-fab { padding: 4px 5px; gap: 0; }
+  .ask[data-mini]:not([data-open]) .ask-fab-t { max-width: 0; opacity: 0; }
   .ask-nudge { inset-inline-start: auto; inset-inline-end: 0; bottom: 60px; }
   .ask-panel {
     position: fixed;
@@ -338,5 +343,5 @@ body:has(.chapter) .ask { --a-bottom: 66px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ask, .ask-panel, .ask-msg, .ask-dots i, .ask-nudge { animation: none; transition: none; }
+  .ask, .ask-fab, .ask-fab-t, .ask-panel, .ask-msg, .ask-dots i, .ask-nudge { animation: none; transition: none; }
 }

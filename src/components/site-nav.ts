@@ -5,11 +5,12 @@
 export type NavWhere = "home" | "work" | "about";
 
 /** The header's items, also used by the regular pages' header (layout/site-header.tsx). `id` is the item's
- * section on the homepage, `page` its own page: from any other page an item goes to its page when it has one. */
+ * section on the homepage, `page` its own page: from any other page an item goes to its page when it has one.
+ * The posts always open their own page, the homepage included; `sec` only marks the item while its section is on screen. */
 export const NAV_ITEMS = [
   { k: "work", label: "الشغل", id: "act-work" },
   { k: "stack", label: "العدّة", id: "act-stack" },
-  { k: "lab", label: "المعمل", id: "act-lab", page: "/lab" },
+  { k: "lab", label: "الشروحات", page: "/lab", sec: "act-lab" },
   { k: "about", label: "عننا", page: "/about" },
   { k: "start", label: "تواصل", id: "act-start" },
 ] as const;
@@ -23,10 +24,13 @@ function attrs(i: NavItem, where: NavWhere): string {
   const home = where === "home";
   const id = "id" in i ? i.id : null;
   const href = home && id ? `#${id}` : awayHref(i);
-  const go = home && id ? ` data-go="#${id}" data-sec="${id}"` : "";
+  const go = home && id ? ` data-go="#${id}" data-sec="${id}"` : home && "sec" in i ? ` data-sec="${i.sec}"` : "";
   const cur = i.k === where ? ' class="on" aria-current="page"' : "";
   return `href="${href}"${go}${cur}`;
 }
+
+/** On phones and tablets the links are in the menu; the posts also keep a link in the header itself. */
+export const POSTS_LINK = NAV_ITEMS[2];
 
 const cta = (where: NavWhere) => (where === "home" ? `href="#act-start" data-go="#act-start"` : `href="/start"`);
 
@@ -42,6 +46,7 @@ export function siteHeaderHTML(where: NavWhere): string {
     ${ITEMS.map((i) => `<a ${attrs(i, where)}>${i.label}</a>`).join("\n    ")}
   </nav>
   <div class="hdr-cta">
+    <a class="hdr-posts" href="${POSTS_LINK.page}">${POSTS_LINK.label}</a>
     <a class="pill" ${cta(where)}>ابدأ مشروعك</a>
     <button class="mbtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة"><i></i><i></i></button>
   </div>

@@ -124,7 +124,7 @@ function boot() {
   }
   const fig = $('.fd-photo'), unSq = fig ? squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) : null;
   gsap.ticker.add(frame);
-  W.on(window, 'resize', () => render(p));
+  W.onResize(() => render(p));
   ScrollTrigger.refresh();
   return () => { gsap.ticker.remove(frame); if (unSq) unSq(); if (f) f.destroy(); f = null; };
 }

@@ -18,16 +18,29 @@ const inOut = (x) => (x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 const hexLum = (h) => { const n = parseInt(h, 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255; return .2126 * r + .7152 * g + .0722 * b; };
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
-/** Orthogonal traces with 45° corners. */
-function chamfer(pts, c = 18) {
-  let d = `M${pts[0][0]},${pts[0][1]}`;
+/** Orthogonal traces with 45° corners, as points. */
+function corners(pts, c = 18) {
+  const out = [pts[0]];
   for (let i = 1; i < pts.length - 1; i++) {
     const [ax, ay] = pts[i - 1], [bx, by] = pts[i], [cx, cy] = pts[i + 1];
     const l1 = Math.hypot(bx - ax, by - ay), l2 = Math.hypot(cx - bx, cy - by), r = Math.min(c, l1 / 2, l2 / 2);
-    d += `L${bx - (bx - ax) / l1 * r},${by - (by - ay) / l1 * r}L${bx + (cx - bx) / l2 * r},${by + (cy - by) / l2 * r}`;
+    out.push([bx - (bx - ax) / l1 * r, by - (by - ay) / l1 * r], [bx + (cx - bx) / l2 * r, by + (cy - by) / l2 * r]);
   }
-  const e = pts[pts.length - 1];
-  return d + `L${e[0]},${e[1]}`;
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+const chamfer = (pts, c) => 'M' + corners(pts, c).map((p) => p.join(',')).join('L');
+
+/** Points along a trace. The browser's own getPointAtLength walks the whole path on every call, and the
+ * packet and its tail ask eight times per frame. */
+function walker(pts) {
+  const at = [0];
+  for (let i = 1; i < pts.length; i++) at.push(at[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+  return { L: at[at.length - 1], point(d) {
+    let i = 1; while (i < pts.length - 1 && at[i] < d) i++;
+    const f = clamp((d - at[i - 1]) / (at[i] - at[i - 1] || 1)), a = pts[i - 1], b = pts[i];
+    return { x: lerp(a[0], b[0], f), y: lerp(a[1], b[1], f) };
+  } };
 }
 
 /**
@@ -178,8 +191,7 @@ export function createBoard(root, { mobile }) {
   for (let s = 1; s < TRIP.length; s++) {
     const a = TRIP[s - 1][0], b = TRIP[s][0], pa = BUS[a][0].pts, pb = BUS[b][0].pts;
     const pts = [[ZONES[a].cx, ZONES[a].cy + 14], ...pa.slice().reverse(), C0, ...pb, [ZONES[b].cx, ZONES[b].cy + 14]];
-    const p = el('path', { d: chamfer(pts, 18), fill: 'none', stroke: 'none' }, svg);
-    legs.push({ p, L: p.getTotalLength() });
+    legs.push(walker(corners(pts, 18)));
   }
 
   /* ---------- camera: a viewBox worked out from the time, framed below the header ---------- */
@@ -269,7 +281,7 @@ export function createBoard(root, { mobile }) {
   let capK = -1, hudK = -1, capBg = '';
   function packetAt(p) {
     const i = Math.min(legs.length - 1, Math.floor(p)), f = p - i, leg = legs[i];
-    return (d) => leg.p.getPointAtLength(clamp(f - d) * leg.L);
+    return (d) => leg.point(clamp(f - d) * leg.L);
   }
   function sync(t) {
     applyCam(camAt(t));
@@ -290,7 +302,8 @@ export function createBoard(root, { mobile }) {
 
     // chips that are powered
     let lit = 0; ZG.forEach((G) => G.chips.forEach((c) => { if (+gsap.getProperty(c.lit, 'opacity') > .5) lit++; }));
-    meterN.textContent = `${lit} / ${TOOL_COUNT}`; meterB.style.width = (lit / TOOL_COUNT * 100).toFixed(1) + '%';
+    const said = `${lit} / ${TOOL_COUNT}`; if (meterN.textContent !== said) meterN.textContent = said;
+    meterB.style.width = (lit / TOOL_COUNT * 100).toFixed(1) + '%';
 
     // the trip
     const inTrip = t > T.TRIP0 && t < T.OUT0;

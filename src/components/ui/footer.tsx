@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div>© {new Date().getFullYear()} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
       <nav aria-label="روابط الموقع">
         <a href="/#act-work">الشغل</a>
-        <Link href="/lab">المعمل</Link>
+        <Link href="/lab">الشروحات</Link>
         <Link href="/about">عننا</Link>
         <Link href="/start">ابدأ</Link>
         <a href="#call">كلّمنا</a>

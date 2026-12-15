@@ -70,7 +70,7 @@ function boot() {
   layout(); render(0);
   W.pinScene('#scene', 3.6, (p) => { lastP = p; render(p); });
   W.extras();
-  W.on(window, 'resize', () => { layout(); render(lastP); });
+  W.onResize(() => { layout(); render(lastP); });
   ScrollTrigger.refresh();
 }
 return boot;

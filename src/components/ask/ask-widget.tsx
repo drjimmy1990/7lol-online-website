@@ -39,6 +39,10 @@ const TOKEN_KEY = "ask.chat";
 const WHO_KEY = "ask.who";
 const OPENED_KEY = "ask.opened";
 const NUDGED_KEY = "ask.nudged";
+/** A scene that holds the screen while the page scrolls (components/stick.js) is filling it now. */
+const inScene = () => [...document.querySelectorAll(".stick-track")].some((t) => { const r = t.getBoundingClientRect(); return r.top < innerHeight * 0.4 && r.bottom > innerHeight * 0.8; });
+/** ...or is about to: the nudge stays for 8 seconds, long enough to scroll into the next one. */
+const nearScene = () => [...document.querySelectorAll(".stick-track")].some((t) => { const r = t.getBoundingClientRect(); return r.top < innerHeight * 2 && r.bottom > innerHeight * 0.3; });
 // keeps a phone number or email in its own direction inside an Arabic sentence
 const iso = (s: string) => `⁦${s}⁩`;
 let uid = 0;
@@ -86,6 +90,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
   const [unread, setUnread] = useState(false);
   const [nudge, setNudge] = useState(false);
   const [lift, setLift] = useState(0);
+  const [mini, setMini] = useState(false);
   const [away, setAway] = useState(false);
   const [who, setWho] = useState<Who>(() => {
     const blank = { name: "", phone: "", email: "" };
@@ -229,14 +234,16 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
     let raf = 0;
     let cur = 0;
     const HIT = "a, button, input, select, textarea, [role='button'], .chapter";
-    // the top edge of the highest link or button the launcher's box would cover, lifted by dy
-    const blockerTop = (rest: DOMRect, dy: number) => {
+    // the top edge of the highest link or button the launcher's box would cover, lifted by dy. A link the size
+    // of a card has plenty left to tap: climbing over it put the launcher mid-screen, or nowhere
+    const blockerTop = (rest: DOMRect, dy: number, cards = false) => {
       const t = rest.top - dy - 6, btm = rest.bottom - dy + 6, l = rest.left - 6, rr = rest.right + 6;
       let top = Infinity;
       for (const el of document.querySelectorAll(HIT)) {
         if (root.current?.contains(el)) continue;
         const box = el.getBoundingClientRect();
         if (!box.width || !box.height || box.bottom <= t || box.top >= btm || box.right <= l || box.left >= rr) continue;
+        if (!cards && box.height > rest.height * 2.5) continue;
         // a link that wraps is several boxes, one per line; check each
         for (const r of el.getClientRects()) {
           if (!r.width || !r.height || r.bottom <= t || r.top >= btm || r.right <= l || r.left >= rr) continue;
@@ -269,9 +276,10 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         setLift(next);
       }
       setAway(gone);
+      setMini(scrollY > 40 && inScene());
       // the nudge is wider than the launcher: if it lands on a link or a button, it goes
       const tip = host.querySelector(".ask-nudge");
-      if (tip && (gone || blockerTop(tip.getBoundingClientRect(), 0) !== Infinity)) setNudge(false);
+      if (tip && (gone || (innerWidth <= 760 && inScene()) || blockerTop(tip.getBoundingClientRect(), 0, true) !== Infinity)) setNudge(false);
     };
     // at most every 150 ms while scrolling (and once more after it stops): on a slow phone one check
     // can take several milliseconds, too much for every frame, and the lift eases in over 0.35 s anyway
@@ -300,9 +308,14 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
   useEffect(() => {
     if (hidden || store.get(NUDGED_KEY) || store.get(OPENED_KEY)) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let gone = 0;
+    let gone = 0, looked = 0;
     const onScroll = () => {
+      // now and then, not on every scroll event: asking where a scene is makes the browser lay the page out
+      const now = performance.now();
+      if (now - looked < 400) return;
+      looked = now;
       if (scrollY < innerHeight * 0.35) return;
+      if (innerWidth <= 760 && nearScene()) return; // on a phone it would sit on the scene's own words
       window.removeEventListener("scroll", onScroll);
       store.set(NUDGED_KEY, "1");
       setNudge(true);
@@ -527,6 +540,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
       className="ask"
       data-open={open || undefined}
       data-away={(away && !open) || undefined}
+      data-mini={(mini && !open) || undefined}
       style={{ "--a-lift": `${open ? 0 : lift}px` } as React.CSSProperties}
     >
       {open && (
@@ -717,7 +731,7 @@ export function AskWidget({ whatsapp }: { whatsapp: string | null }) {
         className="ask-fab"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
-        aria-label={open ? "اقفل الشات" : undefined}
+        aria-label={open ? "اقفل الشات" : mini ? "اسألني" : undefined}
         tabIndex={away && !open ? -1 : undefined}
         onClick={() => toggle(!open)}
       >

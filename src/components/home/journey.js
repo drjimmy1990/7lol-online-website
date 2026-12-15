@@ -11,6 +11,7 @@ import { ArcLight } from '@/lib/visuals/arclight';
 import { panelsHTML, workItems } from './work-panels';
 import { T as STACK_T } from './stack-layers';
 import { goTo, initMenu } from '../site-menu';
+import { onPageResize, stick, topOf } from '../stick';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +31,15 @@ const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 
 const ease = (t) => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const fmt = (n) => Math.round(n).toLocaleString('en-US');
+/** Sets an element's text only when it changes: the same text written again still costs a phone a layout. */
+const say = (el, v) => { v = String(v); if (el.textContent !== v) el.textContent = v; };
+/** Work that can wait until the page is up: one piece at a time, between frames, so a phone keeps
+ * answering the finger while the scenes further down get ready. */
+const later = []; let idleId = 0;
+const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 500 }) : (f) => setTimeout(f, 30);
+const unidle = window.cancelIdleCallback ? (id) => cancelIdleCallback(id) : (id) => clearTimeout(id);
+function nextPiece() { idleId = 0; if (dead) return; const job = later.shift(); if (job) job(); if (later.length) idleId = idle(nextPiece); }
+function whenIdle(...jobs) { later.push(...jobs); if (!idleId) idleId = idle(nextPiece); }
 
 /* =========================================================
    ACT 1 — the deck of real-life chaos
@@ -204,7 +214,7 @@ function shuffleDeal() {
 }
 function startDeal() {
   shuffleDeal();
-  if (REDUCED) { deal(frags.length); unanswered = 147; cnt.textContent = '0147'; return; }
+  if (REDUCED) { deal(frags.length); unanswered = 147; say(cnt, '0147'); return; }
   deal(6);
   let idleAt = 0;
   const TICK = 150;
@@ -212,7 +222,7 @@ function startDeal() {
     if (chaosP < .002) {
       if (dealt < frags.length) { if (now >= nextAt) { deal(1); const sk = Math.random() < .34 ? (Math.random() < .3 ? 3 : 2) : 1; nextAt = now + TICK * sk; } }
       else if (now >= idleAt) { unanswered += 1 + Math.floor(Math.random() * 2); idleAt = now + 700 + Math.random() * 900; }
-      cnt.textContent = String(unanswered).padStart(4, '0');
+      say(cnt, String(unanswered).padStart(4, '0'));
     }
     if (!dead) dealRaf = requestAnimationFrame(loop);
   };
@@ -239,7 +249,7 @@ function renderChaos(p) {
     if (f.d.l === 'x') {
       const fall = t;
       f.el.style.transform = `translate(${0}px, ${fall * G.H * .28}px) rotate(${f.rot + fall * 25}deg) scale(${f.sc * (1 - fall * .35)})`;
-      f.el.style.opacity = 1 - fall; f.el.style.filter = fall > .01 ? `blur(${fall * 6}px)` : '';
+      f.el.style.opacity = 1 - fall; f.el.style.filter = fall > .01 && !G.mob ? `blur(${fall * 6}px)` : ''; // a blur per card per frame is too much for a phone
       return;
     }
     const lift = Math.sin(t * Math.PI) * (G.mob ? 30 : 60);
@@ -252,14 +262,14 @@ function renderChaos(p) {
     f.rs.classList.toggle('ok', ok);
     f.el.style.zIndex = t > 0 ? 100 + f.k : '';
   });
-  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.85, .9, p) * .97); e.lastElementChild.textContent = landedLane[i]; });
+  laneEls.forEach((e, i) => { e.style.opacity = ss(.07, .15, p) * (1 - ss(.85, .9, p) * .97); say(e.lastElementChild, landedLane[i]); });
   // counter answers itself
   if (frozen !== null) {
     const left = Math.round(frozen * (1 - landed / G.sortedCount));
-    cnt.textContent = String(left).padStart(4, '0');
+    say(cnt, String(left).padStart(4, '0'));
     cnt.classList.toggle('zero', left === 0);
-    cntL.textContent = left === 0 ? 'كل الرسايل اترد عليها ✓' : 'رسالة مستنية رد';
-  } else { cnt.classList.remove('zero'); cntL.textContent = 'رسالة مستنية رد'; }
+    say(cntL, left === 0 ? 'كل الرسايل اترد عليها ✓' : 'رسالة مستنية رد');
+  } else { cnt.classList.remove('zero'); say(cntL, 'رسالة مستنية رد'); }
   $('#counter').style.opacity = 1 - ss(.55, .6, p);
   // captions
   cap1.style.opacity = ss(.1, .16, p) * (1 - ss(.46, .52, p));
@@ -287,7 +297,7 @@ function tickPackets(now) {
    ACT 2 — the work: real code graphs, anonymous by design
    ========================================================= */
 const WORK = workItems(data.work);
-let field = null, shapes = [], workS = 0, workActive = false, mobN = false;
+let field = null, shapes = [], workS = 0, workActive = false, mobN = false, panelEls = [], tickEls = [];
 const panelsEl = $('#panels'), ticksEl = $('#ticks'), readN = $('#readN'), readL = $('#readL');
 const cmEl = $('#codemap'), cmN = ['#cmP', '#cmF', '#cmR'].map($); let cmTw = null;
 /** The code map's three counts climb when a project lands, so the drawing reads as real code. */
@@ -301,9 +311,11 @@ function countCode(c) {
 const U = WORK.length - 1 + .5; // scroll units
 
 function buildPanels() {
-  panelsEl.innerHTML = panelsHTML(WORK);
+  if (!panelsEl.children.length) panelsEl.innerHTML = panelsHTML(WORK); // the server already sent them
+  panelEls = [...panelsEl.querySelectorAll('.panel')];
   ticksEl.innerHTML = WORK.slice(1, -1).map((w, i) => `<li><button data-j="${i + 1}" aria-label="${w.title}"><i></i>${String(i + 1).padStart(2, '0')}</button></li>`).join('');
   ticksEl.querySelectorAll('button').forEach(b => on(b, 'click', () => { const j = +b.dataset.j; const st = workST; if (!st) return; const y = st.start + ((j + .25) / U) * (st.end - st.start); lenis ? lenis.scrollTo(y, { duration: 1.4 }) : scrollTo(0, y); }));
+  tickEls = [...ticksEl.children];
 }
 
 function shapeParams(j) {
@@ -314,26 +326,42 @@ function shapeParams(j) {
   return { offX: mob ? 0 : -.3, offY: mob ? .4 : 0, scale: (mob ? .5 : .84) * (big ? 1.1 : 1), px: (mob ? .62 : 1) * (big ? 2.2 : 2.3) };
 }
 
-function initField() {
-  const cv = $('#field');
-  mobN = innerWidth < 760;
-  const N = mobN ? 7000 : 16000;
-  field = createField(cv, { maxPoints: N, px: 1.6 });
-  if (!field) { cv.style.display = 'none'; return; }
-  shapes.push(field.addDust(mobN ? 900 : 2400));
-  const P = PROJECTS;
-  WORK.slice(1, -1).forEach(w => shapes.push(field.addProject(P.findIndex(p => p.key === w.key))));
-  shapes.push(field.addWord('حلول', `900 380px ${FD}`));
-  field.setPair(0, 1);
+/** The dots, shape by shape: each project's drawing is laid out on its own, so none of them holds up the page. */
+function fieldPieces() {
+  const shape = (add) => () => { if (field) shapes.push(add()); };
+  return [
+    () => {
+      const cv = $('#field');
+      mobN = innerWidth < 760;
+      field = createField(cv, { maxPoints: mobN ? 7000 : 16000, px: 1.6 });
+      if (!field) cv.style.display = 'none';
+    },
+    shape(() => field.addDust(mobN ? 900 : 2400)),
+    ...WORK.slice(1, -1).map((w) => shape(() => field.addProject(PROJECTS.findIndex((p) => p.key === w.key)))),
+    shape(() => field.addWord('حلول', `900 380px ${FD}`)),
+  ];
 }
 let lastSeg = -1, lastPanelState = '';
 function renderWork(now) {
-  if (!field) return;
   const s = clamp(workS, 0, U);
   const j = Math.min(Math.floor(s), WORK.length - 2), f = s - j;
   let mix = ss(.5, 1, f);
   if (REDUCED) mix = f < .75 ? 0 : 1;
   if (s >= WORK.length - 1) mix = 1;
+  if (field && shapes.length > j + 1) drawField(now, s, j, mix);
+  // panels. On a phone the words sit under the drawing, so one project can take over from the next sooner;
+  // with the wide screen's timing, half of the scroll between two projects had nothing to read
+  const [in0, in1, out0, out1] = G.mob ? [.3, .16, .58, .7] : [.2, .03, .5, .62];
+  panelEls.forEach((el, k) => {
+    const o = (k === 0 ? 1 : ss(k - in0, k - in1, s)) * (k === WORK.length - 1 ? 1 : 1 - ss(k + out0, k + out1, s));
+    el.style.opacity = o;
+    el.style.visibility = o < .01 ? 'hidden' : 'visible';
+    const lift = (1 - o) * 18;
+    if (!el.classList.contains('outro')) el.style.translate = `0 ${(k > 0 && s < k ? lift : -lift * .5).toFixed(1)}px`;
+  });
+  renderWorkUI(s, j, mix);
+}
+function drawField(now, s, j, mix) {
   field.setPair(j, j + 1);
   const A = shapeParams(j), B = shapeParams(j + 1), st = field.state;
   st.mix = mix; st.offX = lerp(A.offX, B.offX, mix); st.offY = lerp(A.offY, B.offY, mix); st.scale = lerp(A.scale, B.scale, mix); st.px = lerp(A.px, B.px, mix);
@@ -343,14 +371,9 @@ function renderWork(now) {
   const tgt = Math.round(ry / (Math.PI * 2)) * Math.PI * 2;
   st.rotY = lerp(ry, tgt, wk); st.rotX = lerp(rx, 0, wk);
   field.draw(now);
-  // panels
-  panelsEl.querySelectorAll('.panel').forEach((el, k) => {
-    const o = (k === 0 ? 1 : ss(k - .2, k - .03, s)) * (k === WORK.length - 1 ? 1 : 1 - ss(k + .5, k + .62, s));
-    el.style.opacity = o;
-    el.style.visibility = o < .01 ? 'hidden' : 'visible';
-    const lift = (1 - o) * 18;
-    if (!el.classList.contains('outro')) el.style.marginTop = (k > 0 && s < k ? lift : -lift * .5) + 'px';
-  });
+}
+/** Everything around the drawing: the project's number, its code map, the cue and the ticks. */
+function renderWorkUI(s, j, mix) {
   panelsEl.style.setProperty('--bg', 1 - ss(WORK.length - 1.45, WORK.length - 1.1, s));
   // readout: the project's headline fact (swaps while the dots are mid-morph)
   const cur = mix > .5 ? j + 1 : j, fw = WORK[cur], fa = fw && fw.fact;
@@ -368,7 +391,7 @@ function renderWork(now) {
   $('.chapter').style.opacity = (1 - ss(.04, .16, enter) * (1 - ss(.9, 1, enter))).toFixed(3);
   // ticks
   const active = Math.round(s - .25);
-  ticksEl.querySelectorAll('li').forEach((li, i) => li.classList.toggle('on', i + 1 === active));
+  tickEls.forEach((li, i) => li.classList.toggle('on', i + 1 === active));
   ticksEl.style.opacity = ss(.3, .6, s) * (1 - ss(WORK.length - 1.6, WORK.length - 1.2, s));
 }
 
@@ -419,9 +442,11 @@ const SCENES = {
   web: {
     html: () => `<div class="sc sc-web"><svg aria-hidden="true"></svg><div class="dev d1"><span>الموقع</span><b>12</b></div><div class="dev d2"><span>التطبيق</span><b>12</b></div><div class="dev d3"><span>الكاشير</span><b>12</b></div><div class="db"><i></i>قاعدة بيانات واحدة</div><i class="pk"></i><i class="pk"></i><i class="pk"></i><span class="lbl">المخزون · كشري كبير</span></div>`,
     run(el, p) {
-      const W = el.clientWidth, H = el.clientHeight; if (!W) return;
-      const c = (q) => { const e = el.querySelector(q); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; };
-      const D = c('.db'), A = c('.d1'), B = c('.d2'), K = c('.d3');
+      const { W, D, A, B, K } = sizeOf(el, () => {
+        const c = (q) => { const e = el.querySelector(q); return [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2]; };
+        return { W: el.clientWidth, D: c('.db'), A: c('.d1'), B: c('.d2'), K: c('.d3') };
+      });
+      if (!W) return;
       const svg = el.querySelector('svg'); if (svg.dataset.w != W) { svg.dataset.w = W; svg.innerHTML = [A, B, K].map(([x, y]) => `<line x1="${D[0]}" y1="${D[1]}" x2="${x}" y2="${y}"/>`).join(''); }
       const sold = p > .22, synced = p > .66, pk = el.querySelectorAll('.pk');
       el.querySelector('.d3 b').textContent = sold ? 11 : 12;
@@ -447,10 +472,12 @@ const SCENES = {
   site: {
     html: (m) => `<div class="sc sc-site"><canvas></canvas><div class="nums"><div><b data-n="${m.parts}">0</b><span>جزء في الكود</span></div><div><b data-n="${m.links}">0</b><span>علاقة بينهم</span></div><div><b data-n="${m.flows}">0</b><span>مسار تشغيل</span></div></div></div>`,
     run(el, p) {
-      const cv = el.querySelector('canvas'), W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
+      const cv = el.querySelector('canvas'), { W, H } = sizeOf(el, () => ({ W: cv.clientWidth, H: cv.clientHeight })); if (!W) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      const g = cv.getContext('2d'), S = siteGraph(), x0 = 18, y0 = 14, w = W - 36, h = H - 24;
+      const g = cv.getContext('2d');
+      if (p <= 0) { g.clearRect(0, 0, cv.width, cv.height); return; } // nothing drawn yet, so no need to lay the graph out
+      const S = siteGraph(), x0 = 18, y0 = 14, w = W - 36, h = H - 24;
       g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
       const at = (n) => [x0 + n.x * w, y0 + n.y * h];
       // links draw in after their parts show up
@@ -496,6 +523,11 @@ function siteGraph() {
   return (siteG = { nodes, edges });
 }
 let labCards = [], labST = null;
+/** What a lab scene measures, read once and kept until the page is laid out again (freshSizes): reading it
+ * on every frame, between the writes, made the browser lay the cards out several times per frame. */
+let sizes = new WeakMap();
+const sizeOf = (el, read) => { let s = sizes.get(el); if (!s) sizes.set(el, s = read()); return s; };
+const freshSizes = () => { sizes = new WeakMap(); labCards.forEach((c) => { c.p = null; }); };
 function buildLab() {
   const items = LAB.map(a => ({ ...a, kind: SCENES[a.cat] ? a.cat : 'ai' })).concat(LAB_SITE ? [{ ...LAB_SITE, kind: 'site' }] : []);
   const tr = $('#labTrack');
@@ -509,15 +541,16 @@ function renderLab(P) {
   const n = labCards.length; if (!n) return;
   if (REDUCED) { labCards.forEach(c => SCENES[c.item.kind].run(c.sc, 1, c.item)); return; }
   const f = -.5 + clamp(P) * n, vp = $('#labVp'), tr = $('#labTrack'); // f = which card is in front
-  const max = Math.max(0, tr.offsetWidth - vp.clientWidth * .95); // RTL: the track overflows to the left; slide it right
+  const { max } = sizeOf(tr, () => ({ max: Math.max(0, tr.offsetWidth - vp.clientWidth * .95) })); // RTL: the track overflows to the left; slide it right
   tr.style.transform = `translateX(${(clamp(f / Math.max(1, n - 1)) * max).toFixed(1)}px)`;
   labCards.forEach((c, i) => {
     const d = Math.min(1, Math.abs(clamp(f, 0, n - 1) - i)); // the first and last cards sit in focus at the ends
-    SCENES[c.item.kind].run(c.sc, clamp(f - i + .8), c.item);
+    const p = clamp(f - i + .8);
+    if (c.p !== p) { c.p = p; SCENES[c.item.kind].run(c.sc, p, c.item); }
     c.el.classList.toggle('cur', d < .5);
     c.el.style.setProperty('--fs', (1 - .07 * d).toFixed(3)); c.el.style.setProperty('--fo', (1 - .42 * d).toFixed(3));
   });
-  $('#labI').textContent = String(clamp(Math.floor(f + .5), 0, n - 1) + 1).padStart(2, '0');
+  say($('#labI'), String(clamp(Math.floor(f + .5), 0, n - 1) + 1).padStart(2, '0'));
   $('#labBar').style.setProperty('--lp', clamp(P).toFixed(3));
 }
 
@@ -533,7 +566,7 @@ if (!REDUCED) {
   gsap.ticker.add(lenisTick); cleanups.push(() => gsap.ticker.remove(lenisTick));
   gsap.ticker.lagSmoothing(0);
 }
-document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, ScrollTrigger, duration: 1.6 }); }));
+document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { const t = $(a.dataset.go); if (!t) return; e.preventDefault(); goTo(t, { lenis, duration: 1.6 }); }));
 cleanups.push(initMenu({ on, lenis }));
 
 const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'المعمل'], ['05', 'ابدأ']];
@@ -545,8 +578,7 @@ function setChapter(i) {
   $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1];
   document.querySelectorAll('[data-sec]').forEach(a => a.classList.toggle('on', a.dataset.sec === SEC[i]));
 }
-// the act is read from where the page is, not from which trigger fired last: on a fast jump a pin can
-// switch on early (anticipatePin) and the act it belongs to would win after the page stops
+// the act is read from where the page is, not from which trigger fired last, so a fast jump names the right one
 const acts = [];
 function syncChapter() {
   const y = lenis ? lenis.scroll : scrollY; let i = 0;
@@ -555,24 +587,32 @@ function syncChapter() {
 }
 
 function boot() {
-  buildDeck(); layoutDeck(); startDeal();
-  buildPanels(); initField(); buildLab();
-  acts[0] = ScrollTrigger.create({ trigger: '#act-chaos', start: 'top top', end: () => '+=' + Math.round(innerHeight * 3.6), pin: true, anticipatePin: 1,
+  // first everything that changes the page, then everything that measures it: taken in turns, a phone
+  // lays the whole page out again for every act
+  buildDeck(); buildPanels(); buildLab();
+  // every act that plays on scroll is held on screen by the browser; the triggers below only read how far it got
+  const hold = (sel, extra) => { const h = stick($(sel), extra); cleanups.push(h.release); return { trigger: h.track, start: 'top top', end: h.end }; };
+  const chaosAt = hold('#act-chaos', '360svh'), workAt = hold('#act-work', `${62 * U}svh`);
+  const stackAt = REDUCED ? null : hold('#act-stack', `${STACK_T.END} * max(200px, 27svh)`);
+  const labAt = REDUCED ? null : hold('#act-lab', `${72 * labCards.length}svh`);
+  if (REDUCED) { $('#act-stack').classList.add('static'); $('#act-lab').classList.add('static'); }
+  layoutDeck(); startDeal();
+  acts[0] = ScrollTrigger.create({ ...chaosAt,
     onUpdate: (self) => { chaosP = REDUCED ? (self.progress < .35 ? 0 : self.progress < .8 ? .8 : 1) : self.progress; renderChaos(chaosP); },
     onToggle: syncChapter });
-  workST = ScrollTrigger.create({ trigger: '#act-work', start: 'top top', end: () => '+=' + Math.round(innerHeight * .62 * U), pin: true, anticipatePin: 1,
+  workST = ScrollTrigger.create({ ...workAt,
     onUpdate: (self) => { workS = self.progress * U; },
     onToggle: syncChapter });
-  if (REDUCED) { $('#act-stack').classList.add('static'); acts[2] = ScrollTrigger.create({ trigger: '#act-stack', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter }); }
-  else stackST = ScrollTrigger.create({ trigger: '#act-stack', start: 'top top', end: () => '+=' + Math.round(STACK_T.END * Math.max(200, innerHeight * .27)), pin: true, anticipatePin: 1,
+  if (REDUCED) acts[2] = ScrollTrigger.create({ trigger: '#act-stack', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter });
+  else stackST = ScrollTrigger.create({ ...stackAt,
     onUpdate: (self) => { stackP = self.progress; if (board) board.render(stackP); }, onToggle: syncChapter,
     onRefresh: (self) => { stackP = self.progress; if (board) { board.resize(); board.render(stackP); } } });
-  if (REDUCED) { $('#act-lab').classList.add('static'); acts[3] = ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter }); }
-  else labST = ScrollTrigger.create({ trigger: '#act-lab', start: 'top top', end: () => '+=' + Math.round(innerHeight * .72 * labCards.length), pin: true, anticipatePin: 1,
-    onUpdate: (self) => renderLab(self.progress), onToggle: syncChapter, onRefresh: (self) => renderLab(self.progress) });
+  if (REDUCED) acts[3] = ScrollTrigger.create({ trigger: '#act-lab', start: 'top 60%', end: 'bottom 40%', onToggle: syncChapter });
+  else labST = ScrollTrigger.create({ ...labAt,
+    onUpdate: (self) => renderLab(self.progress), onToggle: syncChapter, onRefresh: (self) => { freshSizes(); renderLab(self.progress); } });
   if (!REDUCED) {
     const rise = [...document.querySelectorAll('.lab-head > *')];
-    ScrollTrigger.create({ trigger: '#act-lab', start: 'top bottom', end: 'top top', onUpdate: (self) => {
+    ScrollTrigger.create({ trigger: labST.trigger, start: 'top bottom', end: 'top top', onUpdate: (self) => {
       const q = self.progress;
       rise.forEach((el, k) => { const o = ss(.25 + k * .08, .75 + k * .08, q); el.style.opacity = o.toFixed(3); el.style.transform = `translateY(${((1 - o) * 34).toFixed(1)}px)`; });
       labCards.forEach((c, k) => { const o = ss(.3 + k * .07, .85 + k * .05, q); c.el.style.setProperty('--in', ((1 - o) * 80).toFixed(1) + 'px'); });
@@ -580,25 +620,26 @@ function boot() {
   }
   acts[4] = ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: syncChapter });
   acts[1] = workST; if (stackST) acts[2] = stackST; if (labST) acts[3] = labST;
-  ScrollTrigger.create({ trigger: '#act-stack', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
+  ScrollTrigger.create({ trigger: stackST ? stackST.trigger : '#act-stack', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; syncChapter(); } });
   // single clock for canvas + packets
   const clockTick = () => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); };
   gsap.ticker.add(clockTick); cleanups.push(() => gsap.ticker.remove(clockTick));
-  // finale field: the project's own ArcLight
-  const arcRoot = $('#act-start');
-  arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
-  if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
-  on(window, 'resize', () => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); if (board && board.mobile !== boardMobile()) makeBoard(); else if (board) board.resize(); ScrollTrigger.refresh(); }, 150); });
+  cleanups.push(onPageResize(() => { clearTimeout(rT); rT = setTimeout(() => { const wasMob = G.mob; if (isMobile() !== wasMob) { buildDeck(); shuffleDeal(); dealt = 0; z = 0; deal(frags.length); } layoutDeck(); if (board && board.mobile !== boardMobile()) makeBoard(); else if (board) board.resize(); ScrollTrigger.refresh(); }, 150); }));
   ScrollTrigger.refresh();
   renderChaos(0); workActive = true; renderWork(performance.now()); workActive = false; renderLab(0);
   const target = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
-  // pins are measured now, so the target's offset is final; the browser's own jump came before the pin spacers
-  // Lenis still has the page height from before the pins; without resize() it stops short of anything below the first act.
-  // offset 2: land just inside the act, so its trigger counts as entered and the chapter tag updates
-  if (target) { if (lenis) { lenis.resize(); lenis.scrollTo(target, { immediate: true, force: true, offset: 2 }); } else target.scrollIntoView(); ScrollTrigger.update(); }
+  // the acts have their full length now, so the target's place is final; the browser's own jump came before that.
+  // Lenis still has the page height from before; without resize() it stops short of anything below the first act.
+  if (target) { const y = topOf(target); if (lenis) { lenis.resize(); lenis.scrollTo(y, { immediate: true, force: true }); } else scrollTo(0, y); ScrollTrigger.update(); }
   syncChapter();
-  loadBoard();
+  // the scenes below the opening one, in the order the visitor meets them
+  whenIdle(...fieldPieces(), loadBoard, siteGraph, () => {
+    // finale field: the project's own ArcLight
+    const arcRoot = $('#act-start');
+    arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
+    if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
+  });
   window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, STACK_T, get stackST() { return stackST; }, get board() { return board; }, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
 
 }
@@ -609,7 +650,7 @@ function start() { if (!dead) ctx = gsap.context(boot); }
 
 return function destroy() {
   dead = true;
-  cancelAnimationFrame(dealRaf); clearTimeout(rT);
+  cancelAnimationFrame(dealRaf); clearTimeout(rT); if (idleId) unidle(idleId); later.length = 0;
   if (cmTw) cmTw.kill();
   if (board) board.destroy();
   cleanups.splice(0).reverse().forEach((f) => f());

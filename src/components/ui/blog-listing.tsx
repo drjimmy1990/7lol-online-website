@@ -78,7 +78,7 @@ export function GuidesListingSection({
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div className="max-w-2xl space-y-2.5">
             <p className="font-mono text-xs font-semibold tracking-widest text-primary uppercase">
-              {locale === "ar" ? "03 — المعمل" : "GUIDES & ENGINEERING EXPLAINERS"}
+              {locale === "ar" ? "الشروحات" : "GUIDES & ENGINEERING EXPLAINERS"}
             </p>
             <HeadingTag className="font-title text-3xl text-foreground sm:text-4xl">
               {locale === "ar"

@@ -215,7 +215,7 @@ footer nav a:hover{color:var(--bone)}
   .fact span{font-size:13px}
   .hint{display:none}
   .w-sec{padding:11svh 20px}
-  .scene-head{inset-inline:16px;width:auto;top:auto;bottom:16px;padding:12px 14px;border:1px solid var(--line2);border-radius:16px;background:rgba(11,9,7,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .scene-head{inset-inline:16px;width:auto;top:auto;bottom:16px;padding:12px 14px;border:1px solid var(--line2);border-radius:16px;background:rgba(11,9,7,.93)}
   .scene-head .k,.scene-head h2{display:none}
   /* the ask button sits in the bottom corner on phones: the step text keeps clear of it */
   .scene-head .steps{padding-inline-end:52px}
