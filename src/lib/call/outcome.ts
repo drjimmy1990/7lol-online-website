@@ -2,7 +2,7 @@ import { createLead } from "@/lib/cms/repository";
 import { errorLabel } from "@/lib/error-label";
 import { notifyN8n } from "@/lib/n8n-notify";
 import { sendPush } from "./push";
-import { pushBudget } from "./push-budget";
+import { sharedPushBudget } from "./push-budget";
 import { updateCall } from "./store";
 import type { Call } from "./types";
 
@@ -13,8 +13,9 @@ import type { Call } from "./types";
  */
 
 // someone switching addresses could make many calls: past the budget the leads still land, but
-// his phone stays quiet. One budget for every call notification, the summaries' too.
-export const phone = pushBudget();
+// his phone stays quiet. One budget for every call notification, the summaries' and rings too,
+// shared by every route.
+export const phone = sharedPushBudget();
 
 export type Outcome = "voicemail" | "missed" | "ai" | "live";
 

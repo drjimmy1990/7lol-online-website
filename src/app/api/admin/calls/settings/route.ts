@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { requireCallsAccess } from "@/lib/call/device-auth";
 import { aiConfigured } from "@/lib/call/elevenlabs";
 import { relayConfigured } from "@/lib/call/ice";
 import { getCallSettings, setCallSetting } from "@/lib/call/store";
-import { requireAdmin } from "@/lib/cms/auth";
 import { errorLabel } from "@/lib/error-label";
 import { readJsonBody } from "@/lib/request-body";
 
@@ -22,8 +22,8 @@ async function current() {
 }
 
 export async function GET(request: Request) {
-  const denied = await requireAdmin(request);
-  if (denied) return denied;
+  const caller = await requireCallsAccess(request);
+  if (caller instanceof NextResponse) return caller;
   try {
     return NextResponse.json(await current(), { headers: NO_STORE });
   } catch (err) {
@@ -33,8 +33,8 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const denied = await requireAdmin(request);
-  if (denied) return denied;
+  const caller = await requireCallsAccess(request);
+  if (caller instanceof NextResponse) return caller;
   const read = await readJsonBody(request, 1024);
   if (!read.ok) return NextResponse.json({ error: "bad_request" }, { status: read.status, headers: NO_STORE });
   const parsed = schema.safeParse(read.value);

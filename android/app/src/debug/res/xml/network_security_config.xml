@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- debug only: plain HTTP to the dev server on the PC, through adb reverse (localhost) or over the home
+     Wi-Fi (the PC's address, set at build time with -PdevBaseUrl). The release build stays HTTPS only. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

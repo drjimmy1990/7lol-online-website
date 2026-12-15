@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { iceServers } from "@/lib/call/ice";
+import { requireCallsAccess } from "@/lib/call/device-auth";
+import { updateDevice } from "@/lib/call/devices";
 import { hub } from "@/lib/call/live";
 import { signalSchema } from "@/lib/call/limits";
 import { finishCall, updateCall } from "@/lib/call/store";
 import { sseResponse } from "@/lib/call/sse";
-import { requireAdmin } from "@/lib/cms/auth";
 import { errorLabel } from "@/lib/error-label";
 import { readJsonBody } from "@/lib/request-body";
 
@@ -31,15 +32,16 @@ const schema = z.discriminatedUnion("action", [
 ]);
 
 export async function GET(request: Request) {
-  const denied = await requireAdmin(request);
-  if (denied) return denied;
+  const caller = await requireCallsAccess(request);
+  if (caller instanceof NextResponse) return caller;
+  if (caller.kind === "device") void updateDevice(caller.device.id, { seen: true }).catch(() => {});
   const tab = new URL(request.url).searchParams.get("tab");
   return sseResponse(request, (send) => hub().attachAdmin(send, tab && id.safeParse(tab).success ? tab : null).detach);
 }
 
 export async function POST(request: Request) {
-  const denied = await requireAdmin(request);
-  if (denied) return denied;
+  const caller = await requireCallsAccess(request);
+  if (caller instanceof NextResponse) return caller;
   const read = await readJsonBody(request, 24 * 1024);
   if (!read.ok) return json({ error: "bad_request" }, read.status);
   const parsed = schema.safeParse(read.value);

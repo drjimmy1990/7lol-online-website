@@ -4,6 +4,7 @@ import * as React from "react";
 import { Bell, BellOff, Bot, ExternalLink, Loader2, MessageSquare, Phone, Send, Trash2 } from "lucide-react";
 import type { Call } from "@/lib/call/types";
 import { cn } from "@/lib/utils";
+import { PhonesPanel } from "./phones-panel";
 
 /**
  * The admin's Calls tab: the voice messages, assistant calls and missed calls from «كلّمنا», the
@@ -61,6 +62,7 @@ export function CallsPanel({
       <PushSettings />
       <AssistantSwitch />
       <OwnerSwitch />
+      <PhonesPanel />
 
       <div className="space-y-1">
         <h2 className="text-lg font-semibold text-foreground">Calls ({calls.length})</h2>

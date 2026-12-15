@@ -4,10 +4,11 @@ import crypto from "node:crypto";
  * The live call to Mohamed, in memory: who is ringing, which of his devices answered, and the
  * messages the two browsers trade to connect (offer, answer, ICE). One call at a time. It lives
  * on globalThis, so every route bundle in this process shares it; a restart drops the call (the
- * sweep closes its row). The database hook (`setOnEnd`) records how each call ended.
+ * sweep closes its row). The database hook (`setOnEnd`) records how each call ended; the ring hook
+ * (`setOnRingEnd`) hears once when the ringing stops, so paired phones can stop ringing.
  *
  * To the caller: answered {iceServers}, offer, ice, busy {reason}, hangup {reason}.
- * To the devices: hello {streamId, live}, ring {call, ms}, taken, cancel {reason}, answer, ice, hangup.
+ * To the devices: hello {streamId, live, ringing}, ring {call, ms}, taken, cancel {reason}, answer, ice, hangup.
  *
  * A page that answered keeps the call through a short drop of its stream: it opens again with the
  * same tab id, and the call follows it to the new stream. Answered calls whose audio never got
@@ -28,6 +29,9 @@ export interface LiveCallInfo {
 export type AdminMsg = { type: "offer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup"; failed?: boolean };
 export type CallerMsg = { type: "answer"; sdp: string } | { type: "ice"; candidate: unknown } | { type: "hangup"; failed?: boolean };
 type OnEnd = (callId: string, how: LiveEnd, times: { answeredAt: number | null; endedAt: number }) => void;
+/** How the ringing stopped: someone answered, he declined, nobody answered, or the caller left. */
+export type RingEnd = "answered" | "declined" | "timeout" | "caller-left";
+type OnRingEnd = (callId: string, why: RingEnd) => void;
 
 const QUEUE_MAX = 100;
 // how long an ended call's last word waits for a caller whose stream wasn't open at the end
@@ -46,6 +50,8 @@ interface Live {
   timer: ReturnType<typeof setTimeout> | null;
   grace: ReturnType<typeof setTimeout> | null;
   adminGrace: ReturnType<typeof setTimeout> | null;
+  /** the ring hook has heard about this call */
+  ringOver: boolean;
 }
 
 export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: number; capMs: number; graceMs?: number }) {
@@ -53,6 +59,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
   let call: Live | null = null;
   const lastWords = new Map<string, { words: [string, unknown][]; at: number }>();
   let onEnd: OnEnd | null = null;
+  let onRingEnd: OnRingEnd | null = null;
 
   const safe = (send: Send, event: string, data: unknown) => {
     try {
@@ -89,6 +96,16 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
       /* the hook logs its own errors */
     }
   };
+  /** Once per call, when it stops ringing. */
+  const ringOver = (c: Live, why: RingEnd) => {
+    if (c.ringOver) return;
+    c.ringOver = true;
+    try {
+      onRingEnd?.(c.info.id, why);
+    } catch {
+      /* the hook logs its own errors */
+    }
+  };
   const mine = (callId: string) => (call && call.info.id === callId ? call : null);
   const device = (c: Live) => (c.by ? admins.get(c.by)?.send : undefined);
   const ringing = (c: Live) => ({ ...c.info, ms: Math.max(0, c.ringEnds - Date.now()) });
@@ -104,6 +121,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     if (!c) return false;
     if (c.state === "ringing") {
       toAdmins("cancel", { callId, reason: "caller-left" });
+      ringOver(c, "caller-left");
       end(c, "caller-left");
     } else {
       const send = device(c);
@@ -125,6 +143,9 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
     setOnEnd(fn: OnEnd) {
       onEnd = fn;
     },
+    setOnRingEnd(fn: OnRingEnd) {
+      onRingEnd = fn;
+    },
     /** A device of Mohamed's has the admin open right now. */
     adminOnline: () => admins.size > 0,
     busy: () => call !== null,
@@ -143,11 +164,13 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
         timer: null,
         grace: null,
         adminGrace: null,
+        ringOver: false,
       };
       call = c;
       c.timer = timer(ringMs, () => {
         toCaller(c, "busy", { reason: "timeout" });
         toAdmins("cancel", { callId: info.id, reason: "timeout" });
+        ringOver(c, "timeout");
         end(c, "timeout");
       });
       toAdmins("ring", ringing(c));
@@ -166,7 +189,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
         if (c.adminGrace) clearTimeout(c.adminGrace);
         c.adminGrace = null;
       }
-      safe(send, "hello", { streamId, live: back && c ? c.info.id : null });
+      safe(send, "hello", { streamId, live: back && c ? c.info.id : null, ringing: c?.state === "ringing" ? c.info.id : null });
       if (c?.state === "ringing") safe(send, "ring", ringing(c));
       return {
         streamId,
@@ -220,6 +243,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
         end(c, "answered-ended");
       });
       toAdmins("taken", { callId }, streamId);
+      ringOver(c, "answered");
       return "ok";
     },
 
@@ -236,6 +260,7 @@ export function createLiveHub({ ringMs, capMs, graceMs = 15_000 }: { ringMs: num
       if (!c || c.state !== "ringing") return false;
       toCaller(c, "busy", { reason: "declined" });
       toAdmins("cancel", { callId, reason: "declined" });
+      ringOver(c, "declined");
       end(c, "declined");
       return true;
     },
