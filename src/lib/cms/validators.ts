@@ -12,6 +12,20 @@ const linkSchema = z
     message: "Use a path starting with / or an http(s) link",
   });
 
+type WithoutDefault<T> = T extends z.ZodDefault<infer Inner> ? Inner : T;
+
+// The schema of a PATCH: every field optional and none filled in. `.partial()` alone keeps each
+// `.default()`, so a field that wasn't sent would be reset to its default.
+function patchOf<Shape extends z.ZodRawShape>(schema: z.ZodObject<Shape>) {
+  const shape = Object.fromEntries(
+    Object.entries(schema.shape).map(([key, field]) => [
+      key,
+      field instanceof z.ZodDefault ? field.unwrap() : field,
+    ]),
+  ) as { [Key in keyof Shape]: WithoutDefault<Shape[Key]> };
+  return z.object(shape).partial();
+}
+
 export const postInputSchema = z.object({
   slug: z
     .string()
@@ -49,7 +63,7 @@ export const postInputSchema = z.object({
   publishedAt: z.string().datetime().optional(),
 });
 
-export const postPatchSchema = postInputSchema.partial();
+export const postPatchSchema = patchOf(postInputSchema);
 
 export const solutionInputSchema = z.object({
   slug: z
@@ -87,7 +101,7 @@ export const solutionInputSchema = z.object({
   sortOrder: z.number().int().default(0),
 });
 
-export const solutionPatchSchema = solutionInputSchema.partial();
+export const solutionPatchSchema = patchOf(solutionInputSchema);
 
 export const leadCreateSchema = z.object({
   track: z.string().trim().min(1).max(80),
