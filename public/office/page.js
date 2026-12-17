@@ -22,7 +22,7 @@
   var cards = all("#reel button");
   function open1(i, go) {
     var c = CREW[i]; cards.forEach(function (b, k) { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-    $("who").innerHTML = '<h3 id="whoT">' + c[0] + ' <small dir="ltr">' + c[1] + "</small></h3><dl><div><dt>حلو في</dt><dd>" + c[3] + '</dd></div><div class="bad"><dt>عيبه</dt><dd>' + c[4] + "</dd></div><div><dt>استغنى عنه لو</dt><dd>" + c[5] + "</dd></div></dl>"; $("who").setAttribute("aria-labelledby", "c" + i);
+    $("who").innerHTML = '<h3 id="whoT">' + c[0] + ' <small dir="ltr">' + c[1] + "</small></h3><dl><div><dt>مميزاته</dt><dd>" + c[3] + '</dd></div><div class="bad"><dt>عيوبه</dt><dd>' + c[4] + "</dd></div><div><dt>استغنى عنه لو</dt><dd>" + c[5] + "</dd></div></dl>"; $("who").setAttribute("aria-labelledby", "c" + i);
     if (go) { var r = $("reel"), b = cards[i].getBoundingClientRect(), R = r.getBoundingClientRect(); r.scrollBy({ left: b.left + b.width / 2 - R.left - R.width / 2, behavior: "smooth" }); }
   }
   cards.forEach(function (b, i) { b.onclick = function () { open1(i, true); }; b.onkeydown = function (e) { var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; if (d && cards[i + d]) { e.preventDefault(); open1(i + d, true); cards[i + d].focus({ preventScroll: true }); } }; });
@@ -87,7 +87,7 @@
   function chips(list) { asks.replaceChildren.apply(asks, list.map(function (c) { var b = document.createElement("button"); b.textContent = c[0]; if (c[2]) b.className = c[2]; b.onclick = c[1]; return b; })); }
   function tick(k) {
     if (ok[k]) return; ok[k] = 1; all("#steps li").forEach(function (l) { if (l.dataset.k === k) l.classList.add("ok"); });
-    if (ok.task && ok.hire && ok.meet) later(function () { if (meeting) return; talk.innerHTML = "<b>ده كان محل بن وهمي.</b><p>تخيّله على شغلك إنت.</p>"; var a = document.createElement("a"); a.className = "go"; a.href = "#diff"; a.textContent = "آخده إزاي؟"; talk.append(a); chips([]); }, 5200);
+    if (ok.task && ok.hire && ok.meet) later(function () { if (meeting) return; talk.innerHTML = "<b>ده كان محل بن وهمي.</b><p>تخيّله على شغلك إنت.</p>"; var a = document.createElement("a"); a.className = "go"; a.href = "#kit"; a.textContent = "آخده إزاي؟"; talk.append(a); chips([]); }, 5200);
   }
   function pick(id) {
     if (meeting) return; var p = by(id), j = JOB[id]; if (!p) return; sel = id; W.select(id);
