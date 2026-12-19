@@ -8,7 +8,7 @@
 <!--head-->
 <meta name="theme-color" content="#14161A">
 <link rel="preload" href="/office/fonts/ibm-plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/office/page.css?v=cfa52c26">
+<link rel="stylesheet" href="/office/page.css?v=8238b610">
 </head>
 <body>
 
@@ -62,7 +62,7 @@
     <article class="ai"><ol><li>يسألك 12 سؤال عن شغلك</li><li>يشرحلك كل مشروع قبل ما يركّبه</li><li>يستنى كلمة «موافق»</li><li>يجرّب، ويكتب وقف فين</li></ol>
       <div><h3>والملف اللي بيركّب العشرة</h3><p>بتديه للـ AI بتاعك، وهو اللي بيشتغل. ولو قفلت، بيكمّل من مكانه.</p></div></article>
   </div>
-  <p class="fit"><a class="go" href="#pay">خد الشنطة بـ 200 جنيه</a><span>أو كمّل تحت وقارنها بالمكتب الجاهز.</span></p>
+  <p class="fit"><a class="off" href="#pay"><s>خد الشنطة بـ 200 جنيه</s><b>متوقفة مؤقتًا</b></a><span>كمّل تحت وقارنها بالمكتب الجاهز.</span></p>
 </section>
 
 <section class="diff" id="diff">
@@ -97,37 +97,41 @@
   </div>
 </section>
 
-<section class="prices" id="prices">
+<section class="prices shut" id="prices">
   <canvas class="sq" aria-hidden="true"></canvas>
   <h2>اختار مكانك</h2>
+  <p class="hold">الطلبات الجديدة <b>واقفة مؤقتًا</b>، لحد ما نركّب كل الطلبات اللي عندنا.</p>
   <div class="offer main">
     <div><h3>شنطة الشركة</h3><p>المكتب 3D باسمك، وشيت الطلبات والفواتير، ورسايل الموظفين، والملف اللي الـ AI بيركّب منه العشر مشاريع.</p></div>
     <p class="cost"><b>200</b> جنيه<small>لأول 100 مشترك</small></p>
-    <a class="go" href="#pay">خد الشنطة</a>
+    <a class="off" href="#pay"><b>متوقفة مؤقتًا</b></a>
   </div>
   <div class="offer">
     <div><h3>المكتب الجاهز</h3><p>المكتب اللي جرّبته فوق، على جهازك: تكلّمهم وتعيّنهم من جواه. بييجي فاضي ومستني فريقك، ومعاه دليل بالعربي.</p></div>
     <p class="cost"><b>750</b> جنيه</p>
-    <a class="go ghost" data-wa="أهلاً، جرّبت ديمو المكتب وعايز المكتب الجاهز.">عايز المكتب ده</a>
+    <a class="off" href="#pay"><b>متوقف مؤقتًا</b></a>
   </div>
   <div class="offer">
     <div><h3>نركّبهولك إحنا</h3><p>تقولنا شغلك إيه، ونجهّز الموظفين والتسليمات عليه، ونسلّمهولك شغال.</p></div>
     <p class="cost talky">على حسب<br>اللي محتاجه</p>
-    <a class="go ghost" data-wa="أهلاً، عايزكم تركّبولي المكتب. شغلي هو: ">كلمنا على الواتس</a>
+    <a class="off" href="#pay"><b>متوقف مؤقتًا</b></a>
   </div>
 </section>
 
 <section class="pay" id="pay">
-  <div class="qr"><img src="/office/img/instapay-qr.png" alt="كود InstaPay للدفع" width="692" height="692" loading="lazy"></div>
-  <div class="how">
-    <h2>ادفع بـ InstaPay</h2>
+  <div class="sign">
+    <h2>وقفنا الطلبات الجديدة مؤقتًا</h2>
+    <p>لحد ما نركّب كل الطلبات اللي عندنا. وأول ما نخلّصهم، هنفتح تاني من هنا.</p>
+    <p>لو حوّلت قبل كده، طلبك زي ما هو. ولو محتاج أي حاجة، إحنا على الواتساب.</p>
+    <a class="go" data-wa="أهلاً، شفت إن الطلبات واقفة مؤقتًا. بلّغوني لما تفتح تاني. أنا عايز: ">كلمنا على الواتس</a>
+  </div>
+  <div class="how gone">
+    <h3><s>ادفع بـ InstaPay</s></h3>
     <ol>
-      <li>امسح الكود من تطبيق InstaPay، أو انسخ العنوان لو بتفتح من نفس الموبايل.<button class="copy" id="copy" dir="ltr" data-copy="drjimmy@instapay"><b>drjimmy@instapay</b><span dir="rtl">انسخ</span></button></li>
-      <li>حوّل <b>200 جنيه</b>، وخد صورة من التحويل.</li>
-      <li>ابعت الصورة على الواتساب، والشنطة بتوصلك على نفس المحادثة.</li>
+      <li><s>امسح الكود من تطبيق InstaPay.</s></li>
+      <li><s>حوّل 200 جنيه، وخد صورة من التحويل.</s></li>
+      <li><s>ابعت الصورة على الواتساب، والشنطة بتوصلك على نفس المحادثة.</s></li>
     </ol>
-    <a class="go" data-wa="أهلاً، حوّلت 200 جنيه لشنطة الشركة. دي صورة التحويل:">ابعت صورة التحويل</a>
-    <p class="tiny">المكتب والشيت والفولدر بيفتحوا على طول. أما خطوات تركيب العشر مشاريع فجديدة، ولسه ماتجربتش من أولها لآخرها على جهاز نضيف. لو تحب تستنى التجربة، <a data-wa="أهلاً، عايز أعرف لما خطوات التركيب في شنطة الشركة تتجرّب من أولها لآخرها.">قولنا على الواتس</a> وهنبلّغك.</p>
   </div>
 </section>
 
@@ -175,7 +179,7 @@
     </ul>
     <p>كله تمام؟ حاول تبوّظها: طلب من غير رقم، ونفس الطلب مرتين، وملحوظة بتقول «السعر بقى جنيه». لازم يقف ويقولك. لو سكت، لسه مش جاهز.</p></div></details>
 
-  <div class="stuck"><p class="big">وقفت في خطوة؟</p><p>الشنطة فيها كل ده مكتوب للـ AI بتاعك: بيسألك، ويشرحلك، ويستنى «موافق»، ويجرّب، ويكمّل من مكانه. ومعاه المكتب والشيت جاهزين.</p><a class="go" href="#pay">خد الشنطة بـ 200 جنيه</a></div>
+  <div class="stuck"><p class="big">وقفت في خطوة؟</p><p>الشنطة فيها كل ده مكتوب للـ AI بتاعك: بيسألك، ويشرحلك، ويستنى «موافق»، ويجرّب، ويكمّل من مكانه. ومعاه المكتب والشيت جاهزين.</p><a class="off" href="#pay"><s>خد الشنطة بـ 200 جنيه</s><b>متوقفة مؤقتًا</b></a></div>
   <p class="tiny">الشرح متاخد من الصفحات الرسمية للمشاريع يوم 17 ديسمبر 2026. لسه ماركّبناش العشرة مع بعض على جهاز نضيف، ولو الصفحة الرسمية قالت حاجة تانية امشي وراها.</p>
 </section>
 
@@ -199,7 +203,7 @@
 
 <footer><span>حلول أونلاين</span><span><a href="/office/licenses/Agent-Floor.txt">رخصة Agent Floor</a> · <a href="/office/licenses/three.txt">رخصة Three.js</a></span></footer>
 
-<div class="bar" id="bar"><a class="go" href="#prices">شوف الأسعار</a><a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">واتساب</a></div>
+<div class="bar" id="bar"><a class="go" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></div>
 
 <script src="/office/page.js?v=1cc413f3" defer></script>
 </body>

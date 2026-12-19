@@ -229,3 +229,23 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
   .bar{display:flex}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+
+/* orders paused (2026-12-19): the open page is kept in qa/page-open-2026-12-19/ */
+.off{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;min-height:54px;padding:8px 24px;border:2px dashed #7A6A45;border-radius:999px;text-decoration:none;font-size:17px;line-height:1.3;color:var(--mute)}
+.off:hover{border-color:var(--amber)}
+.off b,.hold b{color:var(--amber)}
+.hold{margin-top:16px;font-size:21px;color:#D0D5CF}
+.shut .offer>:not(.off){opacity:.62}
+.shut .offer h3,.shut .offer p,.shut .cost b,.shut .cost small{text-decoration:line-through;text-decoration-thickness:2px}
+.shut .cost,.shut .cost b,.shut .cost small{color:var(--mute)}
+.shut .cost b{display:inline-block;text-decoration-thickness:6px}
+.shut .offer .off{background:var(--bg2)}
+.pay{grid-template-columns:1.25fr 1fr}
+.sign{border:3px solid var(--amber);border-radius:26px;padding:clamp(26px,3.6vw,54px);display:grid;gap:16px;justify-items:start}
+.sign h2{font-size:clamp(34px,4.2vw,60px);color:var(--amber)}
+.sign p{font-size:20px;color:#E3E6DE;max-width:30em}
+.sign .go{margin-top:10px}
+.gone{color:var(--mute)}
+.gone ol{margin-bottom:0}.gone li::marker{color:var(--mute)}
+.gone s{text-decoration-thickness:2px}
+@media(max-width:900px){.pay{grid-template-columns:1fr}.hold,.sign p{font-size:18px}}
