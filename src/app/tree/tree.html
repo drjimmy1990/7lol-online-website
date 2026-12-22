@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>العشر أدوات المجانية اللي في الفيديو، بالشرح والأوامر</title>
+<meta name="description" content="Buzz وAnki وPenpot وLocalSend وباقي العشرة: لينك كل أداة، وخطوات تشغيلها، والأمر اللي تنسخه. مجاناً.">
+<meta name="robots" content="noindex">
+<!--head-->
+<meta name="theme-color" content="#0B0D0F">
+<link rel="preload" href="/tree/fonts/cairo-arabic-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/tree/page.css?v=6562fd59">
+</head>
+<body data-wa-base="https://wa.me/201201104696">
+<!-- THE VIDEO: put the file in /tree/video/ and write its path in data-video below. Empty = the public page hides the video tab; on this PC it shows where it goes. -->
+
+<header class="top">
+  <a class="brand" href="/"><b dir="ltr">7lol</b><span>حلول أونلاين</span></a>
+  <nav aria-label="أقسام الصفحة"><a class="gift" href="#top">العشر أدوات</a><a class="whole" href="#guide">الدليل الكامل <b>406</b></a><a class="wide" href="#pay">السعر</a></nav>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <img class="tree" src="/tree/img/tree.webp" srcset="/tree/img/tree-s.webp 780w, /tree/img/tree.webp 1280w" sizes="(max-width: 900px) 100vw, 56vw" width="1280" height="1080" alt="شجرة GitHub وعليها عشر روبوتات، كل واحد منهم أداة" fetchpriority="high">
+  <div class="say">
+    <h1>العشر أدوات اللي في الفيديو، <em>مجاناً وبالشرح</em></h1>
+    <p class="lead">دوس على أي أداة: لينكها وخطواتها والأمر جاهز.</p>
+    <div class="pick lime"><h2>لو بتتعلم</h2><ul><li><a href="#t-buzz"><span class="disc"><img src="/tree/img/logo/buzz.svg" width="64" height="64" alt=""></span><b dir="ltr">Buzz</b></a></li><li><a href="#t-roadmap"><span class="disc"><img src="/tree/img/logo/roadmap.svg" width="64" height="64" alt=""></span><b dir="ltr">roadmap.sh</b></a></li><li><a href="#t-anki"><span class="disc"><img src="/tree/img/logo/anki.svg" width="64" height="64" alt=""></span><b dir="ltr">Anki</b></a></li><li><a href="#t-freecodecamp"><span class="disc"><img src="/tree/img/logo/fcc.svg" width="64" height="64" alt=""></span><b dir="ltr">freeCodeCamp</b></a></li><li><a href="#t-jan"><span class="disc"><img src="/tree/img/logo/jan.svg" width="64" height="64" alt=""></span><b dir="ltr">Jan</b></a></li></ul></div>
+    <div class="pick amber"><h2>لو بتشتغل</h2><ul><li><a href="#t-excalidraw"><span class="disc"><img src="/tree/img/logo/excalidraw.svg" width="64" height="64" alt=""></span><b dir="ltr">Excalidraw</b></a></li><li><a href="#t-penpot"><span class="disc"><img src="/tree/img/logo/penpot.svg" width="64" height="64" alt=""></span><b dir="ltr">Penpot</b></a></li><li><a href="#t-powertoys"><span class="disc"><img src="/tree/img/logo/powertoys.png" width="64" height="64" alt=""></span><b dir="ltr">PowerToys</b></a></li><li><a href="#t-localsend"><span class="disc"><img src="/tree/img/logo/localsend.png" width="64" height="64" alt=""></span><b dir="ltr">LocalSend</b></a></li><li><a href="#t-scrcpy"><span class="disc"><img src="/tree/img/logo/scrcpy.svg" width="64" height="64" alt=""></span><b dir="ltr">scrcpy</b></a></li></ul></div>
+    <a class="door" href="#guide">
+      <span class="trio"><img src="/tree/img/bot-designer.webp" width="216" height="300" alt=""><img src="/tree/img/bot-research.webp" width="231" height="300" alt=""><img src="/tree/img/bot-office.webp" width="214" height="300" alt=""></span>
+      <span class="what-is"><b>الدليل الكامل</b><strong>406 أداة في 15 فرع</strong><span>60 منهم بشرح خطوة خطوة</span></span>
+      <span class="cost"><s>400</s><b>200</b> جنيه</span>
+      <span class="first">السعر ده لأول 100 مشتري بس</span>
+      <span class="open">شوف الدليل <i aria-hidden="true"></i></span>
+    </a>
+  </div>
+</section>
+
+<section class="free" id="free">
+  <div class="first">
+    <h2>إزاي تستعمل الأوامر؟</h2>
+    <p><b>على ويندوز:</b> افتح قايمة <bdi dir="ltr">Start</bdi>، واكتب <bdi dir="ltr">PowerShell</bdi>، وافتحه. الصق الأمر ودوس <bdi dir="ltr">Enter</bdi>. لو سألك توافق، اكتب <bdi dir="ltr">Y</bdi>.</p>
+    <p><b>على ماك:</b> الأوامر محتاجة <a href="https://brew.sh" target="_blank" rel="noopener" dir="ltr">Homebrew</a>. نزّله مرة واحدة، وبعدها الصق الأمر في <bdi dir="ltr">Terminal</bdi>.</p>
+    <p><b>مش عايز أوامر؟</b> كل أداة تحتها زرار يوديك لصفحتها الرسمية.</p>
+    <p class="onphone"><b>فاتح من الموبايل؟</b> الأوامر للكمبيوتر. <a id="self" href="#free">ابعت الصفحة لنفسك على الواتساب</a>، وافتحها من هناك.</p>
+  </div>
+  <h2 class="side lime">لو بتتعلم</h2>
+<article class="tool lime" id="t-buzz">
+  <header><span class="disc"><img src="/tree/img/logo/buzz.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">Buzz</h3><p class="kind">بيتنزّل · ويندوز وماك ولينكس · نسخة ويندوز كبيرة، حوالي 2.7 جيجا</p></div></header>
+  <div class="learn"><p class="what">ارمي عليه تسجيل المحاضرة، يطلعهالك كلام مكتوب. عربي أو إنجليزي، وكله جوه جهازك.</p><ol><li><span>نزّله بالأمر، أو من زرار التنزيل. لويندوز خد <bdi dir="ltr">Windows-X64.zip</bdi>، وفكّ الضغط، وافتح ملف <bdi dir="ltr">exe</bdi> اللي جواه.</span></li><li><span>لو ويندوز طلّع تحذير، ده عشان البرنامج مش متوقّع. دوس <bdi dir="ltr">More info</bdi>، وبعدها <bdi dir="ltr">Run anyway</bdi>.</span></li><li><span>افتح <bdi dir="ltr">Buzz</bdi>، واسحب عليه ملف الصوت أو الفيديو. اختار اللغة ودوس <bdi dir="ltr">Run</bdi>. أول مرة بس هينزّل الموديل، فخلّي النت شغال.</span></li><li><span>لما يخلص، افتح النتيجة. من <bdi dir="ltr">Export</bdi> احفظها <bdi dir="ltr">TXT</bdi> للمذاكرة، أو <bdi dir="ltr">SRT</bdi> لترجمة فيديو.</span></li></ol><div class="go"><a class="btn" href="https://sourceforge.net/projects/buzz-captions/files/" target="_blank" rel="noopener">صفحة التنزيل</a><a class="btn ghost" href="https://github.com/chidiwilliams/buzz" target="_blank" rel="noopener"><bdi dir="ltr">GitHub</bdi></a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/buzz.webp" width="828" height="595" alt="Buzz وقدامه كلام فيديو مكتوب، وكل سطر عليه وقته" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install -e --id ChidiWilliams.Buzz</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>ماك · <bdi dir="ltr">Terminal</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">brew install --cask buzz</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>نزّلت <bdi dir="ltr">exe</bdi> من <bdi dir="ltr">GitHub</bdi> ومش شغال</b>على <bdi dir="ltr">GitHub</bdi> النسخة متقسّمة 3 ملفات: <bdi dir="ltr">exe</bdi> واتنين <bdi dir="ltr">bin</bdi>. نزّلهم كلهم في فولدر واحد، وبعدها افتح الـ <bdi dir="ltr">exe</bdi>.</p><p><b>بطيء أوي</b>اختار موديل أصغر زي <bdi dir="ltr">Tiny</bdi> أو <bdi dir="ltr">Base</bdi>. أسرع، بس دقته أقل.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>ده نص محاضرة فرّغته ببرنامج Buzz:
+[الصق النص هنا]
+لخّصهولي في 10 نقط بالمصري، وبعدين اكتبلي 5 أسئلة أراجع بيهم.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool lime" id="t-roadmap">
+  <header><span class="disc"><img src="/tree/img/logo/roadmap.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">roadmap.sh</h3><p class="kind">من المتصفح على طول · مفيش تنزيل</p></div></header>
+  <div class="learn"><p class="what">خريطة لكل مجال: تتعلم إيه الأول، وبعده إيه.</p><ol><li><span>افتح <bdi dir="ltr">roadmap.sh</bdi>، واختار مجالك. فيه <bdi dir="ltr">Frontend</bdi> و<bdi dir="ltr">UX Design</bdi> و<bdi dir="ltr">Python</bdi> وغيرهم كتير.</span></li><li><span>امشي في الخريطة من فوق لتحت. دوس على أي محطة، يفتحلك شرحها ومصادر تتعلم منها.</span></li><li><span>اعمل حساب مجاني، وعلّم <bdi dir="ltr">Done</bdi> على كل محطة خلّصتها.</span></li></ol><div class="go"><a class="btn" href="https://roadmap.sh" target="_blank" rel="noopener">افتح <bdi dir="ltr">roadmap.sh</bdi></a></div></div>
+  <div class="hands"></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>الخريطة طالعة بيضا</b>في الأغلب مانع الإعلانات. اقفله للموقع ده، أو افتحه في نافذة <bdi dir="ltr">Incognito</bdi>.</p><p><b>لقيت حاجة بفلوس</b>الخرائط نفسها مجانية. المدفوع حاجات زيادة، مش محتاجها عشان تبدأ.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>أنا بتعلّم [اكتب المجال] من خريطة roadmap.sh، ولسه في أول محطة.
+قسّملي أول 4 أسابيع، ساعة كل يوم، وقولي في آخر كل أسبوع أعمل إيه بإيدي.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool lime" id="t-anki">
+  <header><span class="disc"><img src="/tree/img/logo/anki.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">Anki</h3><p class="kind">بيتنزّل · ويندوز وماك ولينكس · وأندرويد مجاناً</p></div></header>
+  <div class="learn"><p class="what">كروت مراجعة. بيحسب إمتى هتنسى المعلومة، ويطلعلك الكارت قبلها.</p><ol><li><span>نزّله بالأمر، أو من زرار التنزيل.</span></li><li><span>دوس <bdi dir="ltr">Create Deck</bdi> وسمّيه باسم المادة. بعدها <bdi dir="ltr">Add</bdi>: السؤال في <bdi dir="ltr">Front</bdi>، والإجابة في <bdi dir="ltr">Back</bdi>.</span></li><li><span>افتح المجموعة، جاوب في دماغك، ودوس <bdi dir="ltr">Show Answer</bdi>. اختار <bdi dir="ltr">Again</bdi> لو نسيت، أو <bdi dir="ltr">Good</bdi> لو افتكرت.</span></li><li><span>عايزه على موبايلك؟ دوس <bdi dir="ltr">Sync</bdi> واعمل حساب مجاني، وادخل بنفس الحساب في <bdi dir="ltr">AnkiDroid</bdi>.</span></li></ol><div class="go"><a class="btn" href="https://apps.ankiweb.net" target="_blank" rel="noopener">صفحة التنزيل</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=com.ichi2.anki" target="_blank" rel="noopener"><bdi dir="ltr">AnkiDroid</bdi> للأندرويد</a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/anki.webp" width="578" height="465" alt="مجموعات الكروت في Anki وعدد المراجعات في كل واحدة" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install -e --id Anki.Anki</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>ماك · <bdi dir="ltr">Terminal</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">brew install --cask anki</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>معايا آيفون</b>تطبيق الآيفون مدفوع. تقدر تراجع ببلاش من المتصفح على <bdi dir="ltr">ankiweb.net</bdi>.</p><p><b>بيهنّج بعد إضافة جديدة</b>اقفله، وافتحه وإنت دايس <bdi dir="ltr">Shift</bdi>. هيفتح من غير إضافات، وتمسح اللي عملت المشكلة.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>اعملّي 20 كارت Anki عن [اكتب اسم الدرس].
+كل سطر فيه السؤال، وبعده ; وبعده الإجابة، من غير أي كلام زيادة، عشان أحفظهم ملف txt وأدخلهم من Import.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool lime" id="t-freecodecamp">
+  <header><span class="disc"><img src="/tree/img/logo/fcc.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">freeCodeCamp</h3><p class="kind">من المتصفح على طول · مفيش تنزيل</p></div></header>
+  <div class="learn"><p class="what">كورسات برمجة كاملة من الصفر. بتحل التمارين في المتصفح، وفي الآخر شهادة.</p><ol><li><span>افتح الموقع ودوس <bdi dir="ltr">Sign in</bdi>. الحساب مجاني، وبيحفظ إنت وصلت لفين.</span></li><li><span>أول مرة تبرمج؟ ابدأ بـ <bdi dir="ltr">Responsive Web Design</bdi>.</span></li><li><span>اقرا المطلوب، اكتب الكود، ودوس <bdi dir="ltr">Check Your Code</bdi>. لو صح، تعدّي للي بعده.</span></li><li><span>في آخر الكورس امتحان الشهادة، ومجاني زي الباقي.</span></li></ol><div class="go"><a class="btn" href="https://www.freecodecamp.org/learn" target="_blank" rel="noopener">افتح الكورسات</a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/freecodecamp.webp" width="1040" height="650" alt="تمرين في freeCodeCamp والاختبارات بتتصحّح" loading="lazy"></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>دخلت ولقيت تقدّمي راح</b>في الأغلب دخلت بحساب تاني. اعمل <bdi dir="ltr">Sign out</bdi>، وادخل بنفس الإيميل أو الطريقة الأولى.</p><p><b>الكود صح ومش بيعدّي</b>اقفل إضافات المتصفح زي الوضع الليلي، ودوس <bdi dir="ltr">Reset</bdi> وجرّب تاني.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>وقفت في تمرين [اسم التمرين] في freeCodeCamp. ده الكود بتاعي:
+[الصق الكود]
+قولي الغلط فين بالمصري، من غير ما تكتبلي الحل.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool lime" id="t-jan">
+  <header><span class="disc"><img src="/tree/img/logo/jan.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">Jan</h3><p class="kind">بيتنزّل · ويندوز وماك ولينكس · حوالي 570 ميجا، وفوقهم الموديل</p></div></header>
+  <div class="learn"><p class="what">شات زي <bdi dir="ltr">ChatGPT</bdi>، بس جوه جهازك. تنزّله مرة، ويرد عليك والنت مقطوع.</p><ol><li><span>نزّله بالأمر، أو من زرار التنزيل.</span></li><li><span>من <bdi dir="ltr">Hub</bdi> اختار موديل على قد جهازك. تقريباً: 8 جيجا رام تكفي موديل <bdi dir="ltr">3B</bdi>، و16 جيجا تكفي <bdi dir="ltr">7B</bdi>.</span></li><li><span>دوس <bdi dir="ltr">Download</bdi> واستنّاه يخلص. دي مرة واحدة بس.</span></li><li><span>افتح <bdi dir="ltr">New Chat</bdi> واسأل. دلوقتي اقطع النت، واسأله تاني.</span></li></ol><div class="go"><a class="btn" href="https://jan.ai/download" target="_blank" rel="noopener">صفحة التنزيل</a><a class="btn ghost" href="https://github.com/janhq/jan" target="_blank" rel="noopener"><bdi dir="ltr">GitHub</bdi></a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/jan.webp" width="1040" height="724" alt="شاشة شات جديد في Jan" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install -e --id Jan.Jan</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>ماك · <bdi dir="ltr">Terminal</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">brew install --cask jan</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>طلعت <bdi dir="ltr">Failed to fetch</bdi>، أو بيرد ببطء</b>الموديل تقيل على جهازك. امسحه ونزّل واحد أصغر.</p><p><b>أكتب بالعربي؟</b>ينفع، بس الموديلات الصغيرة عربيها أضعف. جرّب كذا واحد.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>جهازي رامات [كام جيجا] وكارت الشاشة [النوع].
+رشّحلي 3 موديلات صغيرة أشغّلهم على Jan، ويكونوا كويسين في العربي، وقولي كل واحد محتاج مساحة قد إيه.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+  <div class="paidfor" id="paidfor">
+    <h2>بتدفع في حاجة من دول؟</h2>
+    <p>البدايل المجانية ليهم كلهم جوه الدليل الكامل.</p>
+    <ul><li dir="ltr"><span>Photoshop</span></li><li dir="ltr"><span>Microsoft Office</span></li><li dir="ltr"><span>ChatGPT</span></li><li dir="ltr"><span>Premiere</span></li><li dir="ltr"><span>Zoom</span></li><li dir="ltr"><span>Notion</span></li><li dir="ltr"><span>WinRAR</span></li><li dir="ltr"><span>TeamViewer</span></li><li dir="ltr"><span>Google Photos</span></li><li dir="ltr"><span>Adobe Acrobat</span></li></ul>
+    <div class="go"><a class="btn" href="#guide">شوف الدليل: 406 أداة</a></div>
+  </div>
+  <h2 class="side amber">لو بتشتغل</h2>
+<article class="tool amber" id="t-excalidraw">
+  <header><span class="disc"><img src="/tree/img/logo/excalidraw.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">Excalidraw</h3><p class="kind">من المتصفح على طول · مفيش تنزيل ولا حساب</p></div></header>
+  <div class="learn"><p class="what">سبورة بخط إيد. ارسم الفكرة، وابعت اللينك لصاحبك يرسم معاك في نفس اللحظة.</p><ol><li><span>افتح <bdi dir="ltr">excalidraw.com</bdi>. السبورة بتفتح جاهزة.</span></li><li><span>اختار شكل من الشريط اللي فوق، وارسم واكتب.</span></li><li><span>عايز حد يرسم معاك؟ دوس <bdi dir="ltr">Share</bdi>، وبعدها <bdi dir="ltr">Start session</bdi>، وابعتله اللينك.</span></li><li><span>خلّصت؟ من القايمة اختار <bdi dir="ltr">Export image</bdi>، واحفظها صورة.</span></li></ol><div class="go"><a class="btn" href="https://excalidraw.com" target="_blank" rel="noopener">افتح السبورة</a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/excalidraw.webp" width="1040" height="650" alt="رسمة خطوات على سبورة Excalidraw بخط إيد" loading="lazy"><div class="more-cmd"><div class="cmd"><p>الصق الكود ده يطلعلك رسمة: من <bdi dir="ltr">More tools</bdi> اختار <bdi dir="ltr">Mermaid to Excalidraw</bdi></p><div class="row"><pre dir="ltr"><code dir="auto">flowchart LR
+  A[العميل طلب بوست] --&gt; B[نرسم الفكرة]
+  B --&gt; C{عجبته؟}
+  C --&gt;|أيوه| D[ننشره]
+  C --&gt;|لأ| B</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>رسمتي راحت</b>الرسمة محفوظة في المتصفح بتاعك بس. قبل ما تمسح بياناته، احفظها ملف من القايمة.</p><p><b>العربي شكله متقطّع</b>علّم على الكلام، وغيّر نوع الخط من القايمة الجانبية.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>حوّل الفكرة دي لكود Mermaid من نوع flowchart LR:
+[اكتب خطواتك]
+اكتب الكود بس، والكلام اللي جوه المربعات بالعربي.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool amber" id="t-penpot">
+  <header><span class="disc"><img src="/tree/img/logo/penpot.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">Penpot</h3><p class="kind">من المتصفح · بحساب مجاني · الأحسن من كمبيوتر</p></div></header>
+  <div class="learn"><p class="what">برنامج تصميم كامل: بوستات، وشاشات، ولوجوهات. وفريقك كله في نفس الملف.</p><ol><li><span>افتح <bdi dir="ltr">penpot.app</bdi>، ودوس <bdi dir="ltr">Sign up</bdi>. الحساب مجاني.</span></li><li><span>اعمل ملف جديد. دوس حرف <bdi dir="ltr">B</bdi>، وارسم مساحة بمقاس البوست.</span></li><li><span>ضيف صور وكلام وأشكال من الشريط اللي فوق.</span></li><li><span>ابعت لينك الملف لزميلك، أو احفظ التصميم <bdi dir="ltr">PNG</bdi> من <bdi dir="ltr">Export</bdi>.</span></li></ol><div class="go"><a class="btn" href="https://penpot.app" target="_blank" rel="noopener">افتح <bdi dir="ltr">Penpot</bdi></a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/penpot.webp" width="1040" height="630" alt="تصميم أبلكيشن موبايل جوه Penpot" loading="lazy"></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>الخط العربي مش مظبوط</b>ارفع ملف الخط بنفسك من <bdi dir="ltr">Fonts</bdi> في إعدادات الفريق، واستعمله في التصميم.</p><p><b>عندي شغل على <bdi dir="ltr">Figma</bdi></b>فيه إضافة رسمية جوه <bdi dir="ltr">Figma</bdi> اسمها <bdi dir="ltr">Penpot Exporter</bdi>، بتطلّع الملف وتدخّله <bdi dir="ltr">Penpot</bdi>.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>عايز أصمم بوست مقاسه 1080 في 1350 لـ [نوع المحل].
+اديني 3 أفكار: الجملة الكبيرة، والألوان بأكوادها، ومكان الصورة والسعر.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool amber" id="t-powertoys">
+  <header><span class="disc"><img src="/tree/img/logo/powertoys.png" width="64" height="64" alt=""></span><div><h3 dir="ltr">PowerToys</h3><p class="kind">بيتنزّل · ويندوز 10 و11 بس · حوالي 316 ميجا</p></div></header>
+  <div class="learn"><p class="what">أدوات زيادة للويندوز، من مايكروسوفت نفسها. انسخ الكلام من أي صورة، وصغّر ميت صورة مرة واحدة.</p><ol><li><span>نزّله بالأمر. لو هتنزّله من <bdi dir="ltr">GitHub</bdi>، خد <bdi dir="ltr">PowerToysUserSetup</bdi> اللي في آخره <bdi dir="ltr">x64.exe</bdi>، ده لمعظم الأجهزة.</span></li><li><span>هتلاقي أيقونته جنب الساعة. افتح الإعدادات، وشغّل <bdi dir="ltr">Text Extractor</bdi> و<bdi dir="ltr">Image Resizer</bdi>.</span></li><li><span>انسخ كلام من صورة: دوس <bdi dir="ltr">Win + Shift + T</bdi>، وعلّم على الكلام، والصقه في أي حتة.</span></li><li><span>صغّر صور: علّم عليهم كلهم، كليك يمين، واختار <bdi dir="ltr">Resize with Image Resizer</bdi>.</span></li></ol><div class="go"><a class="btn" href="https://github.com/microsoft/PowerToys/releases/latest" target="_blank" rel="noopener">صفحة التنزيل على <bdi dir="ltr">GitHub</bdi></a><a class="btn ghost" href="https://learn.microsoft.com/windows/powertoys/" target="_blank" rel="noopener">شرح مايكروسوفت</a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/powertoys.webp" width="800" height="532" alt="PowerToys وهو بينسخ الكلام من صورة على الشاشة" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install Microsoft.PowerToys -s winget</code></pre><button type="button" class="copy">انسخ</button></div></div></div><div class="more-cmd"><div class="cmd"><p>عشان يقرا عربي من الصور. افتح <bdi dir="ltr">PowerShell</bdi> بكليك يمين و <bdi dir="ltr">Run as administrator</bdi>، وبعدها من إعدادات <bdi dir="ltr">Text Extractor</bdi> اختار العربي</p><div class="row"><pre dir="ltr"><code dir="ltr">Get-WindowsCapability -Online | Where-Object { $_.Name -Like 'Language.OCR*ar-SA*' } | Add-WindowsCapability -Online</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>الاختصار مش شغال</b>في الأغلب برنامج تاني واخده. غيّره من صفحة الأداة في إعدادات <bdi dir="ltr">PowerToys</bdi>.</p><p><b>مش لاقي اختيار تصغير الصور</b>اتأكد إن <bdi dir="ltr">PowerToys</bdi> شغال جنب الساعة، وإن <bdi dir="ltr">Image Resizer</bdi> على <bdi dir="ltr">On</bdi>.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>مثبّت PowerToys على ويندوز، وأنا بشتغل [اكتب شغلك].
+قولي أنهي 5 أدوات فيه هيفرقوا معايا، وكل واحدة بتتفتح بأنهي اختصار.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool amber" id="t-localsend">
+  <header><span class="disc"><img src="/tree/img/logo/localsend.png" width="64" height="64" alt=""></span><div><h3 dir="ltr">LocalSend</h3><p class="kind">بيتنزّل على الجهازين · كل الأنظمة</p></div></header>
+  <div class="learn"><p class="what">بينقل الصور والملفات بين الموبايل والكمبيوتر. من غير كابل، ومن غير نت.</p><ol><li><span>نزّله على الجهازين: الكمبيوتر بالأمر، والموبايل من المتجر.</span></li><li><span>وصّل الاتنين على نفس الواي فاي. مش لازم يكون فيه نت.</span></li><li><span>على الجهاز اللي هيبعت: <bdi dir="ltr">Send</bdi>، واختار الملف، ودوس على اسم الجهاز التاني.</span></li><li><span>على التاني دوس <bdi dir="ltr">Accept</bdi>.</span></li></ol><div class="go"><a class="btn" href="https://localsend.org/download" target="_blank" rel="noopener">صفحة التنزيل</a><a class="btn ghost" href="https://play.google.com/store/apps/details?id=org.localsend.localsend_app" target="_blank" rel="noopener">أندرويد</a><a class="btn ghost" href="https://apps.apple.com/us/app/localsend/id1661733229" target="_blank" rel="noopener">آيفون</a></div></div>
+  <div class="hands"><img class="shot" src="/tree/img/ten/localsend.webp" width="1040" height="615" alt="LocalSend على لابتوب وهو بيستقبل ملفات" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install -e --id LocalSend.LocalSend</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>ماك · <bdi dir="ltr">Terminal</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">brew install --cask localsend</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>الجهاز التاني مش ظاهر</b>على ويندوز خلّي شبكة الواي فاي <bdi dir="ltr">Private</bdi>، ولو سألك الـ <bdi dir="ltr">Firewall</bdi> اسمحله. واقفل الـ <bdi dir="ltr">VPN</bdi> وإنت بتبعت.</p><p><b>أنا على واي فاي ضيوف أو كافيه</b>الشبكات دي ساعات بتمنع الأجهزة تشوف بعض. افتح <bdi dir="ltr">Hotspot</bdi> من موبايلك، ووصّل عليه.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>بستعمل LocalSend بين [الجهاز الأول] و[الجهاز التاني]، ومش شايفين بعض.
+عدّيني على الحلول واحد واحد، واسألني عن النتيجة قبل ما تنقل للي بعده.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+<article class="tool amber" id="t-scrcpy">
+  <header><span class="disc"><img src="/tree/img/logo/scrcpy.svg" width="64" height="64" alt=""></span><div><h3 dir="ltr">scrcpy</h3><p class="kind">بيتنزّل على الكمبيوتر بس · أندرويد بس، مش آيفون</p></div></header>
+  <div class="learn"><p class="what">موبايلك الأندرويد يظهر جوه شاشة الكمبيوتر، وترد منه بالكيبورد والماوس.</p><ol><li><span>على الموبايل: <bdi dir="ltr">Settings</bdi>، وبعدها <bdi dir="ltr">About phone</bdi>، ودوس على <bdi dir="ltr">Build number</bdi> سبع مرات.</span></li><li><span>ارجع للإعدادات، هتلاقي <bdi dir="ltr">Developer options</bdi>. افتحها وشغّل <bdi dir="ltr">USB debugging</bdi>.</span></li><li><span>نزّل <bdi dir="ltr">scrcpy</bdi> بالأمر. لو نزّلته من <bdi dir="ltr">GitHub</bdi>، خد <bdi dir="ltr">scrcpy-win64</bdi>، وفكّ الضغط، وافتح <bdi dir="ltr">scrcpy.exe</bdi>.</span></li><li><span>وصّل الموبايل بكابل بينقل بيانات، ودوس <bdi dir="ltr">Allow</bdi> على شاشته.</span></li><li><span>افتح <bdi dir="ltr">PowerShell</bdi> من جديد، واكتب <bdi dir="ltr">scrcpy</bdi>. خلّصت شغلك؟ اقفل <bdi dir="ltr">USB debugging</bdi>.</span></li></ol><div class="go"><a class="btn" href="https://github.com/Genymobile/scrcpy/releases/latest" target="_blank" rel="noopener">صفحة التنزيل على <bdi dir="ltr">GitHub</bdi></a></div></div>
+  <div class="hands"><img class="shot tall" src="/tree/img/ten/scrcpy.webp" width="427" height="600" alt="شاشة موبايل أندرويد مفتوحة في شباك على الكمبيوتر" loading="lazy"><div class="inst"><div class="cmd"><p>ويندوز · <bdi dir="ltr">PowerShell</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">winget install --exact Genymobile.scrcpy</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>ماك · <bdi dir="ltr">Terminal</bdi></p><div class="row"><pre dir="ltr"><code dir="ltr">brew install scrcpy &amp;&amp; brew install --cask android-platform-tools</code></pre><button type="button" class="copy">انسخ</button></div></div></div><div class="more-cmd"><div class="cmd"><p>يفتح الموبايل على الكمبيوتر</p><div class="row"><pre dir="ltr"><code dir="ltr">scrcpy</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>يفتحه وشاشة الموبايل نفسها مطفية</p><div class="row"><pre dir="ltr"><code dir="ltr">scrcpy --turn-screen-off</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>يسجّل الشاشة فيديو</p><div class="row"><pre dir="ltr"><code dir="ltr">scrcpy --record=file.mp4</code></pre><button type="button" class="copy">انسخ</button></div></div><div class="cmd"><p>يشتغل من غير كابل. وصّله بالكابل أول مرة، والاتنين على نفس الواي فاي</p><div class="row"><pre dir="ltr"><code dir="ltr">scrcpy --tcpip</code></pre><button type="button" class="copy">انسخ</button></div></div></div></div>
+  <div class="help"><details><summary>وقفت معاك؟</summary><p><b>مش لاقي الموبايل</b>جرّب كابل تاني، فيه كابلات للشحن بس. وبصّ على الموبايل، ممكن يكون مستني تدوس <bdi dir="ltr">Allow</bdi>.</p><p><b>شاومي أو ريدمي والماوس مش بيدوس</b>من <bdi dir="ltr">Developer options</bdi> شغّل كمان <bdi dir="ltr">USB debugging</bdi> (<bdi dir="ltr">Security settings</bdi>)، واعمل <bdi dir="ltr">Restart</bdi> للموبايل.</p></details><details><summary>رسالة جاهزة لأي AI</summary><div class="cmd say"><div class="row"><pre dir="rtl"><code>بشغّل scrcpy على موبايل [النوع]، وطلعتلي الرسالة دي:
+[الصق الرسالة]
+قولي أعمل إيه خطوة خطوة.</code></pre><button type="button" class="copy">انسخ</button></div></div></details></div>
+</article>
+</section>
+
+<section class="guide" id="guide">
+  <h2>الدليل الكامل: 406 أداة</h2>
+  <p class="paid"><b>200 جنيه</b> بدل <s>400</s>، لأول 100 مشتري بس</p>
+  <div class="film" id="film" data-video="/tree/video/guide.mp4">
+    <video src="/tree/video/guide.mp4?v=cfaa4499" poster="/tree/img/poster.webp?v=be68247f" width="810" height="1290" preload="metadata" playsinline controls></video>
+    <button class="play" id="play" type="button"><i aria-hidden="true"></i><span>شوف اللي جواه في دقيقة</span></button>
+  </div>
+  <div class="facts">
+    <ul>
+      <li><b>15 فرع</b><span>من التصميم والمذاكرة لحد الـ <i dir="ltr">AI</i> وشغل الشركات.</span></li>
+      <li><b>قدام كل أداة</b><span>بتعمل إيه، وتنفع لمين، وسهلة ولا محتاجة حد فاهم.</span></li>
+      <li><b>60 أداة مشروحين</b><span>تنزّلها منين، وتدوس على إيه، ولو وقفت الحل جنبها.</span></li>
+      <li><b>بحث جوه الدليل</b><span>اكتب اسم البرنامج اللي بتدفع فيه، بالعربي أو بالإنجليزي.</span></li>
+      <li><b>من غير نت</b><span>موقع بيفتح على الكمبيوتر، وكتب <i dir="ltr">PDF</i> للموبايل.</span></li>
+      <li><b>مش اشتراك</b><span>بتدفع مرة واحدة.</span></li>
+    </ul>
+    <div class="go"><a class="btn" href="#pay">اطلب الدليل</a><a class="btn line" href="#inside">شوف شاشاته</a></div>
+  </div>
+</section>
+
+<section class="inside" id="inside">
+  <div class="phone" id="phone"><div class="glass" id="glass"></div></div>
+  <div class="tour">
+    <h2>شوف الدليل من جوه</h2>
+    <p class="lead">شاشات حقيقية من موقع الدليل. دوس على أي واحدة.</p>
+    <div class="tabs" id="tabs" role="tablist" aria-label="شاشات الدليل">
+      <button role="tab" data-k="steps" data-alt="خطوات تشغيل LocalSend بالرسم"><b>امشي خطوة خطوة</b><span>60 أداة مشروحين من أول التنزيل.</span></button>
+      <button role="tab" data-k="help" data-alt="رسالة جاهزة تتنسخ لأي مساعد AI"><b>وقفت معاك؟</b><span>أشهر المشاكل وحلها، ورسالة جاهزة تنسخها لأي AI يكمّل معاك.</span></button>
+      <button role="tab" data-k="pack" data-alt="باقة الطالب والباحث وجنب كل أداة علامة"><b>خد باقة جاهزة</b><span>12 باقة، وتعلّم على كل أداة نزّلتها.</span></button>
+      <button role="tab" data-k="course" data-alt="دروس كورس البدء"><b>ابدأ من الصفر</b><span>10 دروس: يعني إيه <i dir="ltr">GitHub</i>، وتنزّل منه إزاي.</span></button>
+    </div>
+    <p class="cap" id="cap"></p>
+  </div>
+</section>
+
+<section class="who" id="who">
+  <h2>إنت مين فيهم؟</h2>
+  <p class="lead">اختار، وشوف أول تلات أدوات في باقتك.</p>
+  <div class="cast" id="cast" role="tablist" aria-label="الباقات"></div>
+  <div class="pack" id="pack" role="tabpanel" aria-live="polite"></div>
+</section>
+
+<section class="branches" id="branches">
+  <h2>15 فرع، وكل فرع لحاجة بتعملها</h2>
+  <p class="levels">كل أداة عليها لون: <span class="g">136 سهلة</span><span class="y">136 محتاجة خطوة زيادة</span><span class="r">134 محتاجة حد فاهم</span></p>
+  <ol class="trunk">
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-research.webp" width="231" height="300" alt="" loading="lazy"></span><div><h3>تتعلّم</h3><p>25 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-writer.webp" width="227" height="300" alt="" loading="lazy"></span><div><h3>تكتب وتنظّم</h3><p>16 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-designer.webp" width="216" height="300" alt="" loading="lazy"></span><div><h3>تصمّم</h3><p>23 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-marketing.webp" width="232" height="300" alt="" loading="lazy"></span><div><h3>فيديو وصوت</h3><p>25 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-office.webp" width="214" height="300" alt="" loading="lazy"></span><div><h3>شغل المكتب والـ PDF</h3><p>28 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-ai.webp" width="211" height="300" alt="" loading="lazy"></span><div><h3>AI على جهازك</h3><p>25 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-service.webp" width="197" height="300" alt="" loading="lazy"></span><div><h3>الموبايل والملفات</h3><p>22 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-safe.webp" width="214" height="300" alt="" loading="lazy"></span><div><h3>أمانك</h3><p>22 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-offers.webp" width="255" height="300" alt="" loading="lazy"></span><div><h3>تبيع وتسوّق</h3><p>30 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-review.webp" width="207" height="300" alt="" loading="lazy"></span><div><h3>شركتك وفريقك</h3><p>31 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-dev.webp" width="235" height="300" alt="" loading="lazy"></span><div><h3>البرمجة والمطورين</h3><p>29 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-data.webp" width="230" height="300" alt="" loading="lazy"></span><div><h3>البيانات والداشبورد</h3><p>16 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-home.webp" width="214" height="300" alt="" loading="lazy"></span><div><h3>البيت والسيرفر المنزلي</h3><p>20 أداة</p></div></li>
+<li class="amber"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-rag.webp" width="214" height="300" alt="" loading="lazy"></span><div><h3>الـ RAG ووكلاء الـ AI</h3><p>49 أداة</p></div></li>
+<li class="lime"><svg class="bough" viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true"><path d="M120 66C70 66 74 34 0 34"/></svg><span class="stand"><img src="/tree/img/bot-creative.webp" width="215" height="300" alt="" loading="lazy"></span><div><h3>جرافيك الكود و 3D والويب</h3><p>45 أداة</p></div></li>
+  </ol>
+</section>
+
+<section class="pay" id="pay">
+  <div class="deal">
+    <h2>الأدوات مجانية.<br>إنت بتدفع في الترتيب والشرح.</h2>
+    <p class="price"><b>200</b> جنيه <span>بدل <s>400</s></span></p>
+    <p class="first">لأول 100 مشتري بس، وبتدفع مرة واحدة.</p>
+    <ul>
+      <li>موقع كامل بيفتح على الكمبيوتر من غير نت</li>
+      <li><span>كتاب <i dir="ltr">PDF</i> كامل، ومعاه كتاب لكل فرع</span></li>
+      <li>أوامر جاهزة، تنسخها وتلزقها</li>
+    </ul>
+  </div>
+  <div class="how">
+    <h3>ادفع بـ <span dir="ltr">InstaPay</span></h3>
+    <div class="qr"><img src="/tree/img/instapay-qr.png" width="692" height="692" alt="كود InstaPay للدفع" loading="lazy"></div>
+    <ol>
+      <li><span class="desk">امسح الكود من تطبيق <i dir="ltr">InstaPay</i>، وحوّل 200 جنيه.</span><span class="mob">دوس الزرار، وحوّل 200 جنيه من التطبيق.</span></li>
+      <li>خد صورة من التحويل.</li>
+      <li><span>ابعتها على الواتساب<span class="desk"> على <bdi dir="ltr">+20 120 110 4696</bdi></span>، والدليل بيوصلك على نفس المحادثة.</span></li>
+    </ol>
+    <div class="go"><a class="btn mob" href="https://ipn.eg/C/Q/drjimmy/instapay?ISIGN=23052603MEYCIQCwgZ3YjHcH8lh2uDfqYwSQPEzPX52XkvUS8b1ucFkV4wIhAKIHnViXrRvqf2BnaNjeD7xokVqxc1X7uFtiiJLT70Rn" target="_blank" rel="noopener">افتح <span dir="ltr">InstaPay</span></a><a class="btn line" data-wa="أهلاً، حوّلت 200 جنيه لدليل الأوبن سورس، ودي صورة التحويل:">ابعت صورة التحويل</a></div>
+  </div>
+</section>
+
+<section class="ask-us" id="faq">
+  <h2>قبل ما تدفع</h2>
+  <details><summary>محتاج أعرف برمجة؟</summary><p>للأدوات السهلة لأ، وهي 136 أداة وعليها لون أخضر. والباقي مكتوب عليه محتاج إيه قبل ما تبدأ فيه.</p></details>
+  <details><summary>الأدوات بتتنزّل منين؟</summary><p>من موقعها الرسمي أو صفحتها على <i dir="ltr">GitHub</i>. الدليل لينكات وشرح، مفيهوش برامج ولا كراكات.</p></details>
+  <details><summary>ينفع على الموبايل؟</summary><p>للموبايل خد كتب الـ <i dir="ltr">PDF</i>. أما الموقع بالبحث والباقات فافتحه من الكمبيوتر.</p></details>
+  <details><summary>السعر هيفضل 200؟</summary><p>لأ. 200 جنيه لأول 100 مشتري بس، وبعدهم بيبقى 400.</p></details>
+  <details><summary>عندي سؤال تاني</summary><p><a data-wa="أهلاً، عندي سؤال عن دليل الأوبن سورس.">اسألنا على الواتساب</a></p></details>
+</section>
+
+</main>
+
+<footer><p>آخر مراجعة للبيانات: 22 ديسمبر 2026. الأسماء واللوجوهات وصور البرامج من صفحاتها الرسمية وملك أصحابها، وكل أداة ليها رخصتها.</p><p dir="ltr">7lol.online</p></footer>
+<a class="bar" id="bar" href="#pay" hidden><span>الدليل الكامل</span><b><s>400</s> 200 جنيه</b></a>
+<script src="/tree/data.js?v=99ac8403"></script>
+<script src="/tree/page.js?v=615cb536"></script>
+</body>
+</html>
