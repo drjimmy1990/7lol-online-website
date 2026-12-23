@@ -9,7 +9,7 @@
   var WA = document.body.dataset.waBase;
   all("[data-wa]").forEach(function (a) { a.href = WA + "?text=" + encodeURIComponent(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
-  $("self").href = "https://wa.me/?text=" + encodeURIComponent("العشر أدوات المجانية بالشرح والأوامر: " + location.href.split("#")[0]); $("self").target = "_blank"; $("self").rel = "noopener";
+  var self = $("self"); if (self) { self.href = "https://wa.me/?text=" + encodeURIComponent("العشر أدوات المجانية بالشرح والأوامر: " + location.href.split("#")[0]); self.target = "_blank"; self.rel = "noopener"; }   /* not on /guide */
 
   /* 1 · the guide's film: a big button first, the player's own controls after it */
   var film = $("film").querySelector("video"), play = $("play"); film.controls = false;
