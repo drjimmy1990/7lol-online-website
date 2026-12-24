@@ -32,6 +32,10 @@ const nextConfig: NextConfig = {
   images: {
     unoptimized: true,
   },
+  async redirects() {
+    // the shoebox film's short address: its page lives in «الشروحات» (public/shoebox/ holds the page's files)
+    return [{ source: "/shoebox", destination: "/lab/shoebox-company-github-projects", permanent: false }];
+  },
   async headers() {
     return [
       {
