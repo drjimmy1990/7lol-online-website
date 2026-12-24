@@ -159,6 +159,7 @@ h1{font-size:clamp(46px,5.1vw,82px);line-height:1.1;white-space:nowrap}
 
 /* 7–9 */
 .faq details{border-bottom:1px solid var(--line);padding:20px 0}
+.book{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}.book .go{text-decoration:none}.book .go:not(.ghost){color:#14161A}.book .ghost:hover{color:#14161A}
 .faq details:first-of-type{margin-top:30px;border-top:1px solid var(--line)}
 summary{cursor:pointer;font-weight:700;font-size:clamp(19px,1.7vw,25px);list-style:none;display:flex;justify-content:space-between;gap:20px}
 summary::-webkit-details-marker{display:none}
@@ -235,6 +236,8 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 .off:hover{border-color:var(--amber)}
 .off b,.hold b{color:var(--amber)}
 .hold{margin-top:16px;font-size:21px;color:#D0D5CF}
+/* no prices while the orders are paused (the owner, 2026-12-25): two columns, not three */
+@media(min-width:901px){.shut .offer{grid-template-columns:1fr 230px}}
 .shut .offer>:not(.off){opacity:.62}
 .shut .offer h3,.shut .offer p,.shut .cost b,.shut .cost small{text-decoration:line-through;text-decoration-thickness:2px}
 .shut .cost,.shut .cost b,.shut .cost small{color:var(--mute)}
