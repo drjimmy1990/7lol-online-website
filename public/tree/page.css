@@ -59,7 +59,7 @@ h1{font-size:clamp(34px,4vw,58px);line-height:1.24}h1 em{font-style:normal;color
 .how{background:var(--ink);color:var(--paper);border-radius:28px;padding:clamp(22px,3vw,38px)}.how h3{font-size:26px}.qr{width:200px;margin:16px 0;padding:10px;border-radius:16px;background:#fff}.how ol{counter-reset:n}.how li{counter-increment:n;display:flex;gap:12px;padding:5px 0}.how li::before{content:counter(n);flex:none;font:900 20px/1.5 Cairo,sans-serif;color:var(--lime)}
 .go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:56px;padding:8px 26px;border-radius:14px;background:var(--lime);color:var(--ink);font-weight:700;font-size:18px;text-decoration:none;transition:transform .15s}.btn:active{transform:scale(.97)}
 .mob,.cap,.onphone{display:none}
-.how .ways{margin-top:8px;color:#D6DBD3;font-size:18px}.how .buy{flex:1 1 100%;min-height:64px;font-size:21px}.how .insta{border:0;border-top:1px solid #39424A;margin-top:22px}.how .insta summary{padding:16px 0 4px;font-size:18px}.how .insta[open] summary{padding-bottom:10px}
+.how .ways{margin-top:8px;color:#D6DBD3;font-size:18px}.how .buy{flex:1 1 100%;min-height:64px;font-size:21px}
 
 .ask-us{background:var(--paper);color:var(--ink)}.ask-us>*{max-width:820px;margin-inline:auto}.ask-us h2{margin-bottom:18px}details{border-bottom:2px solid var(--paper2)}summary{display:flex;justify-content:space-between;gap:16px;padding:17px 0;font-weight:700;font-size:20px;cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"+";font:900 26px/1.2 Cairo,sans-serif}details[open] summary::after{content:"−"}details p{padding-bottom:18px;color:var(--ink2);max-width:62ch}
 
