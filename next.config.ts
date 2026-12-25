@@ -34,7 +34,11 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // the shoebox film's short address: its page lives in «الشروحات» (public/shoebox/ holds the page's files)
-    return [{ source: "/shoebox", destination: "/lab/shoebox-company-github-projects", permanent: false }];
+    return [
+      { source: "/shoebox", destination: "/lab/shoebox-company-github-projects", permanent: false },
+      // the night-shift film, the same way (public/night/)
+      { source: "/night", destination: "/lab/night-shift-github-projects", permanent: false },
+    ];
   },
   async headers() {
     return [
