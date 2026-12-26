@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GuidesListingSection } from "@/components/ui/blog-listing";
 import { JsonLd } from "@/components/seo/json-ld";
 import { listPosts } from "@/lib/cms/repository";
+import { withFilmPages } from "@/lib/film-pages";
 import { buildPageMetadata } from "@/lib/seo/config";
 import { buildGuidesHubJsonLd } from "@/lib/seo/json-ld";
 
@@ -17,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default async function LabPage() {
-  const posts = await listPosts();
+  const posts = withFilmPages(await listPosts());
   return (
     <>
       <JsonLd data={buildGuidesHubJsonLd(posts, "ar")} />
