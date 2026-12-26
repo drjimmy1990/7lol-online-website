@@ -6,6 +6,33 @@ import type { CmsPost } from "@/lib/cms/types";
  */
 const FILM_PAGES: CmsPost[] = [
   {
+    id: "film-mcp-boss",
+    slug: "mcp-12-weapons",
+    category: "ai-bots",
+    track: "business",
+    titleAr: "الـ AI بتاعك ضد الوحش: 12 مشروع MCP بسطر التثبيت",
+    titleEn: "Your AI vs the Boss: 12 MCP Projects, Each With Its Install Line",
+    descriptionAr:
+      "اتناشر مشروع MCP مفتوح المصدر بيدّوا الـ AI بتاعك عينين وإيدين: كل واحد بيعمل إيه، لينكه، والأمر اللي تنسخه، والقاعدة اللي تخليك ماتركّبهمش كلهم مع بعض.",
+    descriptionEn:
+      "Twelve open-source MCP projects that give your AI eyes and hands: what each does, its link, the line to copy, and the rule that says not to install all twelve at once.",
+    bodyAr: "",
+    bodyEn: "",
+    coverImageUrl: "/og/mcp.jpg",
+    videoUrl: null,
+    diagramKind: "system-architecture",
+    readTimeAr: "6 دقائق قراءة",
+    readTimeEn: "6 min read",
+    authorAr: "فريق هندسة حلول أونلاين",
+    authorEn: "7lol.online Engineering",
+    keyTakeawaysAr: [],
+    keyTakeawaysEn: [],
+    status: "published",
+    publishedAt: "2026-12-26T18:14:59.000Z",
+    createdAt: "2026-12-26T18:14:59.000Z",
+    updatedAt: "2026-12-26T18:14:59.000Z",
+  },
+  {
     id: "film-night-shift",
     slug: "night-shift-github-projects",
     category: "ai-bots",

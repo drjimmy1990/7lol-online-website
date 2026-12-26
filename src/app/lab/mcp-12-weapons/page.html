@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الـ ١٢ سلاح اللي في الفيديو: مشاريع MCP بسطر التثبيت</title>
+<meta name="description" content="chrome-devtools-mcp وPlaywright وContext7 وباقي الاتناشر: كل مشروع بيعمل إيه، لينكه، والأمر اللي تنسخه في Claude Code. مجاناً ومن غير تسجيل.">
+<!--head-->
+<meta name="theme-color" content="#17142B">
+<link rel="preload" href="/mcp/fonts/cairo-arabic-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/mcp/fonts/cairo-arabic-900.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/mcp/fonts/cairo-latin-900.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/mcp/fonts/ibm-plex-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/mcp/fonts/ibm-plex-ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/mcp/fonts/ibm-plex-latin-400.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/mcp/fonts/ibm-plex-latin-700.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"JB";font-weight:700;font-display:swap;src:url(/mcp/fonts/JetBrainsMono-700.woff2) format("woff2")}
+:root{--bg:#17142B;--bg2:#1F1A39;--panel:#261F45;--line:#0B0A16;--edge:#4A3470;--ink:#FFF4D6;--muted:#C4BADF;--gold:#FFC83D;--cyan:#38E1FF;--mag:#FF3B6B;--green:#5BE37D}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.75 "PlexAr",system-ui,sans-serif;-webkit-font-smoothing:antialiased;
+  background-image:linear-gradient(var(--bg2) 2px,transparent 2px),linear-gradient(90deg,var(--bg2) 2px,transparent 2px);background-size:96px 51px,192px 102px}
+a{color:inherit}
+img{max-width:100%;height:auto}
+.px{border:4px solid var(--line);box-shadow:0 0 0 4px var(--edge),10px 10px 0 rgba(11,10,22,.55)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{position:sticky;top:0;z-index:20;background:rgba(23,20,43,.94);border-bottom:4px solid var(--line);box-shadow:0 4px 0 var(--edge)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font:900 22px/1 "Cairo",sans-serif;white-space:nowrap}
+.brand b{font:700 24px/1 "JB",monospace;color:var(--gold)}
+.top nav{display:flex;gap:6px;flex-wrap:nowrap;justify-content:flex-end}
+.top nav a{text-decoration:none;font:700 15px/1 "PlexAr",sans-serif;padding:9px 12px;background:var(--panel);border:3px solid var(--line)}
+.top nav a.hot{background:var(--gold);color:var(--line)}
+.hero{padding:34px 0 10px}
+.hero .wrap{display:grid;gap:26px;align-items:center}
+.kick{display:inline-block;font:700 15px/1 "PlexAr",sans-serif;color:var(--line);background:var(--cyan);padding:8px 12px;border:3px solid var(--line);margin-bottom:14px}
+h1{font:900 clamp(34px,7.4vw,62px)/1.18 "Cairo",sans-serif;text-shadow:5px 5px 0 var(--line)}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{margin-top:14px;font-size:clamp(17px,2.4vw,21px);color:var(--muted);max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;text-decoration:none;font:900 19px/1 "Cairo",sans-serif;padding:15px 22px 17px;background:var(--gold);color:var(--line);border:4px solid var(--line);box-shadow:0 7px 0 var(--line)}
+.btn.alt{background:var(--panel);color:var(--ink)}
+.btn:active{transform:translateY(5px);box-shadow:0 2px 0 var(--line)}
+.cover{display:block;width:100%;image-rendering:auto}
+.cap{margin-top:14px;font-size:14px;color:var(--muted)}
+h2{font:900 clamp(28px,5.4vw,44px)/1.25 "Cairo",sans-serif;text-shadow:4px 4px 0 var(--line);margin-bottom:8px}
+h2 em{font-style:normal;color:var(--gold)}
+.sec{padding:46px 0 8px}
+.sub{color:var(--muted);max-width:44em;margin-bottom:26px}
+.grid{display:grid;gap:30px 26px}
+.w{background:var(--panel);padding:20px;border:4px solid var(--line);box-shadow:0 0 0 4px var(--edge),10px 10px 0 rgba(11,10,22,.55);display:flex;flex-direction:column;gap:12px;min-width:0}
+.wh{display:flex;gap:14px;align-items:center}
+.ic{width:84px;height:84px;flex:none;image-rendering:pixelated;background:var(--bg);border:4px solid var(--line)}
+.wt{min-width:0;flex:1}
+.no{font:700 14px/1 "JB",monospace;color:var(--line);background:var(--gold);padding:4px 7px;border:3px solid var(--line);display:inline-block}
+.w h3{font:900 30px/1.25 "Cairo",sans-serif;color:var(--gold);margin-top:4px}
+.rp{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font:700 15px/1.4 "JB",monospace}
+.rp .nm{color:var(--ink);word-break:break-all}
+.rp .st{color:var(--gold);white-space:nowrap}
+.w p{font-size:17px}
+.cmd{background:#0D0B1A;border:4px solid var(--line);min-width:0}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 6px 6px 10px;background:var(--edge);font:700 14px/1 "PlexAr",sans-serif}
+.cp{font:900 15px/1 "Cairo",sans-serif;background:var(--gold);color:var(--line);border:3px solid var(--line);padding:7px 14px 9px;cursor:pointer}
+.cp.ok{background:var(--green)}
+pre{margin:0;padding:14px;overflow-x:auto;text-align:left;font:700 14.5px/1.6 "JB",monospace;color:var(--cyan);white-space:pre}
+.note{font-size:15.5px!important;color:var(--ink);background:rgba(255,200,61,.1);border-right:6px solid var(--gold);padding:10px 12px}
+.gh{margin-top:auto;align-self:flex-start;font:700 15px/1 "PlexAr",sans-serif;text-decoration:none;color:var(--cyan);border-bottom:3px solid var(--cyan);padding-bottom:4px}
+.rule{background:var(--panel);padding:26px 22px;display:grid;gap:18px}
+.rule h2{margin:0}
+.rule q{display:block;quotes:none;direction:ltr;text-align:left;font:700 clamp(17px,2.6vw,22px)/1.6 "PlexAr",sans-serif;background:#0D1117;border:4px solid var(--line);padding:16px}
+.rule q b{background:var(--gold);color:var(--line);padding:0 6px}
+.rule cite{font:700 14px/1.6 "JB",monospace;color:var(--muted);font-style:normal;direction:ltr;display:block;text-align:left}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps li{list-style:none;counter-increment:s;padding:10px 54px 10px 12px;position:relative;background:var(--bg);border:3px solid var(--line)}
+.steps li::before{content:counter(s);position:absolute;right:10px;top:9px;width:32px;height:32px;display:grid;place-items:center;font:700 16px/1 "JB",monospace;color:var(--line);background:var(--cyan);border:3px solid var(--line)}
+.more{display:grid;gap:30px 26px}
+.pc{background:var(--panel);display:flex;flex-direction:column;border:4px solid var(--line);box-shadow:0 0 0 4px var(--edge),10px 10px 0 rgba(11,10,22,.55)}
+.pc img{display:block;width:100%;aspect-ratio:1200/630;object-fit:cover;border-bottom:4px solid var(--line)}
+.pc div{padding:18px 20px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.pc h3{font:900 26px/1.3 "Cairo",sans-serif}
+.pc p{color:var(--muted);font-size:17px}
+.pc .btn{margin-top:auto;align-self:flex-start}
+footer{margin-top:54px;padding:26px 0 40px;border-top:4px solid var(--line);box-shadow:0 -4px 0 var(--edge);color:var(--muted);font-size:15px}
+footer p+p{margin-top:8px}
+@media(min-width:760px){.hero .wrap{grid-template-columns:1fr 1.05fr}.grid{grid-template-columns:1fr 1fr}.more{grid-template-columns:1fr 1fr}.rule{padding:34px}}
+@media(max-width:520px){body{font-size:17px}.top nav a.wide{display:none}.brand{font-size:17px;gap:7px}.brand b{font-size:20px}.top nav a{padding:9px 9px;font-size:14px;white-space:nowrap}.w{padding:16px}.ic{width:68px;height:68px}.w h3{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><b dir="ltr">7lol</b><span>حلول أونلاين</span></a>
+  <nav aria-label="أقسام الصفحة"><a class="hot" href="#weapons">الـ ١٢ سلاح</a><a href="#rule">القاعدة</a><a class="wide" href="#more">المكتب والدليل</a></nav>
+</div></header>
+
+<main>
+<section class="hero" id="top"><div class="wrap">
+  <div>
+    <span class="kick">من فيديو «الـ <span dir="ltr">AI</span> بتاعك ضد الوحش»</span>
+    <h1>الـ <em>١٢ سلاح</em> اللي في الفيديو، بسطر التثبيت</h1>
+    <p class="lead">١٢ مشروع <span dir="ltr">MCP</span> مفتوح المصدر على <span dir="ltr">GitHub</span> بيدّوا الـ <span dir="ltr">AI</span> بتاعك عينين وإيدين. هنا كل واحد: بيعمل إيه، لينكه، والأمر اللي تنسخه. مجاناً ومن غير تسجيل.</p>
+    <div class="cta"><a class="btn" href="#weapons">هات الـ ١٢</a><a class="btn alt" href="#rule">القاعدة اللي محدش بيقولهالك</a></div>
+  </div>
+  <div><img class="cover px" src="/mcp/img/cover.jpg" width="1280" height="720" alt="البطل ومعاه ١٢ سلاح قدام الوحش، وعليهم ٣٧٨,٠٩٥ نجمة على GitHub">
+    <p class="cap">عدد النجوم مقروء من <span dir="ltr">GitHub</span> يوم ٢٦ ديسمبر ٢٠٢٦.</p></div>
+</div></section>
+
+<section class="sec" id="weapons"><div class="wrap">
+  <h2>الـ <em>١٢</em> بالترتيب اللي في الفيديو</h2>
+  <p class="sub">السطور دي من صفحة كل مشروع نفسها. أغلبهم ليه زرار <span dir="ltr">Install</span> لـ <span dir="ltr">Cursor</span> في صفحته، وبيشتغلوا مع <span dir="ltr">Claude Code</span> و<span dir="ltr">Codex</span> و<span dir="ltr">Antigravity</span>.</p>
+  <div class="grid">
+<article class="w" id="w1">
+<div class="wh"><img class="ic" src="/mcp/img/i-eyes.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">01</span><h3>العينين</h3>
+<div class="rp" dir="ltr"><span class="nm">chrome-devtools-mcp</span><span class="st">★ 64,753</span></div></div></div>
+<p>بيفتح Chrome حقيقي ويبص زيك بالظبط: الغلطات اللي في الكونسول، طلبات الشبكة، سكرين شوت للصفحة، وتسجيل أداء يقولك الصفحة بطيئة ليه.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude mcp add chrome-devtools --scope user npx chrome-devtools-mcp@latest</code></pre></div>
+<p class="note">خد بالك: أي حاجة مفتوحة في المتصفح ده هو شايفها. ماتفتحش عليه حساباتك.</p>
+<a class="gh" href="https://github.com/ChromeDevTools/chrome-devtools-mcp" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w2">
+<div class="wh"><img class="ic" src="/mcp/img/i-hands.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">02</span><h3>الإيدين</h3>
+<div class="rp" dir="ltr"><span class="nm">playwright-mcp</span><span class="st">★ 41,476</span></div></div></div>
+<p>من Microsoft. يدوس على الزرار، يكتب، يملأ الفورم، ويتنقّل بين الصفحات. بيقرا هيكل الصفحة نفسه مش صورتها، فمش محتاج موديل بيشوف.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude mcp add playwright npx @playwright/mcp@latest</code></pre></div>
+<a class="gh" href="https://github.com/microsoft/playwright-mcp" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w3">
+<div class="wh"><img class="ic" src="/mcp/img/i-book.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">03</span><h3>الكتاب</h3>
+<div class="rp" dir="ltr"><span class="nm">context7</span><span class="st">★ 66,973</span></div></div></div>
+<p>الـ AI بيكتب كود بنسخة قديمة من المكتبة؟ ده بيجيب الدوكس بتاعة النسخة اللي إنت شغال بيها من مصدرها ويحطها قدامه. اكتب في آخر طلبك: use context7.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx ctx7 setup --claude</code></pre></div>
+<p class="note">ليه باقة مجانية تبدأ بيها.</p>
+<a class="gh" href="https://github.com/upstash/context7" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w4">
+<div class="wh"><img class="ic" src="/mcp/img/i-ruler.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">04</span><h3>المسطرة</h3>
+<div class="rp" dir="ltr"><span class="nm">Figma-Context-MCP</span><span class="st">★ 16,489</span></div></div></div>
+<p>تديله لينك التصميم على Figma، ياخد المقاسات والألوان بالرقم، فالصفحة تطلع قريبة من الأصل من أول مرة.</p>
+<div class="cmd"><div class="cl"><span>في ملف إعدادات الـ MCP</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>{
+  &quot;mcpServers&quot;: {
+    &quot;Framelink MCP for Figma&quot;: {
+      &quot;command&quot;: &quot;npx&quot;,
+      &quot;args&quot;: [&quot;-y&quot;, &quot;figma-developer-mcp&quot;, &quot;--stdio&quot;],
+      &quot;env&quot;: { &quot;FIGMA_API_KEY&quot;: &quot;YOUR-KEY&quot; }
+    }
+  }
+}</code></pre></div>
+<p class="note">محتاج Figma access token من حسابك. والملف اللي على الباقة المجانية (Starter) ليه ٦ طلبات بس في الشهر.</p>
+<a class="gh" href="https://github.com/GLips/Figma-Context-MCP" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w5">
+<div class="wh"><img class="ic" src="/mcp/img/i-key.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">05</span><h3>المفتاح</h3>
+<div class="rp" dir="ltr"><span class="nm">github-mcp-server</span><span class="st">★ 35,551</span></div></div></div>
+<p>من GitHub نفسها. يقرا الكود، يفتح Issue، يعمل Pull Request، ولو الـ Actions وقعت يقولك وقعت ليه.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude mcp add-json github &#x27;{&quot;type&quot;:&quot;http&quot;,&quot;url&quot;:&quot;https://api.githubcopilot.com/mcp&quot;,&quot;headers&quot;:{&quot;Authorization&quot;:&quot;Bearer YOUR_GITHUB_PAT&quot;}}&#x27;</code></pre></div>
+<p class="note">حط الـ Personal Access Token بتاعك مكان YOUR_GITHUB_PAT. وفيه وضع للقراية بس (read-only) لو مش عايزه يغيّر حاجة.</p>
+<a class="gh" href="https://github.com/github/github-mcp-server" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w6">
+<div class="wh"><img class="ic" src="/mcp/img/i-boot.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">06</span><h3 dir=ltr>Firecrawl</h3>
+<div class="rp" dir="ltr"><span class="nm">firecrawl-mcp-server</span><span class="st">★ 8,139</span></div></div></div>
+<p>تديله أي لينك، يرجّعهولك Markdown نضيف من غير إعلانات ولا زحمة، جاهز للـ AI.</p>
+<div class="cmd"><div class="cl"><span>تشغيله</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>env FIRECRAWL_API_KEY=fc-YOUR_API_KEY npx -y firecrawl-mcp@latest</code></pre></div>
+<a class="gh" href="https://github.com/firecrawl/firecrawl-mcp-server" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w7">
+<div class="wh"><img class="ic" src="/mcp/img/i-spyglass.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">07</span><h3 dir=ltr>Exa</h3>
+<div class="rp" dir="ltr"><span class="nm">exa-mcp-server</span><span class="st">★ 5,372</span></div></div></div>
+<p>يبحث ويجيب محتوى الصفحة نفسها، ويعمل بحث من كذا خطوة ورا بعض.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude plugin install exa@claude-plugins-official</code></pre></div>
+<a class="gh" href="https://github.com/exa-labs/exa-mcp-server" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w8">
+<div class="wh"><img class="ic" src="/mcp/img/i-compass.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">08</span><h3 dir=ltr>Tavily</h3>
+<div class="rp" dir="ltr"><span class="nm">tavily-mcp</span><span class="st">★ 2,551</span></div></div></div>
+<p>يبحث، يسحب الصفحات، ويرسم خريطة الموقع كله.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude mcp add --transport http tavily https://mcp.tavily.com/mcp</code></pre></div>
+<p class="note">Firecrawl وExa وTavily: التلاتة كودهم مفتوح وليهم رصيد مجاني تبدأ بيه، والخدمة نفسها بعد كده بفلوس. شغلهم قريّب من بعض: جرّبهم واختار واحد.</p>
+<a class="gh" href="https://github.com/tavily-ai/tavily-mcp" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w9">
+<div class="wh"><img class="ic" src="/mcp/img/i-horn.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">09</span><h3>الجيش</h3>
+<div class="rp" dir="ltr"><span class="nm">apify-mcp-server</span><span class="st">★ 22,534</span></div></div></div>
+<p>وراه آلاف الـ Actors الجاهزين، كل واحد شغلته موقع: خرايط Google، Instagram، المتاجر. الـ AI بتاعك يدوّر على المناسب، يشوف سعره، يشغّله، ويرجّعلك الداتا مترتّبة.</p>
+<div class="cmd"><div class="cl"><span>في Claude Code</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>claude mcp add apify &quot;https://mcp.apify.com&quot; -t http</code></pre></div>
+<a class="gh" href="https://github.com/apify/apify-mcp-server" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w10">
+<div class="wh"><img class="ic" src="/mcp/img/i-portal.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">10</span><h3>البوابة</h3>
+<div class="rp" dir="ltr"><span class="nm">supergateway</span><span class="st">★ 3,097</span></div></div></div>
+<p>سلاح بيشتغل على جهازك بس؟ البوابة بتفتحله لينك، فتكلّمه من n8n أو من أي حتة.</p>
+<div class="cmd"><div class="cl"><span>مثال من صفحته</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx -y supergateway --stdio &quot;npx -y @modelcontextprotocol/server-filesystem .&quot; --outputTransport streamableHttp --host 127.0.0.1 --port 8000</code></pre></div>
+<a class="gh" href="https://github.com/supercorp-ai/supergateway" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w11">
+<div class="wh"><img class="ic" src="/mcp/img/i-lens.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">11</span><h3>الكشّاف</h3>
+<div class="rp" dir="ltr"><span class="nm">inspector</span><span class="st">★ 11,567</span></div></div></div>
+<p>ركّبت سلاح ومش شغال، والعيب منك ولا منه؟ الكشّاف بيعرضلك كل أداة جواه، تجرّبها بإيدك وتشوف بترد بإيه قبل ما تسلّمها للـ AI.</p>
+<div class="cmd"><div class="cl"><span>تشغيله</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx @modelcontextprotocol/inspector</code></pre></div>
+<a class="gh" href="https://github.com/modelcontextprotocol/inspector" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+<article class="w" id="w12">
+<div class="wh"><img class="ic" src="/mcp/img/i-map.png" width="96" height="96" alt="" loading="lazy">
+<div class="wt"><span class="no" dir="ltr">12</span><h3>الخريطة</h3>
+<div class="rp" dir="ltr"><span class="nm">awesome-mcp-servers</span><span class="st">★ 99,593</span></div></div></div>
+<p>مش سلاح: دي الخريطة. جواها أكتر من خمس تلاف سيرفر MCP متقسمين: قواعد بيانات، ملفات، متاجر، فلوس، وحتى ألعاب. أي حاجة ناقصة الـ AI بتاعك، هتلاقيها هنا.</p>
+<a class="gh" href="https://github.com/punkpeye/awesome-mcp-servers" target="_blank" rel="noopener">افتح المشروع على GitHub <span dir="ltr">↗</span></a>
+</article>
+  </div>
+</div></section>
+
+<section class="sec" id="rule"><div class="wrap">
+  <div class="rule px">
+    <h2>القاعدة: <em>ماتركّبش الاتناشر مع بعض</em></h2>
+    <p>كل سلاح بتركّبه، وصف أدواته كله بيتحط في دماغ الـ <span dir="ltr">AI</span> من قبل ما تكتب ولا حرف. لو ركّبت الاتناشر مع بعض، الشنطة تتقل وهو يتوه بين الأدوات. ودي مش كلامنا، <span dir="ltr">GitHub</span> نفسها كاتباها في صفحة السلاح بتاعها:</p>
+    <q>Enabling only the toolsets that you need can help the LLM with tool choice and <b>reduce the context size</b>.</q>
+    <cite>github/github-mcp-server · README</cite>
+    <ol class="steps">
+      <li>اسأل نفسك: المهمة دي محتاجة إيه؟ اختبار صفحة يبقى العينين والإيدين. تصميم يبقى المسطرة.</li>
+      <li>ركّب اللي المهمة محتاجاه بس، واقفل الباقي.</li>
+      <li>خلصت المهمة؟ بدّل. مش لازم كل الأسلحة شغالة كل يوم.</li>
+    </ol>
+  </div>
+</div></section>
+
+<section class="sec" id="more"><div class="wrap">
+  <h2>عايز أكتر من <em>أدوات</em>؟</h2>
+  <p class="sub">الأسلحة دي بتقوّي <span dir="ltr">AI</span> واحد. لو عايز فريق كامل، أو مئات الأدوات المجانية في مكان واحد، دول عندنا:</p>
+  <div class="more">
+    <a class="pc" href="/office" style="text-decoration:none"><img src="/og/office.jpg" width="1200" height="630" alt="المكتب: موظفين AI كل واحد على مكتبه" loading="lazy">
+      <div><h3>المكتب: شركة موظفينها <span dir="ltr">AI</span>، وناقصها المدير</h3><p>لف جوّه المكتب، عيّن موظف، ادّيله شغل، واعملهم اجتماع. برنامج لوحده بيشتغل على جهازك، ومعاه مانوال ٦٧ صفحة بالعربي.</p><span class="btn">شوف المكتب من جوه</span></div></a>
+    <a class="pc" href="/guide" style="text-decoration:none"><img src="/og/guide.jpg" width="1200" height="630" alt="الدليل الكامل: ٤٠٦ أداة مجانية" loading="lazy">
+      <div><h3>الدليل الكامل: ٤٠٦ أداة مجانية في ١٥ فرع</h3><p>٦٠ منهم مشروحين خطوة خطوة. شوف الدليل من جوه قبل ما تطلبه: فيديو في دقيقة، وشاشاته، وفروعه.</p><span class="btn">شوف الدليل من جوه</span></div></a>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <p>الأوامر وعدد النجوم من صفحة كل مشروع على <span dir="ltr">GitHub</span> يوم ٢٦ ديسمبر ٢٠٢٦. راجع صفحة المشروع قبل ما تركّب: الأوامر بتتغيّر.</p>
+  <p>إحنا مش بنقول إننا جرّبناهم كلهم: ده اللي صفحة كل مشروع بتقوله. كل مشروع ملك أصحابه.</p>
+  <p><a href="/">حلول أونلاين</a> · <span dir="ltr">7lol.online</span></p>
+</div></footer>
+<script>
+document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".cp");if(!b)return;
+var t=b.closest(".cmd").querySelector("code").textContent;function ok(){b.textContent="اتنسخ ✓";b.classList.add("ok");setTimeout(function(){b.textContent="انسخ";b.classList.remove("ok")},1600)}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,function(){})}
+else{var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(x){}a.remove()}});
+</script>
+</body>
+</html>
