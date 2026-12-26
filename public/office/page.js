@@ -5,38 +5,6 @@
   var WA = "https://wa.me/201201104696", $ = function (i) { return document.getElementById(i); }, all = function (s) { return [].slice.call(document.querySelectorAll(s)); };
   all("[data-wa]").forEach(function (a) { a.href = WA + "?text=" + encodeURIComponent(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
 
-  /* the ten projects, in the order they are installed: role, project, picture, good, bad, skip it if, repo, command, official steps, "it works when" */
-  var G = "https://github.com/", CREW = [
-    ["الذاكرة", "MemPalace", "mempalace", "بيحفظ الكلام زي ما اتقال، وعلى جهازك إنت. اللي المصمم قرره إمبارح، التسويق يعرفه النهارده.", "الحفظ التلقائي محتاج ظبط. ولازم تختار موديل اللغة embeddinggemma عشان العربي. وفيه مواقع واخدة اسمه، فنزّل من GitHub بس.", "لأ، ده الوحيد اللي الباقي ساندين عليه.", "MemPalace/mempalace", "uv tool install mempalace", "", "احفظ قرار، افتح شات جديد، اسأل عنه. يرجع زي ما اتقال."],
-    ["الباحث", "Agent-Reach", "agent-reach", "بيقرا المواقع وYouTube وGitHub، ويرجعلك باللينكات. قراية بس، مابيبعتش ولا بينشر.", "X وفيسبوك وإنستجرام عنده تجريبيين، وممكن يقيّدوا الحساب. لو احتجتهم، ادخل بحساب تاني.", "عارف سوقك كويس وعندك أرقامه.", "Panniantong/Agent-Reach", "", "Panniantong/Agent-Reach/blob/main/docs/install.md", "افتح خمس لينكات من ورقة السوق. الكلام موجود فعلًا؟"],
-    ["المصمم", "ui-ux-pro-max", "ui-ux-pro-max", "عارف 194 نوع شغل، ولكل نوع شكل يليق عليه. وفيه اختيار للصفحات العربي.", "بيقترح، مابيقررش. الذوق الأخير بتاعك. ومحتاج Python.", "عندك براند جاهز بألوانه وخطوطه.", "nextlevelbuilder/ui-ux-pro-max-skill", "/plugin marketplace add nextlevelbuilder/ui-ux-pro-max-skill\n/plugin install ui-ux-pro-max@ui-ux-pro-max-skill", "", "افتح الصفحة من الموبايل. مفيش حاجة مقلوبة أو مقطوعة؟"],
-    ["المدير الفني", "impeccable", "impeccable", "بيمسك التصميم اللي شكله رخيص قبل ما الزبون يشوفه. 63 قاعدة ثابتة، غير المراجعة.", "بيضيف حاجة بتشتغل لوحدها بعد كل تعديل، فاقرا قبل ما توافق عليها.", "مابتعملش صفحات ولا إعلانات.", "pbakaus/impeccable", "npx impeccable install", "", "مفيش ملاحظة فاضلة غير اللي إنت وافقت عليها."],
-    ["التسويق", "marketingskills", "marketingskills", "عروض وإعلانات وتسعير وصفحات بيع. وبيسأل عن منتجك الأول.", "مكتوب بالإنجليزي. لو ماديتلوش كلام زباينك، هيطلّعلك كلام عام.", "عندك حد ماسك التسويق.", "coreyhaines31/marketingskills", "npx skills add coreyhaines31/marketingskills -a claude-code", "", "المحاسب يقول إن العرض لسه بيكسب."],
-    ["المحاسب", "Anthropic skills", "anthropic-skills", "ملفات حقيقية: Excel بمعادلات شغالة، وWord وPowerPoint وPDF.", "Anthropic نفسها كاتبة إنها أمثلة وجرّبها الأول. والفاتورة دي ليك إنت، مش بدل الفاتورة الضريبية.", "عندك برنامج حسابات ماشي معاك.", "anthropics/skills", "/plugin marketplace add anthropics/skills\n/plugin install document-skills@anthropic-agent-skills", "", "تلات طلبات من دماغك، اجمعهم بإيدك، يطلعوا زي بعض."],
-    ["التشغيل", "n8n + n8n-mcp", "n8n", "طلب ييجي، يتسجّل، وفاتورته تطلع، والمخزن ينقص. وn8n-mcp بيخلّي الـ AI يبني الخطوط دي بدالك.", "أصعب حتة في الموضوع كله، وخصوصًا على Windows: محتاج Docker وWSL. وعلى جهازك، الزباين مش هيعرفوا يفتحوا الفورم.", "بييجيلك كام طلب في اليوم وبتلحق تكتبهم بإيدك.", "n8n-io/n8n", "", "https://docs.n8n.io/deploy/host-n8n/install-options/one-line-setup.md", "تجربة كيلو البن اللي تحت.", "czlonkowski/n8n-mcp"],
-    ["السكرتير", "OpenClaw", "openclaw", "تسأله على الواتساب «عملنا إيه النهارده؟» فيرد عليك من شغلك.", "بيتوصّل عن طريق واتساب ويب، ومحدش يضمن إن الرقم مايتقفلش. ابدأ بيه ليك إنت بس، مش للزباين زي الفيديو: خط الزباين مرحلة تانية برقم تاني.", "إنت قاعد قدام الكمبيوتر طول اليوم أصلًا.", "openclaw/openclaw", "", "openclaw/openclaw/blob/main/docs/start/getting-started.md", "حد يكلمه من رقم غريب، مايردش عليه."],
-    ["الـ HR", "agency-agents", "agency-agents", "أكتر من 230 وصف وظيفة جاهز، وكل واحد مكتوب فيه شغلته وبيسلّمك إيه.", "سهل تتحمّس وتعيّن عشرين، وكل موظف زيادة بيستهلك من اشتراكك.", "لسه في أول شهر. ارجعله بعدين.", "msitarzewski/agency-agents", "", "https://agencyagents.app", "ارفض تعيين. مايتضافش حد."],
-    ["المكتب", "three.js", "three-js", "بيرسم 3D جوه المتصفح، فتشوف كل موظف على مكتبه وشغال ولا مستنيك.", "ده مش مكتب جاهز. دي مكتبة رسم، والـ AI بتاعك هو اللي هيبني بيها الصفحة.", "وقتك ضيّق. الشركة بتشتغل من غيره عادي.", "mrdoob/three.js", "npm install --save three", "", "غيّر حالة موظف، مكتبه يتغيّر."]];
-  var L = function (r, t) { return '<a href="' + (/^https/.test(r) ? r : G + r) + '" target="_blank" rel="noopener">' + (t || r) + "</a>"; };
-  $("reel").innerHTML = CREW.map(function (c, i) { return '<button role="tab" id="c' + i + '" aria-controls="who" aria-selected="false"><img src="/office/img/' + c[2] + '.webp" alt="" loading="lazy"' + (c[2] === "openclaw" ? ' class="wide"' : "") + "><b>" + c[0] + "<small>" + c[1] + "</small></b></button>"; }).join("");
-  var cards = all("#reel button");
-  function open1(i, go) {
-    var c = CREW[i]; cards.forEach(function (b, k) { b.setAttribute("aria-selected", String(k === i)); b.tabIndex = k === i ? 0 : -1; });
-    $("who").innerHTML = '<h3 id="whoT">' + c[0] + ' <small dir="ltr">' + c[1] + "</small></h3><dl><div><dt>مميزاته</dt><dd>" + c[3] + '</dd></div><div class="bad"><dt>عيوبه</dt><dd>' + c[4] + "</dd></div><div><dt>استغنى عنه لو</dt><dd>" + c[5] + "</dd></div></dl>"; $("who").setAttribute("aria-labelledby", "c" + i);
-    if (go) { var r = $("reel"), b = cards[i].getBoundingClientRect(), R = r.getBoundingClientRect(); r.scrollBy({ left: b.left + b.width / 2 - R.left - R.width / 2, behavior: "smooth" }); }
-  }
-  cards.forEach(function (b, i) { b.onclick = function () { open1(i, true); }; b.onkeydown = function (e) { var d = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0; if (d && cards[i + d]) { e.preventDefault(); open1(i + d, true); cards[i + d].focus({ preventScroll: true }); } }; });
-  open1(0);
-  $("build").innerHTML = CREW.map(function (c, i) {
-    return "<li><div><b>" + c[0] + "</b>" + L(c[6]) + (c[10] ? L(c[10]) : "") + "</div><div>" + (c[7] ? '<pre dir="ltr"><code>' + c[7] + '</code><button data-copy="' + c[7] + '">انسخ</button></pre>' : "") + (c[8] ? "<p>" + L(c[8], i === 8 ? "التطبيق الرسمي" : "خطوات التركيب الرسمية") + "</p>" : "") + "<p><span>تمام لما:</span> " + c[9] + "</p></div></li>" + (i === 5 ? '<li class="stop">قف هنا أسبوع. استعمل الستة دول، وبعدين قرر تكمّل ولا لأ.</li>' : "");
-  }).join("");
-
-  all("[data-copy]").forEach(function (b) { b.onclick = function () {
-    var s = b.lastElementChild || b, t = b.dataset.copy, ok = function () { s.textContent = "اتنسخ ✓"; setTimeout(function () { s.textContent = "انسخ"; }, 2200); };
-    var old = function () { var i = document.createElement("textarea"); i.value = t; document.body.append(i); i.select(); try { document.execCommand("copy") && ok(); } catch (e) { } i.remove(); };
-    navigator.clipboard ? navigator.clipboard.writeText(t).then(ok, old) : old();
-  }; });
-
   /* a link to one part (/office#pay) lands on it after the cards, the fonts and the pictures have their size */
   var aim = null; try { aim = location.hash.length > 1 && document.querySelector(location.hash); } catch (e) { }
   if (aim) {
@@ -87,7 +55,7 @@
   function chips(list) { asks.replaceChildren.apply(asks, list.map(function (c) { var b = document.createElement("button"); b.textContent = c[0]; if (c[2]) b.className = c[2]; b.onclick = c[1]; return b; })); }
   function tick(k) {
     if (ok[k]) return; ok[k] = 1; all("#steps li").forEach(function (l) { if (l.dataset.k === k) l.classList.add("ok"); });
-    if (ok.task && ok.hire && ok.meet) later(function () { if (meeting) return; talk.innerHTML = "<b>ده كان محل بن وهمي.</b><p>تخيّله على شغلك إنت.</p>"; var a = document.createElement("a"); a.className = "go"; a.href = "#kit"; a.textContent = "آخده إزاي؟"; talk.append(a); chips([]); }, 5200);
+    if (ok.task && ok.hire && ok.meet) later(function () { if (meeting) return; talk.innerHTML = "<b>ده كان محل بن وهمي.</b><p>تخيّله على شغلك إنت.</p>"; var a = document.createElement("a"); a.className = "go"; a.href = "#prices"; a.textContent = "آخده إزاي؟"; talk.append(a); chips([]); }, 5200);
   }
   function pick(id) {
     if (meeting) return; var p = by(id), j = JOB[id]; if (!p) return; sel = id; W.select(id);

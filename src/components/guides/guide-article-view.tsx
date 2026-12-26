@@ -9,6 +9,7 @@ import { GuideDiagramCover } from "@/components/ui/guide-diagram-cover";
 import { displayCoverUrl } from "@/lib/cms/cover";
 import { ImageLightbox, MarkdownRenderer } from "@/components/guides/markdown-renderer";
 import { productCardHTML, productStripHTML } from "@/components/products/product-html";
+import { productForTopic } from "@/data/products";
 import { splitBody } from "@/lib/cms/split-body";
 import {
   POST_CATEGORY_LABELS,
@@ -88,8 +89,10 @@ export function GuideArticleView({
   const catLabel = POST_CATEGORY_LABELS[article.category][locale];
   const trackLabel = POST_TRACK_LABELS[article.track][locale];
   const videoEmbed = article.videoUrl ? resolveVideoEmbed(article.videoUrl) : null;
-  // the guide's card sits between the two halves of a long topic; both products close every topic
+  // a product's card sits between the two halves of a long topic (the guide's, or the office's on the topics
+  // that explain its film's projects); both products close every topic
   const [bodyStart, bodyRest] = splitBody(body);
+  const middle = productForTopic(article.slug);
 
   return (
     <section dir={dir} className="w-full bg-background py-12 text-foreground sm:py-16">
@@ -225,7 +228,7 @@ export function GuideArticleView({
             <MarkdownRenderer content={bodyStart} dir={dir} />
             {bodyRest && (
               <>
-                <div dir="rtl" dangerouslySetInnerHTML={{ __html: productCardHTML("guide", "topic") }} />
+                <div dir="rtl" dangerouslySetInnerHTML={{ __html: productCardHTML(middle.key, "topic", middle.topicLead) }} />
                 <MarkdownRenderer content={bodyRest} dir={dir} />
               </>
             )}

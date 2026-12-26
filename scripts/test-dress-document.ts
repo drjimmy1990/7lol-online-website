@@ -21,8 +21,12 @@ for (const file of docs) {
 }
 
 const office = readFileSync("src/app/office/office.html", "utf8");
-const before = '<section class="crew" id="crew">';
+const before = '<section class="prices';
 assert.ok(office.includes(before), "the office page still has the section the guide's card goes before");
+// the office page is the office only: the ten projects and the hand-install guide live in their own topic
+for (const gone of ["شنطة", "Agent Driven", 'id="crew"', 'id="how"', 'id="kit"']) assert.ok(!office.includes(gone), `the office page no longer has: ${gone}`);
+assert.ok(office.includes("/lab/ai-company-from-10-github-projects"), "the office page keeps a door to the ten projects' topic");
+assert.ok(office.includes("برنامج <em>لوحده.</em>"), "the office page says the office is a program of its own");
 const dressed = dressDocument(office, { path: "/office", headerOverHero: true, card: { key: "guide", place: "office", before } });
 assert.ok(dressed.indexOf('class="pz pz-card"') > 0 && dressed.indexOf('class="pz pz-card"') < dressed.indexOf(before), "the card sits before that section");
 assert.ok(dressed.includes("/guide?from=office"), "the card links to the guide and says where it came from");

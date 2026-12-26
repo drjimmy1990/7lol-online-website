@@ -35,6 +35,10 @@ export interface Product {
   /** the line above the header, when this product is the one shown there */
   promo: string;
   promoGo: string;
+  /** the topics (their slugs) whose middle card is this product: the pages that explain something it is often taken for */
+  topics?: string[];
+  /** the headline of that card; may hold <em> */
+  topicLead?: string;
 }
 
 /** The booking form: a short form on the night-shift film's page that opens WhatsApp with the booking written. */
@@ -62,6 +66,9 @@ export const PRODUCTS: Product[] = [
     bookHref: BOOK_OFFICE_HREF,
     promo: "المكتب: شركة موظفينها AI، وناقصها المدير",
     promoGo: "ادخل شوفه",
+    // the ten GitHub projects of the office film: the office is a program of its own, not those ten
+    topics: ["ai-company-from-10-github-projects"],
+    topicLead: "المكتب برنامج لوحده، <em>مش العشر مشاريع دي.</em>",
   },
   {
     key: "guide",
@@ -93,6 +100,9 @@ export const STATE_LABEL: Record<ProductState, string> = {
 };
 
 export const product = (key: ProductKey): Product => PRODUCTS.find((p) => p.key === key) as Product;
+
+/** The product whose card sits in the middle of a topic: the one that names the topic, the guide otherwise. */
+export const productForTopic = (slug: string): Product => PRODUCTS.find((p) => p.topics?.includes(slug)) ?? product("guide");
 
 /** Where a link came from, so the visitors count can tell which place on the site sent people: `/guide?from=line`. */
 export const from = (href: string, place: string): string => {

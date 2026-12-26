@@ -43,12 +43,12 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  // while the office takes no new orders, the page says what can be bought today: the guide
+  // while the office takes no new orders, the page says what can be bought today: the guide, beside the offers
   const lead = product("office").state === "paused" ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : undefined;
   const page = dressDocument(html.replace("<!--head-->", () => head), {
     path: "/office",
     headerOverHero: true,
-    card: { key: "guide", place: "office", before: '<section class="crew" id="crew">', lead },
+    card: { key: "guide", place: "office", before: '<section class="prices', lead },
   });
   return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
