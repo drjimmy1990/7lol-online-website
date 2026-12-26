@@ -81,7 +81,7 @@ const wave = (t, ph) => Math.sin(t + ph) - Math.sin(ph);
 const ss = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
 
 export function ArcLight(root, canvas, cfg) {
-  cfg = Object.assign({ backgroundColor: '#0b0907', color: '#ff5a1f', saturation: 1, intensity: .92, softness: 1.05, speed: .5, flow: .9, grain: .05, interactive: true, smearStrength: 1, smearRadius: .1, reducedMotion: false }, cfg || {});
+  cfg = Object.assign({ backgroundColor: '#14161A', color: '#C8F031', saturation: 1, intensity: .92, softness: 1.05, speed: .5, flow: .9, grain: .05, interactive: true, smearStrength: 1, smearRadius: .1, reducedMotion: false }, cfg || {});
   const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false });
   if (!gl) return null;
   const floatTargets = !!gl.getExtension('EXT_color_buffer_float');

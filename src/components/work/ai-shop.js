@@ -70,7 +70,7 @@ function layout() {
   qEl.style.transform = `translate(${QX.toFixed(0)}px,${(QY - 30).toFixed(0)}px) translateX(-50%)`;
 }
 
-const EMBER = '255,90,31', BONE = '244,236,226', ASH = '163,151,135', BLUE = '143,184,255';
+const EMBER = '200,240,49', BONE = '242,244,236', ASH = '169,175,180', BLUE = '143,184,255';
 const dot = (x, y, r, rgb, a) => { ctx.fillStyle = `rgba(${rgb},${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); };
 const ring = (x, y, r, rgb, a, w = 1) => { ctx.strokeStyle = `rgba(${rgb},${a})`; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.stroke(); };
 

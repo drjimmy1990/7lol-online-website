@@ -8,6 +8,8 @@ import { useLanguage } from "@/components/providers/app-providers";
 import { GuideDiagramCover } from "@/components/ui/guide-diagram-cover";
 import { displayCoverUrl } from "@/lib/cms/cover";
 import { ImageLightbox, MarkdownRenderer } from "@/components/guides/markdown-renderer";
+import { productCardHTML, productStripHTML } from "@/components/products/product-html";
+import { splitBody } from "@/lib/cms/split-body";
 import {
   POST_CATEGORY_LABELS,
   POST_TRACK_LABELS,
@@ -86,11 +88,14 @@ export function GuideArticleView({
   const catLabel = POST_CATEGORY_LABELS[article.category][locale];
   const trackLabel = POST_TRACK_LABELS[article.track][locale];
   const videoEmbed = article.videoUrl ? resolveVideoEmbed(article.videoUrl) : null;
+  // the guide's card sits between the two halves of a long topic; both products close every topic
+  const [bodyStart, bodyRest] = splitBody(body);
 
   return (
     <section dir={dir} className="w-full bg-background py-12 text-foreground sm:py-16">
       <div className="mx-auto max-w-6xl px-6">
         <nav aria-label="مسار الصفحة" className="mb-8 flex items-center gap-2 text-xs text-muted-foreground">
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- "/" has its own root layout: a full page load, not a client navigation */}
           <a href="/" className="hover:text-foreground">
             {locale === "ar" ? "الرئيسية" : "Home"}
           </a>
@@ -217,7 +222,14 @@ export function GuideArticleView({
             )}
 
             {/* Rich Bilingual Markdown Body */}
-            <MarkdownRenderer content={body} dir={dir} />
+            <MarkdownRenderer content={bodyStart} dir={dir} />
+            {bodyRest && (
+              <>
+                <div dir="rtl" dangerouslySetInnerHTML={{ __html: productCardHTML("guide", "topic") }} />
+                <MarkdownRenderer content={bodyRest} dir={dir} />
+              </>
+            )}
+            <div dir="rtl" dangerouslySetInnerHTML={{ __html: productStripHTML("topic-end") }} />
           </article>
 
           {/* Sticky Sidebar (#29471) */}

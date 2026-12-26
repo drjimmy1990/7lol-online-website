@@ -13,6 +13,9 @@ const eslintConfig = defineConfig([
     "build/**",
     ".gitnexus/**",
     "next-env.d.ts",
+    // the approved prototypes and the agents' working folders: never part of the site
+    ".superpowers/**",
+    ".claude/**",
   ]),
 ]);
 

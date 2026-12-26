@@ -1,4 +1,5 @@
-/* Homepage scroll journey: chaos -> work -> stack -> lab -> start.
+/* Homepage scroll journey («بنبني على المقاس»): chaos -> work -> stack -> lab -> start. It sits under the page's
+ * first section, and home-journey.tsx loads this file only when the visitor gets near it.
  * Ported from the approved prototype (scroll-journey-v2.html). The markup comes from
  * home-markup.ts and is rendered on the server; this file only animates it.
  * initJourney() returns a teardown that kills every trigger, loop, listener and GL context.
@@ -19,6 +20,8 @@ gsap.registerPlugin(ScrollTrigger);
 const cssFamily = (v, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback);
 
 export function initJourney(data) {
+// from here on every act is laid out, on screen or not: the acts are measured below (home.css keeps them unbuilt until now)
+document.querySelector('.journey')?.classList.add('live');
 let dead = false, ctx = null, arc = null, dealRaf = 0, rT = 0;
 const cleanups = [];
 const on = (el, type, fn, opts) => { el.addEventListener(type, fn, opts); cleanups.push(() => el.removeEventListener(type, fn, opts)); };
@@ -485,16 +488,16 @@ const SCENES = {
       S.edges.forEach(([a, b, wt], k) => {
         const t = ss(.3 + .42 * k / S.edges.length, .38 + .42 * k / S.edges.length, p); if (!t) return;
         const [ax, ay] = at(S.nodes[a]), [bx, by] = at(S.nodes[b]);
-        g.strokeStyle = `rgba(255,120,60,${(.16 + Math.min(wt, 6) * .05).toFixed(3)})`;
+        g.strokeStyle = `rgba(208,242,73,${(.16 + Math.min(wt, 6) * .05).toFixed(3)})`;
         g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * t, ay + (by - ay) * t); g.stroke();
       });
       S.nodes.forEach((n, k) => {
         const o = ss(.04 + .36 * k / S.nodes.length, .1 + .36 * k / S.nodes.length, p); if (!o) return;
         const [x, y] = at(n);
-        n.sat.forEach(([dx, dy]) => { g.fillStyle = `rgba(255,140,80,${(.45 * o).toFixed(3)})`; g.fillRect(x + dx * o, y + dy * o, 1.3, 1.3); });
+        n.sat.forEach(([dx, dy]) => { g.fillStyle = `rgba(213,244,91,${(.45 * o).toFixed(3)})`; g.fillRect(x + dx * o, y + dy * o, 1.3, 1.3); });
         const r = 1.4 + Math.sqrt(n.size) * .55;
-        g.fillStyle = `rgba(255,90,31,${(.22 * o).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill();
-        g.fillStyle = n.size > 12 ? `rgba(255,236,214,${o})` : `rgba(255,150,90,${o})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
+        g.fillStyle = `rgba(200,240,49,${(.22 * o).toFixed(3)})`; g.beginPath(); g.arc(x, y, r * 3, 0, 7); g.fill();
+        g.fillStyle = n.size > 12 ? `rgba(245,252,217,${o})` : `rgba(216,244,101,${o})`; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();
       });
       const c = ss(.12, .86, p);
       el.querySelectorAll('.nums b').forEach((b) => { const v = fmt(+b.dataset.n * c); if (b.textContent !== v) b.textContent = v; });
@@ -559,7 +562,7 @@ function renderLab(P) {
    ========================================================= */
 let lenis = null, workST = null;
 if (!REDUCED) {
-  lenis = new Lenis({ lerp: .085, smoothWheel: true });
+  lenis = new Lenis({ lerp: .11, smoothWheel: true });
   window.lenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
   const lenisTick = (t) => lenis.raf(t * 1000);
@@ -584,6 +587,8 @@ function syncChapter() {
   const y = lenis ? lenis.scroll : scrollY; let i = 0;
   acts.forEach((st, k) => { if (st && y >= st.start - 1) i = k; });
   setChapter(i);
+  // the tag names the journey's acts, so it shows only once the journey is on screen
+  $('.chapter').classList.toggle('on', !!acts[0] && y >= acts[0].start - 1);
 }
 
 function boot() {
@@ -592,9 +597,9 @@ function boot() {
   buildDeck(); buildPanels(); buildLab();
   // every act that plays on scroll is held on screen by the browser; the triggers below only read how far it got
   const hold = (sel, extra) => { const h = stick($(sel), extra); cleanups.push(h.release); return { trigger: h.track, start: 'top top', end: h.end }; };
-  const chaosAt = hold('#act-chaos', '360svh'), workAt = hold('#act-work', `${62 * U}svh`);
-  const stackAt = REDUCED ? null : hold('#act-stack', `${STACK_T.END} * max(200px, 27svh)`);
-  const labAt = REDUCED ? null : hold('#act-lab', `${72 * labCards.length}svh`);
+  const chaosAt = hold('#act-chaos', '290svh'), workAt = hold('#act-work', `${50 * U}svh`);
+  const stackAt = REDUCED ? null : hold('#act-stack', `${STACK_T.END} * max(170px, 22svh)`);
+  const labAt = REDUCED ? null : hold('#act-lab', `${58 * labCards.length}svh`);
   if (REDUCED) { $('#act-stack').classList.add('static'); $('#act-lab').classList.add('static'); }
   layoutDeck(); startDeal();
   acts[0] = ScrollTrigger.create({ ...chaosAt,
@@ -620,7 +625,8 @@ function boot() {
   }
   acts[4] = ScrollTrigger.create({ trigger: '#act-start', start: 'top 60%', onToggle: syncChapter });
   acts[1] = workST; if (stackST) acts[2] = stackST; if (labST) acts[3] = labST;
-  ScrollTrigger.create({ trigger: stackST ? stackST.trigger : '#act-stack', start: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', end: 'max', onToggle: (self) => $('.hdr').classList.toggle('solid', self.isActive) });
+  // the header is solid over the page's first section and from the board on; over the first two acts it clears, so the scenes fill the screen
+  ScrollTrigger.create({ trigger: chaosAt.trigger, start: 'top top', endTrigger: stackST ? stackST.trigger : '#act-stack', end: 'top ' + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hdr')) || 72) + 'px', onToggle: (self) => $('.hdr').classList.toggle('solid', !self.isActive) });
   ScrollTrigger.create({ start: 0, end: 'max', onUpdate: (self) => { $('#prog').style.transform = `scaleX(${self.progress})`; syncChapter(); } });
   // single clock for canvas + packets
   const clockTick = () => { const now = performance.now(); tickPackets(now); const y = lenis ? lenis.scroll : scrollY; workActive = y > workST.start - innerHeight && y < workST.end + innerHeight; if (workActive) renderWork(now); };
@@ -637,7 +643,7 @@ function boot() {
   whenIdle(...fieldPieces(), loadBoard, siteGraph, () => {
     // finale field: the project's own ArcLight
     const arcRoot = $('#act-start');
-    arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#0b0907', color: '#ff5a1f', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
+    arc = ArcLight(arcRoot, $('#arc'), { backgroundColor: '#14161A', color: '#C8F031', speed: .45, intensity: .95, reducedMotion: REDUCED, mirror: true });
     if (arc) arcRoot.querySelector('.arc-fallback').style.opacity = 0;
   });
   window.__journey = { ScrollTrigger, renderChaos, renderWork, renderLab, STACK_T, get stackST() { return stackST; }, get board() { return board; }, get labST() { return labST; }, get G() { return G; }, get chaosP() { return chaosP; }, get workS() { return workS; } };
@@ -660,5 +666,6 @@ return function destroy() {
   if (arc) arc.destroy();
   if (window.lenis === lenis) delete window.lenis;
   delete window.__journey;
+  document.querySelector('.journey')?.classList.remove('live');
 };
 }

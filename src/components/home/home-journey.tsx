@@ -3,8 +3,10 @@
 import { useEffect } from "react";
 import type { Project } from "@/data/projects";
 import type { LabCard, LAB_SITE_MAP } from "@/lib/lab";
+import { initMenu } from "../site-menu";
 import "./home.css";
 import "../site-menu.css";
+import "../products/products.css";
 
 export interface JourneyData {
   work: Project[];
@@ -13,18 +15,59 @@ export interface JourneyData {
 }
 
 /**
- * The homepage. The markup arrives as server-rendered HTML; journey.js pins and animates it,
- * so React never re-renders these nodes.
+ * The homepage. The markup arrives as server-rendered HTML, so the first section (the products and the newest
+ * topics) is on screen with no script at all. The journey under it is heavy (scroll library, canvases, the board,
+ * three more fonts), so until the visitor comes near it its acts are not built (home.css) and its script is not
+ * loaded; a link into it starts it at once. Until then only the header's menu is wired. journey.js pins and
+ * animates the journey's nodes: React never re-renders them.
  */
 export function HomeJourney({ html, data }: { html: string; data: JourneyData }) {
   useEffect(() => {
     let destroy: (() => void) | undefined;
     let cancelled = false;
-    import("./journey").then(({ initJourney }) => {
-      if (!cancelled) destroy = initJourney(data);
-    });
+    let started = false;
+    let io: IntersectionObserver | undefined;
+    const offs: (() => void)[] = [];
+    const on = (el: EventTarget, ev: string, fn: (e: never) => void, opts?: boolean | AddEventListenerOptions) => {
+      el.addEventListener(ev, fn as EventListener, opts);
+      offs.push(() => el.removeEventListener(ev, fn as EventListener, opts));
+    };
+    const closeMenu = initMenu({ on, lenis: null });
+
+    const start = () => {
+      if (started) return;
+      started = true;
+      io?.disconnect();
+      import("./journey").then(
+        ({ initJourney }) => {
+          if (cancelled) return;
+          // the journey wires the menu itself, on its own scroll clock
+          closeMenu();
+          offs.splice(0).forEach((off) => off());
+          destroy = initJourney(data);
+        },
+        // the script did not arrive: the acts still show, as plain sections
+        () => document.querySelector(".journey")?.classList.add("live"),
+      );
+    };
+
+    // «بنبني على المقاس», the journey's heading: the acts under it have no box until the journey starts
+    const door = document.getElementById("custom");
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (!door || !("IntersectionObserver" in window) || (hash && hash !== "top" && document.getElementById(hash))) start();
+    else {
+      io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(), { rootMargin: "50% 0px" });
+      io.observe(door);
+      // a link into the journey starts it too: the browser jumps there, and the journey takes the place over
+      on(document, "click", (e: MouseEvent) => {
+        if ((e.target as Element | null)?.closest?.("[data-go]:not([data-go='#top'])")) start();
+      });
+    }
     return () => {
       cancelled = true;
+      io?.disconnect();
+      closeMenu();
+      offs.splice(0).forEach((off) => off());
       destroy?.();
     };
   }, [data]);

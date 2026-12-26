@@ -1,22 +1,22 @@
 /* «كلّمنا»: the same palette and fonts as the chat (ask-widget.css), above it */
 
 .callsheet {
-  --c-ink: #0b0907;
-  --c-card: #15100c;
-  --c-card2: #1c1611;
-  --c-line: #2a211b;
-  --c-line2: #3a2e25;
-  --c-ember: #ff5a1f;
-  --c-bone: #f4ece2;
-  --c-ash: #a39787;
-  --c-dim: #6b6158;
+  --c-ink: var(--bg, #14161A);
+  --c-card: #1D2025;
+  --c-card2: #24282E;
+  --c-line: var(--line, #353A42);
+  --c-line2: var(--line2, #4A515B);
+  --c-ember: var(--lime, #C8F031);
+  --c-bone: var(--text, #F2F4EC);
+  --c-ash: var(--mute, #A9AFB4);
+  --c-dim: var(--dim, #6C747E);
   position: fixed;
   inset: 0;
   z-index: 1200;
   display: grid;
   place-items: center;
   padding: 12px;
-  background: rgba(11, 9, 7, 0.62);
+  background: rgba(20, 22, 26, 0.62);
   backdrop-filter: blur(3px);
   font-family: var(--font-plex-arabic), system-ui, sans-serif;
   font-size: 15px;
@@ -34,7 +34,7 @@
   overscroll-behavior: contain;
   border: 1px solid var(--c-line2);
   border-radius: 22px;
-  background: linear-gradient(180deg, var(--c-card), #0f0b08);
+  background: linear-gradient(180deg, var(--c-card), #181A1E);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
   outline: none;
   animation: csIn 0.22s ease-out;
@@ -72,7 +72,7 @@
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
 }
-.cs-opt:hover { border-color: var(--c-ember); background: rgba(255, 90, 31, 0.08); }
+.cs-opt:hover { border-color: var(--c-ember); background: rgba(200, 240, 49, 0.08); }
 .cs-opt kbd {
   display: grid;
   place-items: center;

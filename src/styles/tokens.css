@@ -1,0 +1,28 @@
+/* حلول أونلاين: the site's colours, in one place. Every other stylesheet reads these names, so a colour
+ * changes here and nowhere else. The values are those of the office and guide pages
+ * (public/office/page.css), which stay documents of their own. */
+:root {
+  --bg: #14161A;        /* the page */
+  --bg2: #1B1E23;       /* cards */
+  --bg3: #22262C;       /* a card on a card */
+  --line: #353A42;
+  --line2: #4A515B;
+  --text: #F2F4EC;
+  --mute: #A9AFB4;
+  --dim: #6C747E;
+  --lime: #C8F031;      /* the brand colour: the logo, buttons, the word that matters in a heading */
+  --lime2: #DDF77A;
+  --amber: #FFB84D;     /* warnings and prices only */
+  --mauve: #7453DB;     /* decoration and small things: tags, the line above the header */
+  --mauve-ink: #C0B1F2; /* the mauve as text on the dark page: links, tag labels */
+  --on-mauve: #F2F4EC;  /* text on a mauve fill */
+
+  /* the names the older stylesheets were written with */
+  --ink: var(--bg);
+  --ink2: var(--bg2);
+  --ink3: var(--bg3);
+  --ember: var(--lime);
+  --ember2: var(--lime2);
+  --bone: var(--text);
+  --ash: var(--mute);
+}

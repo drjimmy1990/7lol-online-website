@@ -54,7 +54,7 @@ export function createBoard(root, { mobile }) {
   const el = (tag, attrs = {}, parent) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (parent) parent.appendChild(n); return n; };
   const FX = innerWidth > 760; // blur filters are costly on phones while the camera moves
   root.classList.toggle('tall', mobile);
-  const toolColor = (name, fallback) => { const ic = ICONS[name]; const hex = ic && !MONO[name] ? ic.hex : (fallback || '#ff8a4c').replace('#', ''); return hexLum(hex) < .14 ? '#f4ece2' : '#' + hex; };
+  const toolColor = (name, fallback) => { const ic = ICONS[name]; const hex = ic && !MONO[name] ? ic.hex : (fallback || '#DDF77A').replace('#', ''); return hexLum(hex) < .14 ? '#F2F4EC' : '#' + hex; };
 
   /* ---------- layout: one for wide screens, one for phones ---------- */
   const ZW = 420, ZH = 220, CW = 124, CH = 70, GAP = 12;
@@ -93,20 +93,20 @@ export function createBoard(root, { mobile }) {
   svg.innerHTML = '';
   const defs = el('defs', {}, svg);
   defs.innerHTML = `
-    <pattern id="stDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#241c16"/></pattern>
-    <radialGradient id="stCore" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#ff5a1f" stop-opacity=".55"/><stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/></radialGradient>
+    <pattern id="stDots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1" fill="#2B2F37"/></pattern>
+    <radialGradient id="stCore" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#C8F031" stop-opacity=".55"/><stop offset="1" stop-color="#C8F031" stop-opacity="0"/></radialGradient>
     <filter id="stGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>`;
   const glow = FX ? { filter: 'url(#stGlow)' } : {};
-  el('rect', { x: -2000, y: -2000, width: B.w + 4000, height: B.h + 4000, fill: '#0b0907' }, svg);
+  el('rect', { x: -2000, y: -2000, width: B.w + 4000, height: B.h + 4000, fill: '#14161A' }, svg);
   el('rect', { x: -2000, y: -2000, width: B.w + 4000, height: B.h + 4000, fill: 'url(#stDots)' }, svg);
   // the board itself: outline, mounting holes and silkscreen
   const brd = el('g', {}, svg);
-  el('rect', { x: 14, y: 14, width: B.w - 28, height: B.h - 28, rx: 26, fill: 'none', stroke: '#1e1813', 'stroke-width': 2 }, brd);
-  [[40, 40], [B.w - 40, 40], [40, B.h - 40], [B.w - 40, B.h - 40]].forEach(([x, y]) => { el('circle', { cx: x, cy: y, r: 9, fill: 'none', stroke: '#2a211b', 'stroke-width': 2 }, brd); el('circle', { cx: x, cy: y, r: 3.5, fill: '#2a211b' }, brd); });
-  el('text', { x: B.w - 64, y: B.h - 30, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: '#3a2e25' }, brd).textContent = '7LOL-ONLINE · MAIN BOARD · REV 2026';
+  el('rect', { x: 14, y: 14, width: B.w - 28, height: B.h - 28, rx: 26, fill: 'none', stroke: '#262A31', 'stroke-width': 2 }, brd);
+  [[40, 40], [B.w - 40, 40], [40, B.h - 40], [B.w - 40, B.h - 40]].forEach(([x, y]) => { el('circle', { cx: x, cy: y, r: 9, fill: 'none', stroke: '#353A42', 'stroke-width': 2 }, brd); el('circle', { cx: x, cy: y, r: 3.5, fill: '#353A42' }, brd); });
+  el('text', { x: B.w - 64, y: B.h - 30, 'text-anchor': 'end', class: 'mono', 'font-size': 12, fill: '#4A515B' }, brd).textContent = '7LOL-ONLINE · MAIN BOARD · REV 2026';
 
   // faint background traces, so the board reads as dense circuitry
-  const bgT = el('g', { stroke: '#1f1813', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, svg);
+  const bgT = el('g', { stroke: '#272B31', 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' }, svg);
   const r = rng(mobile ? 77 : 33);
   const inZone = (x, y) => ZONES.some((z) => x > z.x - 16 && x < z.x + ZW + 16 && y > z.y - 16 && y < z.y + ZH + 16) || (x > CHIP.x - 30 && x < CHIP.x + CHIP.w + 30 && y > CHIP.y - 30 && y < CHIP.y + CHIP.h + 30);
   for (let i = 0, made = 0; i < 900 && made < (mobile ? 46 : 70); i++) {
@@ -114,50 +114,51 @@ export function createBoard(root, { mobile }) {
     const pts = [[x, y]]; let ok = true;
     for (let s = 0; s < 3; s++) { const horiz = (s % 2 === 0) === (r() > .5); const len = (2 + Math.floor(r() * 5)) * 20 * (r() > .5 ? 1 : -1); x += horiz ? len : 0; y += horiz ? 0 : len; if (x < 30 || y < 30 || x > B.w - 30 || y > B.h - 30 || inZone(x, y)) { ok = false; break; } pts.push([x, y]); }
     if (!ok || pts.length < 3) continue;
-    el('path', { d: chamfer(pts, 10) }, bgT); el('circle', { cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1], r: 3, fill: '#1f1813', stroke: 'none' }, bgT); made++;
+    el('path', { d: chamfer(pts, 10) }, bgT); el('circle', { cx: pts[pts.length - 1][0], cy: pts[pts.length - 1][1], r: 3, fill: '#272B31', stroke: 'none' }, bgT); made++;
   }
 
   // buses: a dim copy underneath, a lit copy drawn on top
   const busG = el('g', { fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
   const BUS = ZONES.map((z, k) => buses(k).map((pts, i) => {
     const d = chamfer(pts);
-    el('path', { d, stroke: '#2a211b', 'stroke-width': i ? 2 : 3 }, busG);
-    const halo = el('path', { d, stroke: '#ff5a1f', 'stroke-width': FX ? 7 : 6, opacity: 0, ...glow }, busG);
-    const lit = el('path', { d, stroke: '#ff7a3c', 'stroke-width': i ? 2 : 3 }, busG);
-    [pts[0], pts[pts.length - 1]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: i ? 3.5 : 4.5, fill: '#2a211b' }, busG));
+    el('path', { d, stroke: '#353A42', 'stroke-width': i ? 2 : 3 }, busG);
+    const halo = el('path', { d, stroke: '#C8F031', 'stroke-width': FX ? 7 : 6, opacity: 0, ...glow }, busG);
+    const lit = el('path', { d, stroke: '#D0F249', 'stroke-width': i ? 2 : 3 }, busG);
+    [pts[0], pts[pts.length - 1]].forEach(([x, y]) => el('circle', { cx: x, cy: y, r: i ? 3.5 : 4.5, fill: '#353A42' }, busG));
     return { pts, lit, halo };
   }));
 
   // the main chip
   const chipG = el('g', {}, svg);
   const coreGlow = el('ellipse', { cx: CHIP.x + CHIP.w / 2, cy: CHIP.y + CHIP.h / 2, rx: CHIP.w * .9, ry: CHIP.h * 1.1, fill: 'url(#stCore)', opacity: 0 }, chipG);
-  const pins = el('g', { fill: '#3a2e25' }, chipG);
+  const pins = el('g', { fill: '#4A515B' }, chipG);
   for (let i = 0; i < 9; i++) { const px = CHIP.x + 20 + i * (CHIP.w - 40) / 8; el('rect', { x: px - 3, y: CHIP.y - 10, width: 6, height: 10, rx: 1.5 }, pins); el('rect', { x: px - 3, y: CHIP.y + CHIP.h, width: 6, height: 10, rx: 1.5 }, pins); }
   for (let i = 0; i < 5; i++) { const py = CHIP.y + 22 + i * (CHIP.h - 44) / 4; el('rect', { x: CHIP.x - 10, y: py - 3, width: 10, height: 6, rx: 1.5 }, pins); el('rect', { x: CHIP.x + CHIP.w, y: py - 3, width: 10, height: 6, rx: 1.5 }, pins); }
-  const chipBody = el('rect', { x: CHIP.x, y: CHIP.y, width: CHIP.w, height: CHIP.h, rx: 14, fill: '#120e0b', stroke: '#3a2e25', 'stroke-width': 2 }, chipG);
-  el('circle', { cx: CHIP.x + 18, cy: CHIP.y + 18, r: 4, fill: '#2a211b' }, chipG);
-  const mark = el('g', { transform: `translate(${CHIP.x + CHIP.w / 2 - 27} ${CHIP.y + 16}) scale(.108) translate(-270 -270)` }, chipG);
-  const markA = el('polygon', { points: '291,292 570,292 505,423 402,423 402,482 291,482', fill: '#3a2e25' }, mark);
-  const markP = el('polygon', { points: '622,292 753,292 505,761 372,761', fill: '#3a2e25' }, mark);
-  const chipTxt = el('text', { x: CHIP.x + CHIP.w / 2, y: CHIP.y + CHIP.h - 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#5a4f45' }, chipG);
+  const chipBody = el('rect', { x: CHIP.x, y: CHIP.y, width: CHIP.w, height: CHIP.h, rx: 14, fill: '#1B1E23', stroke: '#4A515B', 'stroke-width': 2 }, chipG);
+  el('circle', { cx: CHIP.x + 18, cy: CHIP.y + 18, r: 4, fill: '#353A42' }, chipG);
+  // the site's mark (layout/brand-mark.tsx): the 7, then the bowl of «ح»
+  const mark = el('g', { transform: `translate(${CHIP.x + CHIP.w / 2 - 27} ${CHIP.y + 16}) scale(.75) translate(-17.7 -17.5)` }, chipG);
+  const markA = el('path', { d: 'M18 17.5H84.01L52.96 54.2 43.04 45.8 55.99 30.5H18Z', fill: '#4A515B' }, mark);
+  const markP = el('path', { d: 'M43.04 45.8A26.5 26.5 0 1 0 89.37 67.52L76.56 65.26A13.5 13.5 0 1 1 52.96 54.2Z', fill: '#4A515B' }, mark);
+  const chipTxt = el('text', { x: CHIP.x + CHIP.w / 2, y: CHIP.y + CHIP.h - 22, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 700, fill: '#5F666E' }, chipG);
   chipTxt.textContent = 'حلول أونلاين';
 
   // the six layers and their chips
   const ZG = ZONES.map((z, k) => {
     const L = LAYERS[k], g = el('g', {}, svg);
-    const frame = el('rect', { x: z.x, y: z.y, width: ZW, height: ZH, rx: 18, fill: '#0e0b08', stroke: '#2a211b', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, g);
-    const frameLit = el('rect', { x: z.x, y: z.y, width: ZW, height: ZH, rx: 18, fill: 'none', stroke: '#ff5a1f', 'stroke-width': 2, opacity: 0 }, g);
-    const led = el('circle', { cx: z.x + 22, cy: z.y + 24, r: 5, fill: '#2a211b' }, g);
-    const ledGlow = el('circle', { cx: z.x + 22, cy: z.y + 24, r: FX ? 12 : 9, fill: '#ff5a1f', opacity: 0, ...glow }, g);
-    const tagEn = el('text', { x: z.x + 38, y: z.y + 30, class: 'mono', 'font-size': 14, fill: '#5a4f45', 'font-weight': 500 }, g);
+    const frame = el('rect', { x: z.x, y: z.y, width: ZW, height: ZH, rx: 18, fill: '#171A1E', stroke: '#353A42', 'stroke-width': 2, 'stroke-dasharray': '6 6' }, g);
+    const frameLit = el('rect', { x: z.x, y: z.y, width: ZW, height: ZH, rx: 18, fill: 'none', stroke: '#C8F031', 'stroke-width': 2, opacity: 0 }, g);
+    const led = el('circle', { cx: z.x + 22, cy: z.y + 24, r: 5, fill: '#353A42' }, g);
+    const ledGlow = el('circle', { cx: z.x + 22, cy: z.y + 24, r: FX ? 12 : 9, fill: '#C8F031', opacity: 0, ...glow }, g);
+    const tagEn = el('text', { x: z.x + 38, y: z.y + 30, class: 'mono', 'font-size': 14, fill: '#5F666E', 'font-weight': 500 }, g);
     tagEn.textContent = `0${k + 1} · ${L.en}`;
-    const tagAr = el('text', { x: z.x + ZW - 18, y: z.y + 31, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 700, fill: '#5a4f45' }, g);
+    const tagAr = el('text', { x: z.x + ZW - 18, y: z.y + 31, 'text-anchor': 'end', 'font-size': 17, 'font-weight': 700, fill: '#5F666E' }, g);
     tagAr.textContent = L.ar;
     const chips = L.tools.map(([name, col], i) => {
       const cx = z.x + 12 + (i % 3) * (CW + GAP), cy = z.y + 50 + Math.floor(i / 3) * (CH + GAP), color = toolColor(name, col);
       const c = el('g', {}, g);
       const halo = el('rect', { x: cx - 2, y: cy - 2, width: CW + 4, height: CH + 4, rx: 12, fill: color, opacity: 0, ...glow }, c);
-      el('rect', { x: cx, y: cy, width: CW, height: CH, rx: 10, fill: '#15100c', stroke: '#2a211b', 'stroke-width': 1.5 }, c);
+      el('rect', { x: cx, y: cy, width: CW, height: CH, rx: 10, fill: '#1D2025', stroke: '#353A42', 'stroke-width': 1.5 }, c);
       const icon = (fill) => {
         const ic = ICONS[name], gi = el('g', { transform: `translate(${cx + CW / 2 - 13} ${cy + 10}) scale(${26 / 24})` });
         if (ic && !MONO[name]) el('path', { d: ic.path, fill }, gi);
@@ -167,12 +168,12 @@ export function createBoard(root, { mobile }) {
         }
         return gi;
       };
-      c.appendChild(icon('#3a2e25'));
-      el('text', { x: cx + CW / 2, y: cy + CH - 12, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 600, fill: '#4a3f36' }, c).textContent = name;
+      c.appendChild(icon('#4A515B'));
+      el('text', { x: cx + CW / 2, y: cy + CH - 12, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 600, fill: '#515967' }, c).textContent = name;
       const lit = el('g', { opacity: 0 }, c);
-      el('rect', { x: cx, y: cy, width: CW, height: CH, rx: 10, fill: '#18120d', stroke: color, 'stroke-width': 1.6, 'stroke-opacity': .75 }, lit);
+      el('rect', { x: cx, y: cy, width: CW, height: CH, rx: 10, fill: '#202328', stroke: color, 'stroke-width': 1.6, 'stroke-opacity': .75 }, lit);
       lit.appendChild(icon(color));
-      el('text', { x: cx + CW / 2, y: cy + CH - 12, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 600, fill: '#f4ece2' }, lit).textContent = name;
+      el('text', { x: cx + CW / 2, y: cy + CH - 12, 'text-anchor': 'middle', 'font-size': 14.5, 'font-weight': 600, fill: '#F2F4EC' }, lit).textContent = name;
       el('circle', { cx: cx + CW - 10, cy: cy + 10, r: 3, fill: color }, lit);
       return { lit, halo };
     });
@@ -181,9 +182,9 @@ export function createBoard(root, { mobile }) {
 
   // the packet that carries the request, with a short tail
   const pkG = el('g', { opacity: 0 }, svg);
-  const tail = [0, 1, 2, 3, 4, 5, 6].map((i) => el('circle', { r: 7 - i * .8, fill: '#ff8a4c', opacity: (1 - i / 7) * .55 }, pkG));
-  const pkGlow = el('circle', { r: FX ? 20 : 14, fill: '#ff5a1f', opacity: FX ? .55 : .3, ...glow }, pkG);
-  const pk = el('circle', { r: 7, fill: '#fff3e6' }, pkG);
+  const tail = [0, 1, 2, 3, 4, 5, 6].map((i) => el('circle', { r: 7 - i * .8, fill: '#DDF77A', opacity: (1 - i / 7) * .55 }, pkG));
+  const pkGlow = el('circle', { r: FX ? 20 : 14, fill: '#C8F031', opacity: FX ? .55 : .3, ...glow }, pkG);
+  const pk = el('circle', { r: 7, fill: '#F9FDE8' }, pkG);
 
   // the trip's path: layer → its bus → through the main chip → the next bus → layer
   const C0 = [CHIP.x + CHIP.w / 2, CHIP.y + CHIP.h / 2];
@@ -231,11 +232,11 @@ export function createBoard(root, { mobile }) {
   // boot: intro out, main chip on, every bus drawn faint
   tl.to(intro, { opacity: 0, y: -40, duration: .7, ease: 'power1.in' }, .6)
     .to(coreGlow, { opacity: 1, duration: .8 }, 1.1)
-    .to(chipBody, { attr: { stroke: '#ff5a1f' }, duration: .5 }, 1.1)
-    .to(markP, { attr: { fill: '#ff5a1f' }, duration: .5 }, 1.2)
-    .to(markA, { attr: { fill: '#f4ece2' }, duration: .5 }, 1.25)
-    .to(chipTxt, { attr: { fill: '#f4ece2' }, duration: .5 }, 1.3)
-    .to(pins.children, { attr: { fill: '#ff7a3c' }, duration: .25, stagger: .015 }, 1.2)
+    .to(chipBody, { attr: { stroke: '#C8F031' }, duration: .5 }, 1.1)
+    .to(markP, { attr: { fill: '#C8F031' }, duration: .5 }, 1.2)
+    .to(markA, { attr: { fill: '#F2F4EC' }, duration: .5 }, 1.25)
+    .to(chipTxt, { attr: { fill: '#F2F4EC' }, duration: .5 }, 1.3)
+    .to(pins.children, { attr: { fill: '#D0F249' }, duration: .25, stagger: .015 }, 1.2)
     // the meter only shows while the camera is in close: on the whole board it would sit on a layer's chips
     .to(meter, { opacity: 1, duration: .4 }, T.ZT0 + .2)
     .to(meter, { opacity: 0, duration: .4 }, T.TRIP0 - 1.2);
@@ -247,11 +248,11 @@ export function createBoard(root, { mobile }) {
   ZONES.forEach((z, k) => {
     const t0 = T.ZT0 + k * T.ZD, G = ZG[k];
     BUS[k].forEach((b) => tl.to(b.lit, { opacity: 1, duration: .35 }, t0 + .35).to(b.halo, { opacity: .5, duration: .35 }, t0 + .35));
-    tl.to(G.frame, { attr: { stroke: '#4a2a1a' }, duration: .3 }, t0 + .55)
+    tl.to(G.frame, { attr: { stroke: '#424954' }, duration: .3 }, t0 + .55)
       .to(G.frameLit, { opacity: .8, duration: .3 }, t0 + .6)
-      .to(G.led, { attr: { fill: '#ff5a1f' }, duration: .2 }, t0 + .6)
+      .to(G.led, { attr: { fill: '#C8F031' }, duration: .2 }, t0 + .6)
       .to(G.ledGlow, { opacity: .8, duration: .3 }, t0 + .6)
-      .to([G.tagEn, G.tagAr], { attr: { fill: '#f4ece2' }, duration: .3 }, t0 + .6);
+      .to([G.tagEn, G.tagAr], { attr: { fill: '#F2F4EC' }, duration: .3 }, t0 + .6);
     G.chips.forEach((c, i) => {
       tl.to(c.lit, { opacity: 1, duration: .18 }, t0 + .75 + i * .13)
         .fromTo(c.halo, { opacity: 0 }, { opacity: .55, duration: .12 }, t0 + .75 + i * .13)
@@ -296,7 +297,7 @@ export function createBoard(root, { mobile }) {
       $('stCapL').innerHTML = L.tools.map((x) => `<li>${x[0]}</li>`).join('');
       const side = mobile ? 'right' : (ZONES[k].side === 'L' ? 'right' : 'left');
       cap.className = 'st-cap ' + side;
-      capBg = mobile ? '' : `linear-gradient(to ${side === 'right' ? 'left' : 'right'}, rgba(11,9,7,.92) 0%, rgba(11,9,7,.75) 34%, rgba(11,9,7,0) 52%)`;
+      capBg = mobile ? '' : `linear-gradient(to ${side === 'right' ? 'left' : 'right'}, rgba(20,22,26,.92) 0%, rgba(20,22,26,.75) 34%, rgba(20,22,26,0) 52%)`;
     }
     cap.style.opacity = show.toFixed(3); cap.style.translate = `0 ${((1 - show) * 16).toFixed(1)}px`;
 
@@ -311,7 +312,7 @@ export function createBoard(root, { mobile }) {
     hud.style.opacity = hs.toFixed(3);
     // the dimming: behind the caption while a layer is shown, behind the HUD during the trip
     if (t < T.TRIP0 - .3) { scrim.style.background = capBg; scrim.style.opacity = (mobile ? 0 : show).toFixed(3); }
-    else { scrim.style.background = 'linear-gradient(180deg, rgba(11,9,7,0) 58%, rgba(11,9,7,.88) 88%)'; scrim.style.opacity = hs.toFixed(3); }
+    else { scrim.style.background = 'linear-gradient(180deg, rgba(20,22,26,0) 58%, rgba(20,22,26,.88) 88%)'; scrim.style.opacity = hs.toFixed(3); }
     if (hs > 0) {
       const step = Math.min(TRIP.length - 1, Math.floor(trip.p + .04));
       if (step !== hudK) {

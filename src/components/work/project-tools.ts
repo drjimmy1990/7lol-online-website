@@ -66,8 +66,8 @@ const lum = (h: string) => {
 
 /** Same colour rule as the board: the logo's own colour, or bone when it is too dark for the page. */
 function toolColor(name: string): string {
-  const hex = IC[name] && !MONO[name] ? IC[name].hex : (FALLBACK.get(name) ?? "#ff8a4c").replace("#", "");
-  return lum(hex) < 0.14 ? "#f4ece2" : "#" + hex;
+  const hex = IC[name] && !MONO[name] ? IC[name].hex : (FALLBACK.get(name) ?? "#DDF77A").replace("#", "");
+  return lum(hex) < 0.14 ? "#F2F4EC" : "#" + hex;
 }
 
 const hasLogo = (name: string) => Boolean(IC[name]) && !MONO[name];

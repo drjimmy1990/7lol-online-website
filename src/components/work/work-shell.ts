@@ -1,6 +1,7 @@
 import { FEATURED_PROJECTS, PROJECT_PAGE_SLUGS, projectPath } from "@/data/projects";
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
+import { productStripHTML } from "../products/product-html";
 import { siteHeaderHTML } from "../site-nav";
 
 /**
@@ -27,7 +28,7 @@ ${siteHeaderHTML(on)}`;
 export function footerHTML(year: number): string {
   return `<footer>
   <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="/#act-work">الشغل</a><a href="/lab">الشروحات</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
+  <nav><a href="/office">المكتب</a><a href="/guide">الدليل</a><a href="/lab">الشروحات</a><a href="/#act-work">شغلنا</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>`;
 }
 
@@ -135,6 +136,9 @@ ${toolsHTML(page.slug)}
 
 <!-- 7. next -->
 ${nextHTML(page.slug, whatsappHref)}
+
+<!-- 8. the office and the guide -->
+<div class="pz-wrap">${productStripHTML("work")}</div>
 </main>
 
 ${footerHTML(year)}

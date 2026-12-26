@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GTM_ID } from "@/lib/analytics";
 import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
+import { dressDocument } from "@/components/products/dress-document";
 
 export const dynamic = "force-static";
 
@@ -41,7 +42,7 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(html.replace("<!--head-->", () => head), {
+  return new Response(dressDocument(html.replace("<!--head-->", () => head), { path: "/lab/night-shift-github-projects" }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

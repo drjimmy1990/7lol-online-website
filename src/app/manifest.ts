@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "استوديو حلول أونلاين لبناء المواقع، تطبيقات الموبايل، أنظمة إدارة الأعمال المخصصة، وبوتات الذكاء الاصطناعي.",
     start_url: "/",
     display: "standalone",
-    background_color: "#F8F7F3",
-    theme_color: "#E86115",
+    background_color: "#14161A",
+    theme_color: "#14161A",
     lang: "ar",
     dir: "rtl",
     icons: [

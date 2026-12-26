@@ -56,18 +56,18 @@ function render(p) {
   const s1 = ss(.02, .15, p), s2 = ss(.17, .42, p), s3 = ss(.45, .7, p), s4 = ss(.72, .86, p);
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W_, H_);
   // links between texts
-  g.lineWidth = 1; g.strokeStyle = `rgba(255,138,76,${(.085 * (1 - s2 * .55) * (1 - s4 * .4)).toFixed(3)})`;
+  g.lineWidth = 1; g.strokeStyle = `rgba(221,247,122,${(.085 * (1 - s2 * .55) * (1 - s4 * .4)).toFixed(3)})`;
   g.beginPath(); for (const [a, b] of edges) { g.moveTo(X(nodes[a]), Y(nodes[a])); g.lineTo(X(nodes[b]), Y(nodes[b])); } g.stroke();
   // law names
   g.font = `500 ${isMob() ? 10.5 : 12}px ${W.FB}`; g.textAlign = 'center'; g.direction = 'rtl';
-  g.fillStyle = `rgba(163,151,135,${(.6 * (1 - s3 * .75)).toFixed(3)})`;
+  g.fillStyle = `rgba(169,175,180,${(.6 * (1 - s3 * .75)).toFixed(3)})`;
   CL.forEach(c => g.fillText(c.name, cx + c.x * sx, cy + (c.y - c.s * 1.9) * sy));
   // the search ring, spreading from the meaning of the question
   const R = s2 * sx * .72, ax = X(nodes[A]), ay = Y(nodes[A]);
-  if (s2 > 0 && s2 < 1) { g.strokeStyle = `rgba(255,90,31,${((1 - s2) * .7).toFixed(3)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(ax, ay, R, 0, Math.PI * 2); g.stroke(); }
+  if (s2 > 0 && s2 < 1) { g.strokeStyle = `rgba(200,240,49,${((1 - s2) * .7).toFixed(3)})`; g.lineWidth = 1.4; g.beginPath(); g.arc(ax, ay, R, 0, Math.PI * 2); g.stroke(); }
   // texts
   const dimA = .5 * (1 - s2 * .6) * (1 - s4 * .3);
-  g.fillStyle = `rgba(255,120,60,${dimA.toFixed(3)})`; g.beginPath();
+  g.fillStyle = `rgba(208,242,73,${dimA.toFixed(3)})`; g.beginPath();
   nodes.forEach((n, i) => { if (HITS.has(i) && s2 > 0) return; g.moveTo(X(n) + n.r, Y(n)); g.arc(X(n), Y(n), n.r, 0, Math.PI * 2); });
   g.fill();
   nodes.forEach((n, i) => {
@@ -75,8 +75,8 @@ function render(p) {
     const x = X(n), y = Y(n), inR = Math.hypot(x - ax, y - ay) <= R + 2 || s2 >= 1;
     const on = inR ? 1 : 0, isPath = i === A || i === B || i === C || i === D;
     const a = on ? (isPath ? 1 : 1 - s3 * .45) : dimA;
-    g.fillStyle = on ? `rgba(255,${isPath ? 214 : 160},${isPath ? 170 : 110},${a.toFixed(3)})` : `rgba(255,120,60,${a.toFixed(3)})`;
-    g.shadowColor = 'rgba(255,90,31,.9)'; g.shadowBlur = on ? 10 : 0;
+    g.fillStyle = on ? `rgba(255,${isPath ? 214 : 160},${isPath ? 170 : 110},${a.toFixed(3)})` : `rgba(208,242,73,${a.toFixed(3)})`;
+    g.shadowColor = 'rgba(200,240,49,.9)'; g.shadowBlur = on ? 10 : 0;
     g.beginPath(); g.arc(x, y, on ? n.r + .9 : n.r, 0, Math.PI * 2); g.fill();
   });
   g.shadowBlur = 0;
@@ -84,13 +84,13 @@ function render(p) {
   PATH.forEach(([a, b], k) => {
     const t = ss(.47 + k * .075, .55 + k * .075, p); if (t <= 0) return;
     const x0 = X(nodes[a]), y0 = Y(nodes[a]), x1 = lerp(x0, X(nodes[b]), t), y1 = lerp(y0, Y(nodes[b]), t);
-    g.strokeStyle = 'rgba(255,138,76,.95)'; g.lineWidth = 1.8; g.shadowColor = 'rgba(255,90,31,.9)'; g.shadowBlur = 8;
+    g.strokeStyle = 'rgba(221,247,122,.95)'; g.lineWidth = 1.8; g.shadowColor = 'rgba(200,240,49,.9)'; g.shadowBlur = 8;
     g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.shadowBlur = 0;
   });
   [A, B, C, D].forEach((i, k) => {
     const show = k === 0 ? ss(.3, .4, p) : ss(.53 + (k - 1) * .075, .58 + (k - 1) * .075, p);
     if (show <= 0) return; const x = X(nodes[i]), y = Y(nodes[i]);
-    g.strokeStyle = `rgba(244,236,226,${(show * .8).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 6 + (1 - show) * 8, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = `rgba(242,244,236,${(show * .8).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 6 + (1 - show) * 8, 0, Math.PI * 2); g.stroke();
   });
   // DOM: question, tags, answer
   const qn = Math.round(s1 * Q.length), qEl = $('#libQ'); if (qEl.dataset.n != qn) { qEl.dataset.n = qn; qEl.textContent = Q.slice(0, qn).join(' '); }

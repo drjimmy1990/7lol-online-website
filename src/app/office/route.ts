@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GTM_ID } from "@/lib/analytics";
 import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
+import { dressDocument } from "@/components/products/dress-document";
+import { product } from "@/data/products";
 
 export const dynamic = "force-static";
 
@@ -41,7 +43,14 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(html.replace("<!--head-->", () => head), {
+  // while the office takes no new orders, the page says what can be bought today: the guide
+  const lead = product("office").state === "paused" ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : undefined;
+  const page = dressDocument(html.replace("<!--head-->", () => head), {
+    path: "/office",
+    headerOverHero: true,
+    card: { key: "guide", place: "office", before: '<section class="crew" id="crew">', lead },
+  });
+  return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

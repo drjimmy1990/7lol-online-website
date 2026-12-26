@@ -20,7 +20,7 @@ export async function renderGuideOgImage(slug: string) {
           width: "100%",
           height: "100%",
           display: "flex",
-          backgroundColor: "#F8F7F3",
+          backgroundColor: "#14161A",
           padding: "44px",
           fontFamily: "sans-serif",
         }}
@@ -32,8 +32,8 @@ export async function renderGuideOgImage(slug: string) {
             justifyContent: "space-between",
             width: "100%",
             height: "100%",
-            backgroundColor: "#FFFFFF",
-            border: "2px solid #D9D6D0",
+            backgroundColor: "#1B1E23",
+            border: "2px solid #353A42",
             borderRadius: "20px",
             padding: "54px",
           }}
@@ -41,9 +41,9 @@ export async function renderGuideOgImage(slug: string) {
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div
               style={{
-                border: "1.5px solid #E86115",
-                backgroundColor: "#FFF4EC",
-                color: "#E86115",
+                border: "1.5px solid #C8F031",
+                backgroundColor: "#1B1E23",
+                color: "#C8F031",
                 borderRadius: "8px",
                 padding: "8px 16px",
                 fontSize: "16px",
@@ -58,8 +58,8 @@ export async function renderGuideOgImage(slug: string) {
                   width: "36px",
                   height: "36px",
                   borderRadius: "8px",
-                  backgroundColor: "#E86115",
-                  color: "#FFFFFF",
+                  backgroundColor: "#C8F031",
+                  color: "#14161A",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -69,7 +69,7 @@ export async function renderGuideOgImage(slug: string) {
               >
                 7
               </div>
-              <span style={{ fontSize: "22px", fontWeight: 700, color: "#171717" }}>
+              <span style={{ fontSize: "22px", fontWeight: 700, color: "#F2F4EC" }}>
                 7lol.online
               </span>
             </div>
@@ -80,13 +80,13 @@ export async function renderGuideOgImage(slug: string) {
               style={{
                 fontSize: "46px",
                 fontWeight: 700,
-                color: "#171717",
+                color: "#F2F4EC",
                 lineHeight: 1.18,
               }}
             >
               {title}
             </div>
-            <div style={{ fontSize: "22px", color: "#6B6862", lineHeight: 1.45 }}>{subtitle}</div>
+            <div style={{ fontSize: "22px", color: "#A9AFB4", lineHeight: 1.45 }}>{subtitle}</div>
           </div>
 
           <div
@@ -94,10 +94,10 @@ export async function renderGuideOgImage(slug: string) {
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
-              borderTop: "1.5px solid #E5E2DC",
+              borderTop: "1.5px solid #353A42",
               paddingTop: "22px",
               fontSize: "16px",
-              color: "#6B6862",
+              color: "#A9AFB4",
             }}
           >
             <span>7LOL.ONLINE ENGINEERING BLUEPRINT</span>

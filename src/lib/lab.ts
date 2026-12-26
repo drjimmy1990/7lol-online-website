@@ -1,4 +1,6 @@
-import type { CmsPost, PostCategory } from "@/lib/cms/types";
+import { displayCoverUrl } from "@/lib/cms/cover";
+import { POST_CATEGORY_LABELS, type CmsPost, type PostCategory } from "@/lib/cms/types";
+import { thumbUrl } from "@/lib/thumb";
 
 /** One lab card on the homepage. `cat` picks the small animated scene. */
 export interface LabCard {
@@ -49,6 +51,42 @@ export function pickLabCards(posts: CmsPost[], max = 4): LabCard[] {
     if (!picked.includes(p)) picked.push(p);
   }
   return picked.slice(0, max).map(toCard);
+}
+
+/** One of the newest topics, as the home page's first section shows it. */
+export interface LatestTopic {
+  href: string;
+  title: string;
+  /** day and month, in Arabic */
+  date: string;
+  label: string;
+  readTime: string;
+  /** the topic's own cover, or its section's share card, at two small widths (320 and 640) */
+  image: string;
+  imageSmall: string;
+  /** published in the last three weeks */
+  fresh: boolean;
+}
+
+const FRESH_MS = 21 * 24 * 60 * 60 * 1000;
+const dayMonth = new Intl.DateTimeFormat("ar-EG", { day: "numeric", month: "long", timeZone: "UTC" });
+
+/** The newest topics, newest first. `posts` is the list as «الشروحات» shows it (film pages included). */
+export function pickLatest(posts: CmsPost[], now: number, max = 3): LatestTopic[] {
+  return posts.slice(0, max).map((post) => {
+    const at = new Date(post.publishedAt);
+    const cover = displayCoverUrl(post.coverImageUrl) ?? `/og/lab-${post.category}.jpg`;
+    return {
+      href: `/lab/${post.slug}`,
+      title: post.titleAr,
+      date: Number.isNaN(at.getTime()) ? "" : dayMonth.format(at),
+      label: (POST_CATEGORY_LABELS[post.category] ?? POST_CATEGORY_LABELS["deep-tech"]).ar,
+      readTime: post.readTimeAr,
+      image: thumbUrl(cover, 640),
+      imageSmall: thumbUrl(cover, 320),
+      fresh: now - at.getTime() < FRESH_MS,
+    };
+  });
 }
 
 /** The last lab card: this site's own code map. Counts come from the site's GitNexus index

@@ -5,17 +5,20 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand-mark";
-import { awayHref, NAV_ITEMS, POSTS_LINK } from "@/components/site-nav";
+import { awayHref, HEADER_CTA, NAV_ITEMS } from "@/components/site-nav";
+import { promoLineHTML } from "@/components/products/product-html";
 import { initMenu } from "@/components/site-menu";
 import "@/components/site-menu.css";
+import "@/components/products/products.css";
 
 /**
  * Header for the regular pages (start, lab, legal). It mirrors the homepage header and uses the same items
- * (site-nav.ts) and the same menu on phones and tablets (site-menu.js). Links into the homepage and the about
- * page are plain anchors: those use the other root layout, so going there is a full page load anyway, and
- * a Link would only prefetch them for nothing.
+ * (site-nav.ts) and the same menu on phones and tablets (site-menu.js). Above it sits the line that shows one
+ * product. Links into the homepage, the about page, the office and the guide are plain anchors: those are other
+ * root layouts or finished documents, so going there is a full page load anyway, and a Link would only prefetch
+ * them for nothing.
  */
-const otherLayout = (href: string) => href.startsWith("/#") || href === "/about";
+const otherLayout = (href: string) => href.startsWith("/#") || ["/about", "/office", "/guide"].includes(href);
 const NAV = NAV_ITEMS.map((i) => ({ k: i.k, label: i.label, href: awayHref(i) }));
 
 function NavLink({ href, className, current, children }: { href: string; className?: string; current: boolean; children: React.ReactNode }) {
@@ -61,6 +64,7 @@ export function SiteHeader() {
 
   return (
     <>
+      <div dangerouslySetInnerHTML={{ __html: promoLineHTML(pathname) }} />
       <header className="hdr solid site-hdr">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- "/" has its own root layout: a full page load, not a client navigation */}
         <a className="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
@@ -75,12 +79,9 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hdr-cta">
-          <NavLink href={POSTS_LINK.page} className="hdr-posts" current={isCurrent(POSTS_LINK.page)}>
-            {POSTS_LINK.label}
-          </NavLink>
-          <Link className="pill" href="/start">
-            ابدأ مشروعك
-          </Link>
+          <a className="pill" href={HEADER_CTA.href}>
+            {HEADER_CTA.label}
+          </a>
           <button className="mbtn" type="button" aria-expanded="false" aria-controls="mnav" aria-label="القائمة">
             <i />
             <i />
@@ -104,9 +105,9 @@ export function SiteHeader() {
             })}
           </ol>
         </nav>
-        <Link className="pill mnav-cta" style={{ "--i": NAV.length } as CSSProperties} href="/start">
-          ابدأ مشروعك <span aria-hidden="true">←</span>
-        </Link>
+        <a className="pill mnav-cta" style={{ "--i": NAV.length } as CSSProperties} href={HEADER_CTA.href}>
+          {HEADER_CTA.label} <span aria-hidden="true">←</span>
+        </a>
       </div>
     </>
   );

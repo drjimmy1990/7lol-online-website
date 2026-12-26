@@ -1,22 +1,78 @@
 /**
- * Homepage markup, ported from the approved prototype (scroll-journey-v2.html).
- * Rendered on the server as one HTML block: journey.js pins and animates these nodes,
+ * Homepage markup. First «الجديد عندنا»: the products and the newest topics, plain HTML that needs no script.
+ * Under it «بنبني على المقاس»: the scroll journey, ported from the approved prototype (scroll-journey-v2.html).
+ * Rendered on the server as one HTML block: journey.js pins and animates the journey's nodes,
  * so React must not own them.
  */
+import { PRODUCTS, STATE_LABEL, type Product, from, mainAction, secondAction } from "@/data/products";
+import type { LatestTopic } from "@/lib/lab";
 import { LAYERS, TOOL_COUNT } from "./stack-layers";
 import { siteHeaderHTML } from "../site-nav";
+
+/** A product's card in the first section. The first one (the office) is the wide card with its picture behind the words. */
+function productHTML(p: Product, lead: boolean): string {
+  const i = p.image, main = mainAction(p, "home"), second = secondAction(p, "home");
+  const state = p.state === "available" ? "open" : p.state === "paused" ? "paused" : "book";
+  const img = `<img src="${i.large}" srcset="${i.small} ${i.smallWidth}w, ${i.large} ${i.largeWidth}w" sizes="${lead ? "(max-width: 900px) 94vw, 58vw" : "(max-width: 900px) 94vw, 40vw"}" alt="${i.alt}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+  return `<article class="new-prod ${lead ? "lead" : "side"}">
+      ${lead ? img : `<a class="pic" href="${from(p.href, "home")}" tabindex="-1" aria-hidden="true">${img}</a>`}
+      <div class="body">
+        <div class="kind"><b>${p.name}</b><span class="pz-state ${state}">${STATE_LABEL[p.state]}</span></div>
+        <h3>${p.title}</h3>
+        <p>${p.line}</p>
+        <div class="pz-acts"><a class="pz-go" href="${main.href}">${main.label}</a>${second ? `<a class="${lead ? "pz-go ghost" : "pz-more"}" href="${second.href}">${second.label}</a>` : ""}</div>
+      </div>
+    </article>`;
+}
+
+/** An address inside an attribute: its `&` written as HTML wants it. */
+const attr = (url: string) => url.replace(/&/g, "&amp;");
+
+const topicHTML = (t: LatestTopic) => `<a class="new-topic" href="${t.href}">
+      <img src="${attr(t.image)}"${t.imageSmall !== t.image ? ` srcset="${attr(t.imageSmall)} 320w, ${attr(t.image)} 640w" sizes="(max-width: 900px) 118px, 30vw"` : ""} alt="" width="1200" height="630" loading="lazy" decoding="async">
+      <div class="tb"><div class="meta">${t.fresh ? '<span class="fresh">جديد</span>' : ""}<span>${t.date}</span><span class="tag">${t.label}</span></div>
+      <h4>${t.title}</h4><div class="meta">${t.readTime}</div></div>
+    </a>`;
+
+/** «الجديد عندنا»: what the site sells, then the newest topics. */
+function newHTML(latest: LatestTopic[]): string {
+  return `<section class="new pz" id="top" aria-label="الجديد عندنا">
+  <svg class="new-deco" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="150" fill="none" stroke="var(--mauve)" stroke-width="44"/><circle cx="52" cy="352" r="14" fill="var(--mauve)"/></svg>
+  <h1 class="new-eyebrow">حلول أونلاين: مكتب AI، ودليل أدوات مجانية، وسيستمات على المقاس</h1>
+  <h2 class="new-title">الجديد <em>عندنا</em><i></i></h2>
+  <p class="new-sub">المكتب، والدليل، وآخر المواضيع اللي نزلت.</p>
+  <div class="new-products">
+    ${PRODUCTS.map((p, n) => productHTML(p, n === 0)).join("\n    ")}
+  </div>
+  ${latest.length ? `<div class="new-latest">
+    <div class="new-latest-head"><h3>آخر المواضيع</h3><a class="pz-more" href="/lab">كل الشروحات <span aria-hidden="true">←</span></a></div>
+    <div class="new-topics">
+    ${latest.map(topicHTML).join("\n    ")}
+    </div>
+  </div>` : ""}
+</section>
+
+<section class="custom" id="custom" aria-label="بنبني على المقاس">
+  <span class="new-eyebrow">شغل على المقاس</span>
+  <h2>بنبني على <em>المقاس</em></h2>
+  <p>سيستمات ومواقع وأتمتة لشغلك إنت. انزل وشوف الرحلة: من الفوضى للحل، وشغلنا، والعدّة.</p>
+</section>`;
+}
 
 /** «العدّة» as plain text: the board is drawn by script and hidden from screen readers, so this list carries it. */
 const stackList = () =>
   LAYERS.map((L) => `<li>${L.ar}، ${L.title}: ${L.use} الأدوات: ${L.tools.map((t) => t[0]).join("، ")}.</li>`).join("");
 
 /** `panels` is the work act's project markup (work-panels.js), so crawlers read every project. */
-export function homeMarkup({ whatsappHref, year, panels }: { whatsappHref: string | null; year: number; panels: string }): string {
+export function homeMarkup({ whatsappHref, year, panels, latest }: { whatsappHref: string | null; year: number; panels: string; latest: LatestTopic[] }): string {
   return `
 <div class="progress"><i id="prog"></i></div>
 
 ${siteHeaderHTML("home")}
 
+${newHTML(latest)}
+
+<noscript><style>.journey :is(.act-chaos,.act-work,.act-stack,.act-lab,.act-start){display:block!important}</style></noscript>
 <div class="chapter" aria-hidden="true"><b id="chN">01</b><span id="chT">الفوضى</span></div>
 
 <!-- ACT 1 -->
@@ -29,7 +85,7 @@ ${siteHeaderHTML("home")}
     <div class="scrim" id="scrim"></div>
     <div class="hero" id="hero">
       <p class="eyebrow">حلول أونلاين — سيستمات على المقاس · مواقع وتطبيقات · ذكاء اصطناعي وأتمتة</p>
-      <h1><span>الفوضى دي</span> <span>ليها <em>حل.</em></span></h1>
+      <h2><span>الفوضى دي</span> <span>ليها <em>حل.</em></span></h2>
       <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
     </div>
     <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
@@ -112,7 +168,7 @@ ${siteHeaderHTML("home")}
 
 <footer>
   <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="#act-work" data-go="#act-work">الشغل</a><a href="/lab">الشروحات</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
+  <nav><a href="/office">المكتب</a><a href="/guide">الدليل</a><a href="/lab">الشروحات</a><a href="#act-work" data-go="#act-work">شغلنا</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
 </footer>
 `;
 }

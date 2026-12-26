@@ -213,7 +213,7 @@ function createField(canvas, opts) {
     gl.bindBuffer(gl.ARRAY_BUFFER, bBt); gl.bufferSubData(gl.ARRAY_BUFFER, 0, T.br);
     from = a; to = b;
   }
-  function useLines(i) {
+  function bindLines(i) {
     if (i === lineOwner) return; lineOwner = i;
     const arr = [];
     for (const [a, b, w, dashed] of shapes[i].lines) {
@@ -240,14 +240,14 @@ function createField(canvas, opts) {
     const aspect = canvas.width / canvas.height, R = rot(state.rotX, state.rotY);
     const sc = state.scale * (aspect < 1 ? Math.max(.62, aspect * 1.25) : 1);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const owner = state.mix < .5 ? from : to; useLines(owner);
+    const owner = state.mix < .5 ? from : to; bindLines(owner);
     const la = state.lineAlpha * Math.pow(Math.abs(state.mix - .5) * 2, 3);
     if (lineCount && la > .01) {
       gl.useProgram(lp); gl.bindBuffer(gl.ARRAY_BUFFER, bLine);
       gl.enableVertexAttribArray(LA.aP); gl.vertexAttribPointer(LA.aP, 3, gl.FLOAT, false, 16, 0);
       gl.enableVertexAttribArray(LA.aA); gl.vertexAttribPointer(LA.aA, 1, gl.FLOAT, false, 16, 12);
       gl.uniformMatrix3fv(LU.uRot, false, R); gl.uniform1f(LU.uScale, sc); gl.uniform1f(LU.uAspect, aspect); gl.uniform2f(LU.uOff, state.offX, state.offY);
-      gl.uniform3f(LU.uCol, 1.0, .5, .25); gl.uniform1f(LU.uL, .85 * la);
+      gl.uniform3f(LU.uCol, .83, .95, .38); gl.uniform1f(LU.uL, .85 * la);
       gl.drawArrays(gl.LINES, 0, lineCount);
       gl.disableVertexAttribArray(LA.aP); gl.disableVertexAttribArray(LA.aA);
     }
@@ -257,7 +257,7 @@ function createField(canvas, opts) {
     gl.uniform1f(U.uMix, state.mix); gl.uniform1f(U.uTime, t * .001);
     gl.uniformMatrix3fv(U.uRot, false, R); gl.uniform1f(U.uScale, sc); gl.uniform1f(U.uAspect, aspect); gl.uniform2f(U.uOff, state.offX, state.offY);
     gl.uniform1f(U.uPx, dpr * state.px); gl.uniform1f(U.uGf, shapes[from].gain); gl.uniform1f(U.uGt, shapes[to].gain);
-    gl.uniform3f(U.uCol, 1.0, .36, .12); gl.uniform3f(U.uHot, 1.0, .88, .7);
+    gl.uniform3f(U.uCol, .78, .94, .19); gl.uniform3f(U.uHot, .96, 1.0, .8);
     gl.drawArrays(gl.POINTS, 0, N);
   }
   return {

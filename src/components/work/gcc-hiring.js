@@ -60,7 +60,7 @@ function layout() {
   O = row ? { x: FW + 6, y: FH * .4 } : { x: FW / 2, y: -6 };
 }
 
-const EMBER = '255,90,31', BONE = '244,236,226', ASH = '163,151,135';
+const EMBER = '200,240,49', BONE = '242,244,236', ASH = '169,175,180';
 const dot = (x, y, r, rgb, a) => { ctx.fillStyle = `rgba(${rgb},${a})`; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); };
 const card = (el, a, b, p) => {
   const o = ss(a, a + .025, p) * (b > 1 ? 1 : 1 - ss(b - .025, b, p));

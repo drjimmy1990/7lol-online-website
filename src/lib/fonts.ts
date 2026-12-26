@@ -27,6 +27,8 @@ export const fontBody = IBM_Plex_Sans_Arabic({
 // the voice: the big colloquial lines ("الفوضى دي ليها حل", "ده مثال واحد", "عندك فوضى؟")
 // and the homepage section headings ("الأسامي مستخبية", "الشروحات.")
 export const fontVoice = Marhey({
+  // only the journey on the homepage speaks in this face, and it sits below the first section now: no preload
+  preload: false,
   variable: "--font-marhey",
   subsets: ["arabic"],
   weight: "700",
@@ -46,6 +48,8 @@ export const fontTitle = Playpen_Sans_Arabic({
 // would draw the Arabic in mono labels before the stack reached Plex Arabic. Turbopack ignores
 // adjustFontFallback: false, so the fallback can't be switched off here.
 export const fontMono = IBM_Plex_Mono({
+  // small labels and the journey's counters: never the first thing on screen
+  preload: false,
   variable: "--font-plex-mono",
   subsets: ["latin"],
   weight: ["400", "500"],

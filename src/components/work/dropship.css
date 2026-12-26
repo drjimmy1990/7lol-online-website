@@ -1,15 +1,15 @@
 /* dropship page styles. Signature scene: suppliers, price, store, on a conveyor. */
 .ds-stage{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .ds-track{position:absolute;top:0;bottom:0;left:0;width:max-content;display:flex;align-items:center;gap:26px;will-change:transform}
-.ds-pan{flex:none;width:min(340px,78vw);overflow:hidden;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,#15100c,#0e0b08);padding:16px;transform-origin:center;transition:border-color .4s,box-shadow .4s}
-.ds-pan.on{border-color:rgba(255,90,31,.5);box-shadow:0 30px 90px -50px rgba(255,90,31,.6)}
+.ds-pan{flex:none;width:min(340px,78vw);overflow:hidden;border:1px solid var(--line2);border-radius:20px;background:linear-gradient(180deg,#1D2025,#171A1E);padding:16px;transform-origin:center;transition:border-color .4s,box-shadow .4s}
+.ds-pan.on{border-color:rgba(200,240,49,.5);box-shadow:0 30px 90px -50px rgba(200,240,49,.6)}
 .ds-ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .ds-ph b{font-family:var(--fd);font-weight:700;font-size:15px}
 .ds-ph>span{font-size:12px;color:var(--ash)}
 .ds-tabs{display:flex;gap:4px}
 .ds-tabs i{font-style:normal;font-size:11.5px;padding:1px 9px;border-radius:99px;border:1px solid var(--line2);color:var(--ash)}
-.ds-tabs i.on{border-color:var(--ember);color:var(--bone);background:rgba(255,90,31,.12)}
-.ds-img{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#2a2019,#1a1410);color:var(--bone)}
+.ds-tabs i.on{border-color:var(--ember);color:var(--bone);background:rgba(200,240,49,.12)}
+.ds-img{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:11px;background:linear-gradient(135deg,#30353D,#22262C);color:var(--bone)}
 .ds-img svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 .ds-search{display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line2);border-radius:12px;font-size:13.5px;margin-bottom:12px}
 .ds-search svg{width:16px;height:16px;fill:none;stroke:var(--ash);stroke-width:2;flex:none}
@@ -20,7 +20,7 @@
 .ds-tile .ds-img{margin-bottom:4px}
 .ds-tile b{font-family:var(--fd);font-weight:600;font-size:12px;line-height:1.4}
 .ds-tile small{font-size:11.5px;color:var(--ember2)}
-.ds-tile.pick{border-color:var(--ember);background:rgba(255,90,31,.1)}
+.ds-tile.pick{border-color:var(--ember);background:rgba(200,240,49,.1)}
 .ds-ship{margin-top:12px;font-size:12.5px;color:var(--ash);border-top:1px dashed var(--line2);padding-top:10px;opacity:0}
 .ds-ship b{color:var(--bone);font-weight:600}
 .ds-slot,.ds-item{display:flex;align-items:center;gap:12px;padding:10px;border:1px solid var(--line2);border-radius:14px}
@@ -36,7 +36,7 @@
 .ds-price b{font-family:var(--fm);font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}
 .ds-rng{position:relative;height:6px;border-radius:99px;background:var(--line)}
 .ds-rng>i:first-child{position:absolute;inset:0;border-radius:99px;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
-.ds-rng .knob{position:absolute;top:-5px;inset-inline-start:-8px;width:16px;height:16px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 4px rgba(255,90,31,.25)}
+.ds-rng .knob{position:absolute;top:-5px;inset-inline-start:-8px;width:16px;height:16px;border-radius:50%;background:var(--bone);box-shadow:0 0 0 4px rgba(200,240,49,.25)}
 .ds-profit{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;border:1px solid var(--line2);transition:border-color .3s,background .3s}
 .ds-profit small{font-size:12.5px;color:var(--ash)}
 .ds-profit b{font-family:var(--fm);font-weight:500;font-size:22px;color:var(--ash);font-variant-numeric:tabular-nums;transition:color .3s}
@@ -45,7 +45,7 @@
 .ds-f{margin:8px 0 12px;font-size:11.5px;color:var(--dim);text-align:center}
 .ds-btn{display:grid;place-items:center;height:42px;border-radius:12px;background:var(--bone);color:var(--ink);font-family:var(--fd);font-weight:700;font-size:14.5px;transition:background .3s,transform .3s}
 .ds-btn.go{background:var(--ember);transform:scale(.97)}
-.ds-item{position:relative;border-color:rgba(255,90,31,.55);background:rgba(255,90,31,.06);opacity:0;transition:border-color .4s}
+.ds-item{position:relative;border-color:rgba(200,240,49,.55);background:rgba(200,240,49,.06);opacity:0;transition:border-color .4s}
 .ds-item.live{border-color:var(--ember)}
 .ds-badge{position:absolute;top:-9px;inset-inline-end:10px;font-style:normal;font-size:11px;color:var(--ink);background:#9fe3b8;border-radius:99px;padding:0 8px;opacity:0;transition:opacity .3s}
 .ds-item.live .ds-badge{opacity:1}
@@ -65,7 +65,7 @@
 .ds-ord .ds-sum{font-family:var(--fm);font-size:12.5px;color:var(--bone)}
 .ds-ord .ok,.ds-ord .gain{opacity:0}
 .ds-ord .gain{color:var(--bone)}
-.ds-fly{position:absolute;z-index:6;left:0;top:0;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:#24170e;border:1px solid var(--ember);box-shadow:0 24px 60px -20px rgba(255,90,31,.55);opacity:0;pointer-events:none;white-space:nowrap}
+.ds-fly{position:absolute;z-index:6;left:0;top:0;display:flex;align-items:center;gap:10px;padding:8px 14px 8px 8px;border-radius:14px;background:#272B31;border:1px solid var(--ember);box-shadow:0 24px 60px -20px rgba(200,240,49,.55);opacity:0;pointer-events:none;white-space:nowrap}
 .ds-fly b{font-family:var(--fd);font-weight:700;font-size:14px}
 @media (max-width: 760px){
   .ds-stage{-webkit-mask-image:none;mask-image:none}

@@ -1,4 +1,4 @@
-/* «أنا مين»: his photo, tinted from warm brown to cream, seen through a grid of big squares.
+/* «أنا مين»: his photo, tinted from charcoal to the site's light ink, seen through a grid of big squares.
  * Each square is as big as that spot of the photo is bright, and shows the photo itself inside it,
  * so the eyes, brows and beard keep their detail instead of turning into flat blocks.
  * As the card comes up the screen the squares fly in and lock into the face, shoulders first, hair last.
@@ -6,14 +6,14 @@
 import gsap from 'gsap';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const EMBER = [255, 98, 40];
+const LIME = [200, 240, 49];
 const COLS = 25; // big squares: the card is always 25 across, whatever its width
 const GAP = .18, MINF = .45; // a bright square fills 82% of its cell, a dark one 45%
-// a floor under the darks so they stay warm brown, never black, and a soft knee over the highlights
-// so the lit side of the face keeps its shading instead of going flat cream
+// a floor under the darks so they stay charcoal, never black, and a soft knee over the highlights
+// so the lit side of the face keeps its shading instead of going flat
 const FLOOR = .1, KNEE = .6, lift = (v) => { v = clamp(v); if (v > KNEE) v = KNEE + (v - KNEE) * .65; return FLOOR + (1 - FLOOR) * v; };
-// brightness 0..255 → warm brown, light brown, cream
-const STOPS = [[0, 40, 24, 16], [.38, 128, 80, 56], [.74, 226, 200, 180], [1, 248, 238, 225]];
+// brightness 0..255 → charcoal, grey, light ink
+const STOPS = [[0, 27, 30, 35], [.38, 92, 99, 110], [.74, 204, 209, 200], [1, 242, 244, 236]];
 const TONE = new Uint8ClampedArray(256 * 3);
 for (let k = 0; k < 256; k++) {
   const v = k / 255; let j = 1;
@@ -81,7 +81,7 @@ export function squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) {
     seen.sort((a, b) => a - b);
     const lo = seen[Math.floor(seen.length * .03)] || 0, hi = seen[Math.floor(seen.length * .985)] || 1, span = hi - lo || 1;
 
-    // the photo itself at full resolution, tinted, with the shoulders warming to ember; the squares show it through
+    // the photo itself at full resolution, tinted, with the shoulders warming to lime; the squares show it through
     const PW = cv.width, PH = cv.height;
     const tc = document.createElement('canvas'); tc.width = PW; tc.height = PH;
     const tg = tc.getContext('2d', { willReadFrequently: true });
@@ -97,7 +97,7 @@ export function squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) {
         if (!al) continue;
         const v = lift((Lb[y * PW + x] - lo) / span), k = Math.round(v * 255) * 3;
         const w = warm * (.35 + .65 * v);
-        const rr = TONE[k] * (1 - warm) + EMBER[0] * w, gg = TONE[k + 1] * (1 - warm) + EMBER[1] * w, bb = TONE[k + 2] * (1 - warm) + EMBER[2] * w;
+        const rr = TONE[k] * (1 - warm) + LIME[0] * w, gg = TONE[k + 1] * (1 - warm) + LIME[1] * w, bb = TONE[k + 2] * (1 - warm) + LIME[2] * w;
         p[o] = rr; p[o + 1] = gg; p[o + 2] = bb;
         const cx = Math.floor((x - ox * dpr) / cpx);
         if (cx >= 0 && cx < cols && cy >= 0 && cy < rows) { const j = (cy * cols + cx) * 4, a = al / 255; sum[j] += rr * a; sum[j + 1] += gg * a; sum[j + 2] += bb * a; sum[j + 3] += a; }
@@ -156,25 +156,25 @@ export function squarePortrait(fig, { ScrollTrigger, REDUCED, isMob }) {
     }
     g.globalAlpha = 1;
     if (pat) { g.fillStyle = pat; g.fill(landed); }
-    // ember light on the squares only: the scan band, and a glow under the pointer
+    // lime light on the squares only: the scan band, and a glow under the pointer
     g.globalCompositeOperation = 'source-atop';
     if (scan) {
       const yy = band * H, h = bw * H * 2.2;
       if (yy > -h && yy < H + h) {
         const gr = g.createLinearGradient(0, yy - h, 0, yy + h);
-        gr.addColorStop(0, 'rgba(255,90,31,0)'); gr.addColorStop(.5, 'rgba(255,90,31,.5)'); gr.addColorStop(1, 'rgba(255,90,31,0)');
+        gr.addColorStop(0, 'rgba(200,240,49,0)'); gr.addColorStop(.5, 'rgba(200,240,49,.5)'); gr.addColorStop(1, 'rgba(200,240,49,0)');
         g.fillStyle = gr; g.fillRect(0, yy - h, W, 2 * h);
       }
     }
     if (ma > .01) {
       const gr = g.createRadialGradient(mx, my, 0, mx, my, rad);
-      gr.addColorStop(0, `rgba(255,90,31,${(.45 * ma).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,90,31,0)');
+      gr.addColorStop(0, `rgba(200,240,49,${(.45 * ma).toFixed(3)})`); gr.addColorStop(1, 'rgba(200,240,49,0)');
       g.fillStyle = gr; g.fillRect(mx - rad, my - rad, rad * 2, rad * 2);
     }
     g.globalCompositeOperation = 'source-over';
     if (scan) { // the line itself, faint
       const yy = band * H;
-      if (yy > 0 && yy < H) { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(255,90,31,0)'); gr.addColorStop(.5, 'rgba(255,90,31,.55)'); gr.addColorStop(1, 'rgba(255,90,31,0)'); g.fillStyle = gr; g.fillRect(0, yy, W, 1); }
+      if (yy > 0 && yy < H) { const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, 'rgba(200,240,49,0)'); gr.addColorStop(.5, 'rgba(200,240,49,.55)'); gr.addColorStop(1, 'rgba(200,240,49,0)'); g.fillStyle = gr; g.fillRect(0, yy, W, 1); }
     }
   }
 

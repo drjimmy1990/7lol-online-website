@@ -2,6 +2,7 @@ import { FEATURED_PROJECTS, PROJECT_PAGE_SLUGS, projectPath } from "@/data/proje
 import { LAYERS } from "@/components/home/stack-layers";
 import { EYEBROW, footerHTML, headerHTML } from "@/components/work/work-shell";
 import { kitStripHTML } from "@/components/work/project-tools";
+import { productStripHTML } from "@/components/products/product-html";
 
 const fmt = (n: number) => n.toLocaleString("en-US");
 
@@ -100,6 +101,9 @@ ${headerHTML("about")}
   <p class="big rv">احكيلي الشغل ماشي إزاي النهارده، وأنا أقولك ممكن يتبني إزاي.</p>
   <div class="btns rv"><a class="btn p" href="/start">ابدأ مشروعك <span aria-hidden="true">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمني واتساب</a>` : ""}</div>
 </section>
+
+<!-- 7. the office and the guide -->
+<div class="pz-wrap">${productStripHTML("about")}</div>
 </main>
 
 ${footerHTML(year)}

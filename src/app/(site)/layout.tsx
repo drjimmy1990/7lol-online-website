@@ -15,7 +15,7 @@ import { buildRootMetadata } from "@/lib/seo/root-metadata";
 export const metadata: Metadata = buildRootMetadata("ar");
 
 export const viewport: Viewport = {
-  themeColor: "#0b0907",
+  themeColor: "#14161A",
   colorScheme: "dark",
   viewportFit: "cover",
 };

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import "../site-menu.css";
+import "../products/products.css";
 
 type PageModule = { setup: (W: unknown, ScrollTrigger: unknown) => () => void; FONT_TEXT: string };
 
