@@ -16,6 +16,17 @@
       })(t0);
     }, { threshold: .45 }); seen.observe(dn);
   }
+  // the office booking: the form becomes a ready WhatsApp message to us. Nothing is saved on the site, and the visitor presses send.
+  var bf = document.getElementById("bookf"), bd = document.getElementById("bookd");
+  bf.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = function (n) { return bf.elements[n].value.replace(/\s+/g, " ").trim(); };
+    if (!v("name")) { bf.elements.name.value = ""; bf.reportValidity(); return; }
+    var t = ["حجز مكتب الـ AI", "الاسم: " + v("name")]; if (v("work")) t.push("الشغل: " + v("work")); if (v("need")) t.push("عايزه يعمل: " + v("need")); t.push("بلّغوني أول ما البيع يفتح.");
+    var a = document.createElement("a"); a.href = "https://wa.me/201201104696?text=" + encodeURIComponent(t.join("\n")); a.target = "_blank"; a.rel = "noopener"; a.textContent = "افتحه من هنا";
+    bd.textContent = "الواتساب بيفتح والرسالة مكتوبة فيه. دوس إرسال عشان حجزك يوصلنا. لو مفتحش: "; bd.appendChild(a); a.click();
+  });
+  if (location.hash === "#book") document.getElementById("book").open = true;
   document.addEventListener("click", function (ev) {
     var b = ev.target.closest && ev.target.closest(".copy"); if (!b) return; var code = b.parentNode.querySelector("code"), t = code.textContent;
     function say(w, ok) { b.textContent = w; b.classList.toggle("ok", ok); clearTimeout(b._t); b._t = setTimeout(function () { b.textContent = "انسخ"; b.classList.remove("ok"); }, 2600); }

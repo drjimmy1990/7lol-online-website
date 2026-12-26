@@ -7,7 +7,7 @@
 <meta name="description" content="العشر مشاريع اللي في الفيديو بالترتيب: كل واحد بيعمل إيه، وأمر تركيبه، ومكانه السيرفر ولا جهازك. ومعاهم ورقة الوردية. مجاناً.">
 <meta name="theme-color" content="#0E1333">
 <link rel="preload" href="/night/fonts/cairo-arabic-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/night/page.css?v=096c2e59">
+<link rel="stylesheet" href="/night/page.css?v=f29c6b91">
 <!--head-->
 </head>
 <body>
@@ -122,8 +122,12 @@ chmod +x install.sh
   <div class="say pitch"><h2>وده مكتب الـ <bdi dir="ltr">AI</bdi> بتاعنا إحنا</h2><p>شركة كاملة قدامك على الشاشة. عيّن موظف <bdi dir="ltr">AI</bdi>، وادّيله شغل، واعملهم اجتماع، وشوفهم على مكاتبهم بالنهار وبالليل.</p>
     <p class="own"><b>المكتب برنامج لوحده، ومش مستعمل نفس العشر مشاريع اللي فوق.</b> ولو عايزه يرد على الواتساب، بيتوصّل بـ <bdi dir="ltr">n8n</bdi>.</p></div>
   <div class="say act"><a class="btn on" href="/office">جرّب ديمو المكتب</a> <a class="btn" href="/office/manual">افتح المانوال</a>
-    <a class="wa" href="https://wa.me/201201104696?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%B5%D9%81%D8%AD%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B4%D8%B1%20%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9%D8%8C%20%D9%88%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B3%D8%A4%D8%A7%D9%84%20%D8%B9%D9%86%20%D9%85%D9%83%D8%AA%D8%A8%20%D8%A7%D9%84%D9%80%20AI" target="_blank" rel="noopener"><span>كلّمنا على الواتساب</span><b dir="ltr">01201104696</b></a>
-    <p class="off">الديمو مفتوح للكل. <b>الطلبات الجديدة متوقفة حاليًا</b>، ولو عندك سؤال ابعتلنا.</p></div>
+    <details class="book" id="book"><summary>احجز مكتبك</summary>
+      <form id="bookf"><label for="bn">اسمك</label><input id="bn" name="name" type="text" autocomplete="name" maxlength="60" required>
+        <label for="bw">شغلك إيه؟ <small>لو تحب</small></label><input id="bw" name="work" type="text" maxlength="80" placeholder="محل، عيادة، صفحة بيع…">
+        <label for="bq">عايز المكتب يعملك إيه؟ <small>لو تحب</small></label><textarea id="bq" name="need" rows="2" maxlength="300"></textarea>
+        <button type="submit" class="btn">ابعت الحجز على الواتساب</button><p class="done" id="bookd" role="status"></p></form></details>
+    <p class="off">الديمو مفتوح للكل. <b>الطلبات الجديدة متوقفة حاليًا</b>. احجز من غير ما تدفع حاجة، وأول ما نفتح البيع هنبلّغك على الواتساب.</p></div>
   <div class="say man" id="manual"><h2>عندك سؤال عنه؟ إجابته في المانوال</h2><p>67 صفحة، كل ميزة في صفحة لوحدها: صور من المكتب نفسه، والخطوات، و«خد بالك». وفيه بحث.</p>
     <ul class="asks"><li><a href="/office/manual#install">بيتسطّب إزاي؟</a></li><li><a href="/office/manual#programs">بيتكلّف إيه كل شهر؟</a></li><li><a href="/office/manual#whatsapp">بيرد على الواتساب؟</a></li><li><a href="/office/manual#phone">ينفع من الموبايل؟</a></li><li><a href="/office/manual#private">بياناتي بتروح فين؟</a></li><li><a href="/office/manual#questions">أسئلة سريعة</a></li></ul>
     <a class="btn on" href="/office/manual">افتح المانوال</a> <a class="btn" href="/office/manual/Company-HQ-4-Arabic.pdf" download>نزّله <bdi dir="ltr">PDF</bdi>، 9 ميجا</a></div>
@@ -146,6 +150,6 @@ chmod +x install.sh
 </section>
 </main>
 <footer><p>«محل تورت» ومنى مثال من الفيلم، مش عميل حقيقي. الساعات من الفيلم كمان. عدد النجوم والأوامر من الصفحات الرسمية للمشاريع يوم 25 ديسمبر 2026، وسعر الدليل من صفحته. ماركّبناش العشرة مع بعض على جهاز واحد، فلو الصفحة الرسمية بتقول حاجة تانية، امشي وراها. كل مشروع ليه رخصته، فبصّ عليها قبل ما تستخدمه في شغلك.</p><p><a href="/" dir="ltr">7lol.online</a> · <a href="/lab">الشروحات</a></p></footer>
-<script src="/night/page.js?v=0c9f9574" defer></script>
+<script src="/night/page.js?v=2d7fb302" defer></script>
 </body>
 </html>
