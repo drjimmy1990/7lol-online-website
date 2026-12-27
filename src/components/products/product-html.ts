@@ -14,8 +14,9 @@ function imgHTML(p: Product, sizes: string, eager = false): string {
   return `<img src="${i.large}" srcset="${i.small} ${i.smallWidth}w, ${i.large} ${i.largeWidth}w" sizes="${sizes}" alt="${i.alt}" style="aspect-ratio:${i.ratio}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }
 
-/** Which product the line above the header shows on a page: the office on the guide's own pages, the guide everywhere else. */
-export const promoFor = (path: string): Product => product(path.startsWith("/guide") || path.startsWith("/tree") ? "office" : "guide");
+/** Which product the line above the header shows on a page: the guide on the office's own page, the office everywhere else
+ * (the topics have the guide's card in their middle, and the newest thing on sale is the office). */
+export const promoFor = (path: string): Product => product(path.startsWith("/office") ? "guide" : "office");
 
 /** The line above the header: one product in one line, seen on a phone without opening the menu. */
 export function promoLineHTML(path = "/"): string {

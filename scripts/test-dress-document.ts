@@ -5,11 +5,11 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { HEADER_CTA, NAV_ITEMS, type NavKey, siteFooterHTML, siteHeaderHTML } from "../src/components/site-nav";
 import { OWN_HEADER, dressDocument } from "../src/components/products/dress-document";
-import { BOOK_OFFICE_HREF } from "../src/data/products";
+import { BUY_OFFICE_HREF, product } from "../src/data/products";
 
 const count = (s: string, part: string) => s.split(part).length - 1;
 const docs: { file: string; path: string; on: NavKey; label?: string; row: string[] }[] = [
-  { file: "src/app/office/office.html", path: "/office", on: "office", label: "المكتب", row: ["#does", "#prices", "/office/manual", "#book"] },
+  { file: "src/app/office/office.html", path: "/office", on: "office", label: "المكتب", row: ["#does", "#pay", "/office/manual", "#prices"] },
   { file: "src/app/guide/guide.html", path: "/guide", on: "guide", label: "الدليل", row: ["/tree", "#inside", "#pay"] },
   { file: "src/app/tree/tree.html", path: "/tree", on: "guide", row: ["#top", "#pay", "#guide"] },
   { file: "src/app/lab/night-shift-github-projects/page.html", path: "/lab/night-shift-github-projects", on: "lab", row: ["#ten", "#sheet"] },
@@ -67,15 +67,29 @@ assert.ok(office.includes(before), "the office page still has the section the gu
 for (const gone of ["شنطة", "Agent Driven", 'id="crew"', 'id="how"', 'id="kit"']) assert.ok(!office.includes(gone), `the office page no longer has: ${gone}`);
 assert.ok(office.includes("/lab/ai-company-from-10-github-projects"), "the office page keeps a door to the ten projects' topic");
 assert.ok(office.includes("برنامج <em>لوحده.</em>"), "the office page says the office is a program of its own");
-// the booking is on the office's own page, and the film's page keeps its form for the links already out there
-assert.equal(BOOK_OFFICE_HREF, "/office#book");
-assert.ok(/<form class="bookf" id="book">/.test(office), "the office page has the booking form");
-assert.ok(!office.includes("night-shift-github-projects"), "the office page sends nobody to the film's page to book");
+// the office is on sale: one price with a button to its shop page, and no page still says that orders are paused
+const SHOP = "https://dr-jimmy.nzmly.com/l/rFndGzgRQA";
+assert.equal(product("office").state, "available");
+assert.equal(BUY_OFFICE_HREF, "/office#prices");
+const offer = office.slice(office.indexOf(before), office.indexOf('<section class="pay'));
+assert.ok(offer.includes(`href="${SHOP}"`) && offer.includes("5,999") && offer.includes("11,999"), "the price and the shop's button are together");
+assert.equal(count(office, SHOP), 1, "one button leads to the shop, beside the price and what the office needs");
+// links already out there: /office#pay and #book (the site's own, until 2026-12-27), and the films' #book
+for (const id of ["prices", "pay", "book"]) assert.ok(new RegExp(`\\bid="${id}"`).test(office), `the office page still has #${id}`);
 assert.ok(readFileSync("src/app/lab/night-shift-github-projects/page.html", "utf8").includes('id="book"'), "the film's page still has its #book");
+const manual = readFileSync("src/app/office/manual/manual.html", "utf8");
+const pages = manual.split('<article id="ar-').length - 1;
+assert.ok(office.includes(`${pages} صفحة`), `the office page says how many pages its manual has (${pages})`);
+for (const { file } of docs) {
+  const html = readFileSync(file, "utf8");
+  for (const old of ["متوقف", "احجز", "67 صفحة", "٦٧", "وناقصها المدير"]) assert.ok(!html.includes(old), `${file}: still says ${old}`);
+  for (const [, id] of html.matchAll(/href="\/office\/manual#([\w-]+)"/g)) assert.ok(manual.includes(`id="ar-${id}"`), `${file}: the manual has a page called ${id}`);
+}
 assert.ok(!/\d{10,}/.test(office), "no phone number is written on the office page");
 const dressed = dressDocument(office, { path: "/office", on: "office", card: { key: "guide", place: "office", before } });
 assert.ok(dressed.indexOf('class="pz pz-card"') > 0 && dressed.indexOf('class="pz pz-card"') < dressed.indexOf(before), "the card sits before that section");
 assert.ok(dressed.includes("/guide?from=office"), "the card links to the guide and says where it came from");
 assert.ok(dressDocument(readFileSync("src/app/guide/guide.html", "utf8"), { path: "/guide", on: "guide" }).includes("/office?from=line"), "on the guide's page the line shows the office");
+assert.ok(dressed.includes("/guide?from=line"), "on the office's page the line shows the guide");
 
 console.log("dress-document: ok");

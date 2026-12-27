@@ -28,7 +28,7 @@ export function GET() {
   const title = /<title>([^<]+)</.exec(html)?.[1] ?? "";
   const description = /name="description" content="([^"]+)"/.exec(html)?.[1] ?? "";
   const url = absoluteUrl("/office");
-  const image = `${SITE_URL}/og/office.jpg`;
+  const image = `${SITE_URL}/og/office-hq4.jpg`;
   const head = `<link rel="canonical" href="${url}">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:type" content="website">
@@ -43,8 +43,10 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  // while the office takes no new orders, the page says what can be bought today: the guide, beside the offers
-  const lead = product("office").state === "paused" ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : undefined;
+  // the guide's card sits after the office's own price and first steps; while the office takes no new orders it moves
+  // up beside the offers and says what can be bought today
+  const paused = product("office").state === "paused";
+  const lead = paused ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : undefined;
   const page = dressDocument(html.replace("<!--head-->", () => head), {
     path: "/office",
     on: "office",
@@ -52,7 +54,7 @@ ${analytics}`;
     // the page kept room for a header lying over its first scene; the site's header stands above it instead
     css: `.hero{min-height:max(calc(100svh - 154px),640px);padding-top:36px}.hero::before{display:none}
 @media (max-width:900px){.hero{min-height:0;padding-top:26px}}`,
-    card: { key: "guide", place: "office", before: '<section class="prices', lead },
+    card: { key: "guide", place: "office", before: paused ? '<section class="prices' : '<section class="faq', lead },
   });
   return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8" },

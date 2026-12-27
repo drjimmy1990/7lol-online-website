@@ -2,8 +2,9 @@
  * What the site sells, in one place. The home page, the line above the header and the cards on the other pages
  * all read this file, so a product's state or link changes here and nowhere else.
  *
- * To open the office's orders again, or to send its button to another page (its Nzmly page, say), change
- * `state` and `bookHref` in its entry below.
+ * The office is on sale since 2026-12-27: its price and the button to its shop page are on /office#prices only (the
+ * page is made in the studio). To stop taking orders again, set its state to "paused" and give it a `bookLabel` and a
+ * `bookHref`; the page as it was then, with its booking form, is in git before this date.
  */
 export type ProductKey = "office" | "guide";
 
@@ -43,32 +44,30 @@ export interface Product {
   topicLead?: string;
 }
 
-/** The booking form: a short form on the office's own page that opens WhatsApp with the booking written. The night-shift
- * film's page has the same form at its own #book, for the links already out there. */
-export const BOOK_OFFICE_HREF = "/office#book";
+/** The office's price and the button that buys it, on its own page. */
+export const BUY_OFFICE_HREF = "/office#prices";
 
 export const PRODUCTS: Product[] = [
   {
     key: "office",
     name: "المكتب",
     ask: "عايز موظفين يشتغلوا مكانك؟",
-    title: "شركة موظفينها AI، <em>وناقصها المدير.</em>",
-    line: "لف جوّه المكتب، عيّن موظف، ادّيله شغل، واعملهم اجتماع.",
-    short: "شركة موظفينها AI، وناقصها المدير.",
+    title: "فريق موظفين AI على جهازك، <em>وإنت المدير.</em>",
+    line: "اكتب محتاج إيه بكلامك العادي، والمدير يوزّعه على الفريق، ويرجعلك بملفات جاهزة.",
+    short: "فريق موظفين AI على جهازك، وإنت المدير.",
     image: {
-      small: "/products/office-640.webp",
-      large: "/products/office-1280.webp",
+      small: "/products/office-hq4-640.webp",
+      large: "/products/office-hq4-1280.webp",
       smallWidth: 640,
       largeWidth: 1280,
       ratio: "16 / 10",
-      alt: "المكتب من فوق، والموظفين على مكاتبهم",
+      alt: "المكتب من جوه: خانة الطلب، وعمارة كل فريق فيها ليه دور",
     },
     href: "/office",
-    state: "paused",
+    state: "available",
     seeLabel: "ادخل المكتب",
-    bookLabel: "احجز مكتبك",
-    bookHref: BOOK_OFFICE_HREF,
-    promo: "المكتب: شركة موظفينها AI، وناقصها المدير",
+    extra: { label: "السعر والشراء", href: BUY_OFFICE_HREF },
+    promo: "المكتب: فريق موظفين AI على جهازك، وإنت المدير",
     promoGo: "ادخل شوفه",
     // the ten GitHub projects of the office film: the office is a program of its own, not those ten
     topics: ["ai-company-from-10-github-projects"],

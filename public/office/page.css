@@ -231,25 +231,6 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
 
-/* orders paused (2026-12-19): the open page is kept in qa/page-open-2026-12-19/ */
-.off{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 14px;min-height:54px;padding:8px 24px;border:2px dashed #7A6A45;border-radius:999px;text-decoration:none;font-size:17px;line-height:1.3;color:var(--mute)}
-.off:hover{border-color:var(--amber)}
-.off b,.hold b{color:var(--amber)}
-.hold{margin-top:16px;font-size:21px;color:#D0D5CF}
-/* no prices while the orders are paused (the owner, 2026-12-25): two columns, not three */
-@media(min-width:901px){.shut .offer{grid-template-columns:1fr 230px}}
-.shut .offer>:not(.off){opacity:.62}
-.shut .offer h3,.shut .offer p,.shut .cost b,.shut .cost small{text-decoration:line-through;text-decoration-thickness:2px}
-.shut .cost,.shut .cost b,.shut .cost small{color:var(--mute)}
-.shut .cost b{display:inline-block;text-decoration-thickness:6px}
-.shut .offer .off{background:var(--bg2)}
-.pay{grid-template-columns:1.25fr 1fr}
-.sign{border:3px solid var(--amber);border-radius:26px;padding:clamp(26px,3.6vw,54px);display:grid;gap:16px;justify-items:start}
-.sign h2{font-size:clamp(34px,4.2vw,60px);color:var(--amber)}
-.sign p{font-size:20px;color:#E3E6DE;max-width:30em}
-.sign .go{margin-top:10px}
-@media(max-width:900px){.pay{grid-template-columns:1fr}.hold,.sign p{font-size:18px}}
-
 /* the office only (2026-12-26): the ten projects, the kit and the hand-install guide left this page. The office says it
    is its own program, with one door to the projects' topic; then what it does, in one column */
 .own{padding:clamp(60px,8vw,120px) var(--pad) 0;display:grid;grid-template-columns:1.2fr 1fr;gap:26px clamp(30px,6vw,100px);align-items:end}
@@ -263,28 +244,32 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 .pair.solo .one img{height:auto;object-fit:contain}
 .rows.one>div{grid-template-columns:190px 1fr}
 .rows.one p{max-width:44em}
-.reserve{display:flex;align-items:center;gap:14px 22px;flex-wrap:wrap;margin-top:34px}
-.reserve .go{text-decoration:none;color:#14161A}
-.reserve span{color:#D0D5CF;max-width:26em}
 .asks2{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
 .asks2 a{border:1.5px solid #59606A;border-radius:999px;padding:8px 16px;font-size:16px;text-decoration:none;color:var(--ink)}
 .asks2 a:hover{border-color:var(--lime);color:var(--lime)}
-.sign .book{margin-top:4px}
 @media(max-width:900px){.own,.pair.solo{grid-template-columns:1fr}.own div p{font-size:18px}.rows.one>div{grid-template-columns:1fr;gap:4px}.asks2 a{font-size:15px;padding:7px 13px}}
 
-/* the booking form (2026-12-27): it moved here from the night-shift film's page, in the place of the struck-out payment
-   steps. The page before it is in qa/before-booking-form-2026-12-27/ */
-.pay{grid-template-columns:1fr 1fr;align-items:stretch}
-.sign{align-content:center}
-.bookf{display:grid;gap:6px;align-content:center;padding:clamp(24px,3vw,44px);border-radius:26px;background:var(--bg2);border:1px solid var(--line);scroll-margin-top:12px}
-.bookf h3{font-size:clamp(28px,3vw,44px)}
-.bookf>p{color:#D0D5CF}
-.bookf label{margin-top:12px;font-weight:700}
-.bookf small{font-weight:400;color:var(--mute);font-size:15px}
-.bookf input,.bookf textarea{width:100%;padding:12px 16px;border:1.5px solid #59606A;border-radius:12px;background:var(--bg);color:var(--ink);font:400 18px/1.6 Plex,Tahoma,sans-serif;resize:vertical}
-.bookf ::placeholder{color:var(--mute);opacity:1}
-.bookf input:focus,.bookf textarea:focus{outline:0;border-color:var(--lime)}
-.bookf .go{margin-top:16px;width:100%}
-.bookf .done{margin-top:8px}.bookf .done:empty{display:none}.bookf .done a{color:var(--lime);text-underline-offset:5px}
+/* on sale (2026-12-27, release 4.0.0): the new look's pictures, one price with a button to the shop, and how to start.
+   The page while orders were paused is in qa/before-on-sale-2026-12-27/ */
+.big-shot{margin:clamp(34px,4vw,60px) 0 0}
+.big-shot img{width:100%;height:auto;border-radius:clamp(14px,1.6vw,26px)}
+.big-shot figcaption{margin-top:14px;color:#D0D5CF;max-width:44em}
+.views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(40px,4.6vw,76px) clamp(24px,3vw,52px);margin-top:clamp(46px,5.4vw,88px)}
+.views img{width:100%;height:auto;aspect-ratio:1.36;object-fit:cover;object-position:50% 0;border-radius:18px}
+.views article:nth-child(n+3) img{aspect-ratio:1.55}
+.views h3{margin-top:18px}
+.views p{margin-top:6px;color:#D0D5CF;max-width:34em}
+.diff>.tiny{margin-top:28px}
+.prices .offer.main{border-bottom:0;padding-bottom:18px}
+.prices .cost s{color:var(--mute);text-decoration-thickness:2px}
+.prices .cost small{color:#D0D5CF}
+.need{margin-top:8px;font-size:19px}.need b{color:var(--amber)}
+.ways{margin-top:8px;color:#D0D5CF}.ways a,.pay .under a{color:var(--lime);text-underline-offset:5px;text-decoration:underline;cursor:pointer}
+.pay{grid-template-columns:1fr 1.15fr;align-items:center}
+.pay img{width:100%;height:auto;border-radius:22px}
+.start{list-style:none;padding:0;margin-top:26px;display:grid;gap:18px;counter-reset:n;font-size:19px;color:#D0D5CF}
+.start li{counter-increment:n;position:relative;padding-inline-start:56px;min-height:40px}
+.start li::before{content:counter(n);position:absolute;inset-inline-start:0;top:-2px;font:700 38px/1 Brico,sans-serif;color:var(--lime)}
+.start b{display:block;color:var(--ink);font-size:21px}
 .bar .go.ghost{background:var(--bg)}
-@media(max-width:900px){.pay{grid-template-columns:1fr}}
+@media(max-width:900px){.views{grid-template-columns:1fr;gap:38px}.pay{grid-template-columns:1fr}.need{font-size:17.5px}.offer .go{width:100%}.big-shot{margin-inline:-8px}}

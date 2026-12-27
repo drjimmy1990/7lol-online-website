@@ -25,7 +25,7 @@ export function GET() {
   const title = /<title>([^<]+)</.exec(html)?.[1] ?? "";
   const description = /name="description" content="([^"]+)"/.exec(html)?.[1] ?? "";
   const url = absoluteUrl("/office/manual");
-  const image = `${SITE_URL}/og/office.jpg`;
+  const image = `${SITE_URL}/og/office-hq4.jpg`;
   const head = `<link rel="canonical" href="${url}">
 <link rel="icon" href="/favicon.ico">
 <meta property="og:type" content="website">
