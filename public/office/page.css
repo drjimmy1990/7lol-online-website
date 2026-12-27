@@ -233,6 +233,14 @@ footer{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;paddin
 
 /* the office only (2026-12-26): the ten projects, the kit and the hand-install guide left this page. The office says it
    is its own program, with one door to the projects' topic; then what it does, in one column */
+/* the two doors under the headline: whoever writes «مكتب» comes for the office itself or for the ten GitHub projects */
+.doors{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin-top:20px}
+.doors b{flex-basis:100%;font-size:17px}
+.doors a{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:8px 24px;border-radius:999px;border:2px solid var(--lime);font-weight:700;font-size:18px;text-decoration:none;color:var(--ink)}
+.doors .d-office{background:var(--lime);color:#14161A}
+.doors a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.doors small{flex-basis:100%;font-size:14.5px;line-height:1.6;color:#C3C8C1}
+@media(max-width:900px){.doors a{flex:1 1 0;padding-inline:10px}}
 .own{padding:clamp(60px,8vw,120px) var(--pad) 0;display:grid;grid-template-columns:1.2fr 1fr;gap:26px clamp(30px,6vw,100px);align-items:end}
 .own div{display:grid;gap:14px}
 .own div p{font-size:20px;color:#D0D5CF;max-width:30em}
