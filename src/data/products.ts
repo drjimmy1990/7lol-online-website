@@ -42,6 +42,8 @@ export interface Product {
   topics?: string[];
   /** the headline of that card; may hold <em> */
   topicLead?: string;
+  /** topics (their slugs) that also get this product's card near their top, just before the section with that heading */
+  early?: Record<string, { before: string; lead: string }>;
 }
 
 /** The office's price and the button that buys it, on its own page. */
@@ -72,6 +74,13 @@ export const PRODUCTS: Product[] = [
     // the ten GitHub projects of the office film: the office is a program of its own, not those ten
     topics: ["ai-company-from-10-github-projects"],
     topicLead: "المكتب برنامج لوحده، <em>مش العشر مشاريع دي.</em>",
+    // the page of the film «فريق»: the most visited topic, and the office was only in the strip at its very end
+    early: {
+      "ai-agent-team-github-projects": {
+        before: "الإبداع",
+        lead: "مالكش في الأوامر والتركيب؟ <em>المكتب بيتثبّت بكام دوسة.</em>",
+      },
+    },
   },
   {
     key: "guide",
@@ -107,6 +116,12 @@ export const product = (key: ProductKey): Product => PRODUCTS.find((p) => p.key 
 
 /** The product whose card sits in the middle of a topic: the one that names the topic, the guide otherwise. */
 export const productForTopic = (slug: string): Product => PRODUCTS.find((p) => p.topics?.includes(slug)) ?? product("guide");
+
+/** The card near the top of a topic, for the few topics that have one. */
+export function earlyCard(slug: string): { key: ProductKey; before: string; lead: string } | null {
+  for (const p of PRODUCTS) if (p.early && Object.hasOwn(p.early, slug)) return { key: p.key, ...p.early[slug] };
+  return null;
+}
 
 /** Where a link came from, so the visitors count can tell which place on the site sent people: `/guide?from=line`. */
 export const from = (href: string, place: string): string => {

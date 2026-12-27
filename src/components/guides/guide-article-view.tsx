@@ -9,8 +9,8 @@ import { GuideDiagramCover } from "@/components/ui/guide-diagram-cover";
 import { displayCoverUrl } from "@/lib/cms/cover";
 import { ImageLightbox, MarkdownRenderer } from "@/components/guides/markdown-renderer";
 import { productCardHTML, productStripHTML } from "@/components/products/product-html";
-import { productForTopic } from "@/data/products";
-import { splitBody } from "@/lib/cms/split-body";
+import { earlyCard, productForTopic } from "@/data/products";
+import { splitBefore, splitBody } from "@/lib/cms/split-body";
 import {
   POST_CATEGORY_LABELS,
   POST_TRACK_LABELS,
@@ -93,6 +93,8 @@ export function GuideArticleView({
   // that explain its film's projects); both products close every topic
   const [bodyStart, bodyRest] = splitBody(body);
   const middle = productForTopic(article.slug);
+  const early = earlyCard(article.slug);
+  const [bodyTop, bodyNext] = early ? splitBefore(bodyStart, early.before) : ["", bodyStart];
 
   return (
     <section dir={dir} className="w-full bg-background py-12 text-foreground sm:py-16">
@@ -225,7 +227,13 @@ export function GuideArticleView({
             )}
 
             {/* Rich Bilingual Markdown Body */}
-            <MarkdownRenderer content={bodyStart} dir={dir} />
+            {early && (
+              <>
+                {bodyTop && <MarkdownRenderer content={bodyTop} dir={dir} />}
+                <div dir="rtl" dangerouslySetInnerHTML={{ __html: productCardHTML(early.key, "topic-top", early.lead) }} />
+              </>
+            )}
+            <MarkdownRenderer content={bodyNext} dir={dir} />
             {bodyRest && (
               <>
                 <div dir="rtl" dangerouslySetInnerHTML={{ __html: productCardHTML(middle.key, "topic", middle.topicLead) }} />

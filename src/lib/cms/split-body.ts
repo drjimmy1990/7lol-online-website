@@ -5,6 +5,21 @@
  */
 const MIN_LENGTH = 2400;
 
+/**
+ * Cuts a topic just before the `## ` section with this heading, outside a code block. When the heading is not there (it
+ * was renamed in the admin), the first half comes back empty, so a card between the halves sits above the text.
+ */
+export function splitBefore(markdown: string, heading: string): [string, string] {
+  let inCode = false;
+  let at = 0;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) inCode = !inCode;
+    else if (!inCode && /^## /.test(line) && line.slice(3).trim() === heading) return [markdown.slice(0, at).trimEnd(), markdown.slice(at)];
+    at += line.length + 1;
+  }
+  return ["", markdown];
+}
+
 export function splitBody(markdown: string): [string, string] {
   if (markdown.length < MIN_LENGTH) return [markdown, ""];
   const cuts: number[] = [];
