@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { LAYERS, MONO } from "@/components/home/stack-layers";
-import { ICONS } from "@/components/home/stack-icons";
+import { LAYERS, MONO } from "@/components/journey/stack-layers";
+import { ICONS } from "@/components/journey/stack-icons";
 
 /**
  * The tools from «العدّة» behind each project page, one entry per layer in LAYERS order,
@@ -131,7 +131,7 @@ export function toolsHTML(slug: string): string {
     .join("");
   return `<section class="w-sec w-tools" id="tools" aria-label="الأدوات">
   <div class="tl-copy">
-    <div class="tl-head rv"><span class="k">الأدوات، من العدّة</span><a href="/#act-stack">شوف العدّة كلها <span aria-hidden="true">←</span></a></div>
+    <div class="tl-head rv"><span class="k">الأدوات، من العدّة</span><a href="/work#act-stack">شوف العدّة كلها <span aria-hidden="true">←</span></a></div>
     <h2 class="rv">${n} ${toolsWord(n)} من العدّة، <em>في ${LAYER_COUNT[layers]}.</em></h2>
     <div class="tl-grid rv-list">${cards}</div>
     <div class="tl-count" aria-hidden="true"><b>0</b><span>/ ${n} ${toolsWord(n)} اتركّبت</span></div>

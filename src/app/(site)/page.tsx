@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
-import { HomeJourney } from "@/components/home/home-journey";
+import { HomePage } from "@/components/home/home-page";
 import { homeMarkup } from "@/components/home/home-markup";
-import { panelsHTML, workItems } from "@/components/home/work-panels";
-import { FEATURED_PROJECTS } from "@/data/projects";
 import { listPosts } from "@/lib/cms/repository";
 import { withFilmPages } from "@/lib/film-pages";
-import { LAB_SITE_MAP, pickLabCards, pickLatest } from "@/lib/lab";
+import { pickLatest } from "@/lib/lab";
 import { whatsappHref } from "@/lib/contact";
 import { buildPageMetadata } from "@/lib/seo/config";
 
@@ -20,19 +18,16 @@ export const metadata: Metadata = buildPageMetadata({
   absoluteTitle: true,
 });
 
-export default async function HomePage() {
+export default async function Page() {
   const posts = await listPosts();
   const now = new Date();
-  const html = homeMarkup({
-    whatsappHref: whatsappHref(),
-    year: now.getFullYear(),
-    latest: pickLatest(withFilmPages(posts), now.getTime()),
-    panels: panelsHTML(workItems(FEATURED_PROJECTS)),
-  });
   return (
-    <HomeJourney
-      html={html}
-      data={{ work: FEATURED_PROJECTS, lab: pickLabCards(posts), labSite: LAB_SITE_MAP }}
+    <HomePage
+      html={homeMarkup({
+        whatsappHref: whatsappHref(),
+        year: now.getFullYear(),
+        latest: pickLatest(withFilmPages(posts), now.getTime()),
+      })}
     />
   );
 }

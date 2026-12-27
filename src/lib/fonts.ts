@@ -6,7 +6,7 @@ import { Alexandria, Aref_Ruqaa, IBM_Plex_Mono, IBM_Plex_Sans_Arabic, Marhey, Pl
  *
  * `subsets` only decides what gets preloaded: every subset's file is still self-hosted and
  * served through unicode-range. Preloads: the Arabic files of the display, body, voice and
- * title faces, plus the Latin mono used by the homepage counter. Their Latin files load on
+ * title faces, plus the Latin mono used by the journey's counter. Their Latin files load on
  * demand, and so do the handwritten notes, which are decoration and can swap in late.
  */
 
@@ -25,9 +25,9 @@ export const fontBody = IBM_Plex_Sans_Arabic({
 });
 
 // the voice: the big colloquial lines ("الفوضى دي ليها حل", "ده مثال واحد", "عندك فوضى؟")
-// and the homepage section headings ("الأسامي مستخبية", "الشروحات.")
+// and the headings of the journey on «شغلنا» ("الأسامي مستخبية", "الشروحات.")
 export const fontVoice = Marhey({
-  // only the journey on the homepage speaks in this face, and it sits below the first section now: no preload
+  // only the journey on «شغلنا» speaks in this face, and it sits below the first section: no preload
   preload: false,
   variable: "--font-marhey",
   subsets: ["arabic"],

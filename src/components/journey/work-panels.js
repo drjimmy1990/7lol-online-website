@@ -1,4 +1,4 @@
-/* Project panels for the homepage work act. The server renders this markup so crawlers and
+/* Project panels for the journey's work act. The server renders this markup so crawlers and
  * no-JS readers get every project and its link; the script rebuilds the same markup on boot.
  */
 export const CATS = { systems: 'سيستمات على المقاس', sites: 'مواقع', ai: 'ذكاء اصطناعي', bots: 'أتمتة' };

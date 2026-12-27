@@ -3,9 +3,9 @@
 import { useEffect } from "react";
 import type { Project } from "@/data/projects";
 import type { LabCard, LAB_SITE_MAP } from "@/lib/lab";
-import { initMenu } from "../site-menu";
-import "./home.css";
-import "../site-menu.css";
+import { initMenu } from "../menu-sheet";
+import "./journey.css";
+import "../site-chrome.css";
 import "../products/products.css";
 
 export interface JourneyData {
@@ -15,13 +15,13 @@ export interface JourneyData {
 }
 
 /**
- * The homepage. The markup arrives as server-rendered HTML, so the first section (the products and the newest
- * topics) is on screen with no script at all. The journey under it is heavy (scroll library, canvases, the board,
- * three more fonts), so until the visitor comes near it its acts are not built (home.css) and its script is not
+ * «شغلنا». The markup arrives as server-rendered HTML, so the first section (every project one tap away) is on
+ * screen with no script at all. The journey under it is heavy (scroll library, canvases, the board, three more
+ * fonts), so until the visitor scrolls towards it its acts are not built (journey.css) and its script is not
  * loaded; a link into it starts it at once. Until then only the header's menu is wired. journey.js pins and
  * animates the journey's nodes: React never re-renders them.
  */
-export function HomeJourney({ html, data }: { html: string; data: JourneyData }) {
+export function JourneyPage({ html, data }: { html: string; data: JourneyData }) {
   useEffect(() => {
     let destroy: (() => void) | undefined;
     let cancelled = false;
@@ -51,12 +51,12 @@ export function HomeJourney({ html, data }: { html: string; data: JourneyData })
       );
     };
 
-    // «بنبني على المقاس», the journey's heading: the acts under it have no box until the journey starts
-    const door = document.getElementById("custom");
+    // the acts have no box until the journey starts, so the page is only its first section and the footer
+    const door = document.querySelector("#works li:last-child");
     const hash = decodeURIComponent(location.hash.slice(1));
     if (!door || !("IntersectionObserver" in window) || (hash && hash !== "top" && document.getElementById(hash))) start();
     else {
-      io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(), { rootMargin: "50% 0px" });
+      io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && start(), { rootMargin: "25% 0px" });
       io.observe(door);
       // a link into the journey starts it too: the browser jumps there, and the journey takes the place over
       on(document, "click", (e: MouseEvent) => {

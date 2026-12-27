@@ -5,24 +5,23 @@ import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandMark } from "@/components/layout/brand-mark";
-import { awayHref, HEADER_CTA, NAV_ITEMS } from "@/components/site-nav";
+import { HEADER_CTA, NAV_ITEMS } from "@/components/site-nav";
 import { promoLineHTML } from "@/components/products/product-html";
-import { initMenu } from "@/components/site-menu";
-import "@/components/site-menu.css";
+import { initMenu } from "@/components/menu-sheet";
+import "@/components/site-chrome.css";
 import "@/components/products/products.css";
 
 /**
- * Header for the regular pages (start, lab, legal). It mirrors the homepage header and uses the same items
- * (site-nav.ts) and the same menu on phones and tablets (site-menu.js). Above it sits the line that shows one
- * product. Links into the homepage, the about page, the office and the guide are plain anchors: those are other
- * root layouts or finished documents, so going there is a full page load anyway, and a Link would only prefetch
- * them for nothing.
+ * Header for the regular pages (start, lab, legal): the same markup, items (site-nav.ts), styles (site-chrome.css) and
+ * menu (menu-sheet.js) as siteHeaderHTML(). Above it sits the line that shows one product. The office, the guide and
+ * «شغلنا» are plain anchors: those are finished documents or another root layout, so going there is a full page load
+ * anyway, and a Link would only prefetch them for nothing.
  */
-const otherLayout = (href: string) => href.startsWith("/#") || ["/about", "/office", "/guide"].includes(href);
-const NAV = NAV_ITEMS.map((i) => ({ k: i.k, label: i.label, href: awayHref(i) }));
+const otherLayout = (href: string) => ["/office", "/guide", "/work"].includes(href);
+const NAV = NAV_ITEMS;
 
-function NavLink({ href, className, current, children }: { href: string; className?: string; current: boolean; children: React.ReactNode }) {
-  const props = { className, "aria-current": current ? ("page" as const) : undefined };
+function NavLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
+  const props = { "aria-current": current ? ("page" as const) : undefined };
   return otherLayout(href) ? (
     <a href={href} {...props}>
       {children}
@@ -65,7 +64,7 @@ export function SiteHeader() {
   return (
     <>
       <div dangerouslySetInnerHTML={{ __html: promoLineHTML(pathname) }} />
-      <header className="hdr solid site-hdr">
+      <header className="hdr solid">
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- "/" has its own root layout: a full page load, not a client navigation */}
         <a className="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
           <BrandMark />
@@ -79,6 +78,7 @@ export function SiteHeader() {
           ))}
         </nav>
         <div className="hdr-cta">
+          {/* a full page load on purpose: the visitors count reads ?from=header from the server's log, and a Link's move inside the site never reaches it */}
           <a className="pill" href={HEADER_CTA.href}>
             {HEADER_CTA.label}
           </a>
@@ -95,7 +95,7 @@ export function SiteHeader() {
               const current = isCurrent(item.href);
               return (
                 <li key={item.k} style={{ "--i": n } as CSSProperties}>
-                  <NavLink href={item.href} className={current ? "on" : undefined} current={current}>
+                  <NavLink href={item.href} current={current}>
                     <b>{String(n + 1).padStart(2, "0")}</b>
                     <span>{item.label}</span>
                     <i aria-hidden="true">←</i>

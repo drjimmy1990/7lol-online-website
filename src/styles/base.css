@@ -1,0 +1,14 @@
+/* The plain ground of the two pages that bring their own styles and no Tailwind: the home page and «شغلنا». */
+@import "./tokens.css";
+:root{
+  --fd:var(--font-alexandria),system-ui,sans-serif; --fb:var(--font-plex-arabic),system-ui,sans-serif; --fm:"IBM Plex Mono",var(--font-plex-arabic),ui-monospace,monospace; /* by name: see fonts.ts */ --fh:var(--font-aref-ruqaa),serif;
+  --fv:var(--font-marhey),var(--font-plex-arabic),sans-serif; --ft:var(--font-playpen),var(--font-plex-arabic),sans-serif;
+  --hdr:72px;
+}
+@media (max-width: 760px){:root{--hdr:62px}}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--text);scroll-padding-top:calc(var(--hdr) + 14px)}
+body{margin:0;font-family:var(--fb);font-size:18px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+@media (max-width: 760px){body{font-size:16px}}
+a{color:inherit;text-decoration:none}
+::selection{background:var(--lime);color:var(--bg)}

@@ -1,5 +1,5 @@
 /**
- * Featured projects shown on the homepage and at /work/[slug].
+ * Featured projects: the page «شغلنا» (/work) shows them all, the home page three of them, and /work/[slug] one each.
  *
  * The shape follows the planned `projects` table (see the redesign spec, §10),
  * so the admin screen can take over this list later without changing the pages.

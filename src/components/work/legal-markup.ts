@@ -1,5 +1,6 @@
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
+import { siteFooterHTML } from "../site-nav";
 import { headerHTML, nextHTML } from "./work-shell";
 
 /** legal-tech page markup, ported from the approved prototype (work-legal.html); rendered on the server. */
@@ -13,7 +14,7 @@ ${headerHTML("work")}
   <canvas id="field" aria-hidden="true"></canvas>
   ${codeMapHTML("legal-tech")}
   <div class="w-hero-ui">
-    <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
+    <a class="back" href="/work"><span aria-hidden="true">→</span> كل الشغل</a>
     <p class="eyebrow">سيستمات على المقاس · ذكاء اصطناعي — السعودية</p>
     <h1><span class="ln"><span>منصة قانونية</span></span> <span class="ln"><span><em>بتفهم الأنظمة.</em></span></span></h1>
     <p class="lede">منصة للمكاتب والمحامين والشركات والأفراد: القضايا والجلسات والمستندات والفواتير في مكان واحد. ومعاها مكتبة أنظمة سعودية متوصّلة ببعضها، ومساعد بيجاوب من النص نفسه.</p>
@@ -86,9 +87,6 @@ ${toolsHTML("legal-tech")}
 ${nextHTML("legal-tech", whatsappHref)}
 </main>
 
-<footer>
-  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="/#act-work">الشغل</a><a href="/lab">الشروحات</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
-</footer>
+${siteFooterHTML(year)}
 `;
 }

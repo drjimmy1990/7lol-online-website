@@ -1,174 +1,115 @@
 /**
- * Homepage markup. First «الجديد عندنا»: the products and the newest topics, plain HTML that needs no script.
- * Under it «بنبني على المقاس»: the scroll journey, ported from the approved prototype (scroll-journey-v2.html).
- * Rendered on the server as one HTML block: journey.js pins and animates the journey's nodes,
- * so React must not own them.
+ * The home page's markup: who we are in one line, then three doors (the office, the guide, a system of your own), the
+ * newest topics, three projects, and how to start. Plain HTML that needs no script, in the look of the office's page.
+ * The scroll journey that used to sit here is the page «شغلنا» (components/journey).
  */
 import { PRODUCTS, STATE_LABEL, type Product, from, mainAction, secondAction } from "@/data/products";
+import { FEATURED_PROJECTS, projectPath } from "@/data/projects";
 import type { LatestTopic } from "@/lib/lab";
-import { LAYERS, TOOL_COUNT } from "./stack-layers";
-import { siteHeaderHTML } from "../site-nav";
+import { siteFooterHTML, siteHeaderHTML } from "../site-nav";
 
-/** A product's card in the first section. The first one (the office) is the wide card with its picture behind the words. */
-function productHTML(p: Product, lead: boolean): string {
-  const i = p.image, main = mainAction(p, "home"), second = secondAction(p, "home");
-  const state = p.state === "available" ? "open" : p.state === "paused" ? "paused" : "book";
-  const img = `<img src="${i.large}" srcset="${i.small} ${i.smallWidth}w, ${i.large} ${i.largeWidth}w" sizes="${lead ? "(max-width: 900px) 94vw, 58vw" : "(max-width: 900px) 94vw, 40vw"}" alt="${i.alt}" ${lead ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
-  return `<article class="new-prod ${lead ? "lead" : "side"}">
-      ${lead ? img : `<a class="pic" href="${from(p.href, "home")}" tabindex="-1" aria-hidden="true">${img}</a>`}
-      <div class="body">
-        <div class="kind"><b>${p.name}</b><span class="pz-state ${state}">${STATE_LABEL[p.state]}</span></div>
-        <h3>${p.title}</h3>
-        <p>${p.line}</p>
-        <div class="pz-acts"><a class="pz-go" href="${main.href}">${main.label}</a>${second ? `<a class="${lead ? "pz-go ghost" : "pz-more"}" href="${second.href}">${second.label}</a>` : ""}</div>
+/** The projects on the home page, in this order: real clients, each with a page of its own. */
+const HOME_PROJECTS = ["salon-os", "legal-tech", "ai-shop"];
+
+interface Door {
+  key: string;
+  ask: string;
+  name: string;
+  line: string;
+  state?: string;
+  pic: string;
+  main: { label: string; href: string };
+  second?: { label: string; href: string } | null;
+}
+
+const doorHTML = (d: Door) => `<article class="door ${d.key}">
+      ${d.pic}
+      <div class="b">
+        <span class="ask-line">${d.ask}</span>
+        <h2>${d.name}</h2>
+        <p>${d.line}</p>
+        ${d.state ?? ""}
+        <div class="pz-acts"><a class="pz-go sm" href="${d.main.href}">${d.main.label}</a>${d.second ? `<a class="pz-more" href="${d.second.href}">${d.second.label}</a>` : ""}</div>
       </div>
     </article>`;
+
+function productDoor(p: Product, n: number): Door {
+  const i = p.image;
+  const state = p.state === "available" ? "open" : p.state === "paused" ? "paused" : "book";
+  return {
+    key: p.key,
+    ask: p.ask,
+    name: p.name,
+    line: p.short,
+    state: `<span class="pz-state ${state}">${STATE_LABEL[p.state]}</span>`,
+    // on a phone the picture is a narrow strip cut from the middle of a wide one, so it is asked for by its height
+    pic: `<a class="pic" href="${from(p.href, "home")}" tabindex="-1" aria-hidden="true"><img src="${i.large}" srcset="${i.small} ${i.smallWidth}w, ${i.large} ${i.largeWidth}w" sizes="(max-width: 900px) 420px, 31vw" alt="${i.alt}" width="1280" height="720" ${n === 0 ? 'fetchpriority="high"' : ""} decoding="async"></a>`,
+    main: mainAction(p, "home"),
+    second: secondAction(p, "home"),
+  };
 }
+
+/** The third door has no picture of its own: a few of the messages a system sorts out, drawn in CSS. */
+const CUSTOM_DOOR: Door = {
+  key: "custom",
+  ask: "عايز سيستم لشغلك إنت؟",
+  name: "على المقاس",
+  line: "سيستمات ومواقع وأتمتة تتبني على طريقة شغلك.",
+  pic: `<div class="pic chaos" aria-hidden="true"><span>فيه معاد بكرة؟</span><span>مكالمة فايتة ×3</span><span>الأوردر فين؟</span><span>الشيت الأخير.xlsx</span><i>السيستم بيرتّبها</i></div>`,
+  main: { label: "ابدأ مشروعك", href: from("/start", "home") },
+  second: { label: "شوف شغلنا", href: from("/work", "home") },
+};
 
 /** An address inside an attribute: its `&` written as HTML wants it. */
 const attr = (url: string) => url.replace(/&/g, "&amp;");
 
-const topicHTML = (t: LatestTopic) => `<a class="new-topic" href="${t.href}">
+const topicHTML = (t: LatestTopic) => `<a class="topic" href="${t.href}">
       <img src="${attr(t.image)}"${t.imageSmall !== t.image ? ` srcset="${attr(t.imageSmall)} 320w, ${attr(t.image)} 640w" sizes="(max-width: 900px) 118px, 30vw"` : ""} alt="" width="1200" height="630" loading="lazy" decoding="async">
       <div class="tb"><div class="meta">${t.fresh ? '<span class="fresh">جديد</span>' : ""}<span>${t.date}</span><span class="tag">${t.label}</span></div>
-      <h4>${t.title}</h4><div class="meta">${t.readTime}</div></div>
+      <h3>${t.title}</h3><div class="meta">${t.readTime}</div></div>
     </a>`;
 
-/** «الجديد عندنا»: what the site sells, then the newest topics. */
-function newHTML(latest: LatestTopic[]): string {
-  return `<section class="new pz" id="top" aria-label="الجديد عندنا">
-  <svg class="new-deco" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="150" fill="none" stroke="var(--mauve)" stroke-width="44"/><circle cx="52" cy="352" r="14" fill="var(--mauve)"/></svg>
-  <h1 class="new-eyebrow">حلول أونلاين: مكتب AI، ودليل أدوات مجانية، وسيستمات على المقاس</h1>
-  <h2 class="new-title">الجديد <em>عندنا</em><i></i></h2>
-  <p class="new-sub">المكتب، والدليل، وآخر المواضيع اللي نزلت.</p>
-  <div class="new-products">
-    ${PRODUCTS.map((p, n) => productHTML(p, n === 0)).join("\n    ")}
+const projectHTML = (slug: string) => {
+  const p = FEATURED_PROJECTS.find((x) => x.slug === slug);
+  return p ? `<a class="wk" href="${projectPath(p.slug)}"><span class="sec">${p.sector}</span><h3>${p.title}</h3><p>${p.problem}</p><span class="pz-more">شوف المشروع</span></a>` : "";
+};
+
+export function homeMarkup({ whatsappHref, year, latest }: { whatsappHref: string | null; year: number; latest: LatestTopic[] }): string {
+  return `${siteHeaderHTML()}
+
+<main class="home pz">
+<section class="hero-top wrap" aria-label="حلول أونلاين">
+  <h1>الفوضى دي ليها <em>حل.</em></h1>
+  <p class="lede">إحنا حلول أونلاين. بنعمل موظفين AI، وسيستمات ومواقع على مقاس شغلك، وبنشرح كل ده بالعربي ومجانًا.</p>
+  <div class="doors">
+    ${[...PRODUCTS.map(productDoor), CUSTOM_DOOR].map(doorHTML).join("\n    ")}
   </div>
-  ${latest.length ? `<div class="new-latest">
-    <div class="new-latest-head"><h3>آخر المواضيع</h3><a class="pz-more" href="/lab">كل الشروحات <span aria-hidden="true">←</span></a></div>
-    <div class="new-topics">
+</section>
+${latest.length ? `
+<section class="row wrap" aria-label="آخر الشروحات">
+  <div class="row-h"><h2>آخر الشروحات</h2><a class="pz-more" href="/lab">كل الشروحات <span aria-hidden="true">←</span></a></div>
+  <div class="topics">
     ${latest.map(topicHTML).join("\n    ")}
-    </div>
-  </div>` : ""}
-</section>
+  </div>
+</section>` : ""}
 
-<section class="custom" id="custom" aria-label="بنبني على المقاس">
-  <span class="new-eyebrow">شغل على المقاس</span>
-  <h2>بنبني على <em>المقاس</em></h2>
-  <p>سيستمات ومواقع وأتمتة لشغلك إنت. انزل وشوف الرحلة: من الفوضى للحل، وشغلنا، والعدّة.</p>
-</section>`;
-}
-
-/** «العدّة» as plain text: the board is drawn by script and hidden from screen readers, so this list carries it. */
-const stackList = () =>
-  LAYERS.map((L) => `<li>${L.ar}، ${L.title}: ${L.use} الأدوات: ${L.tools.map((t) => t[0]).join("، ")}.</li>`).join("");
-
-/** `panels` is the work act's project markup (work-panels.js), so crawlers read every project. */
-export function homeMarkup({ whatsappHref, year, panels, latest }: { whatsappHref: string | null; year: number; panels: string; latest: LatestTopic[] }): string {
-  return `
-<div class="progress"><i id="prog"></i></div>
-
-${siteHeaderHTML("home")}
-
-${newHTML(latest)}
-
-<noscript><style>.journey :is(.act-chaos,.act-work,.act-stack,.act-lab,.act-start){display:block!important}</style></noscript>
-<div class="chapter" aria-hidden="true"><b id="chN">01</b><span id="chT">الفوضى</span></div>
-
-<!-- ACT 1 -->
-<section class="act-chaos" id="act-chaos" aria-label="الفوضى دي ليها حل">
-  <div class="stage" id="stage">
-    <div class="pile" id="pile"></div>
-    <svg class="wires" id="wires" aria-hidden="true"></svg>
-    <div class="node" id="nodeSrc"><i class="dot"></i><b>سيستم حلول</b><small>بيستلم من كل مكان · شغال ٢٤ ساعة</small><div class="chips"><span>واتساب</span><span>ماسنجر</span><span>مكالمات</span><span>تحويلات</span></div></div>
-    <div class="node" id="nodeOut"><b>لوحة التشغيل</b><small>المطبخ · الحسابات · التقارير</small><div class="chips"><span>لحظي</span><span>من الموبايل</span></div></div>
-    <div class="scrim" id="scrim"></div>
-    <div class="hero" id="hero">
-      <p class="eyebrow">حلول أونلاين — سيستمات على المقاس · مواقع وتطبيقات · ذكاء اصطناعي وأتمتة</p>
-      <h2><span>الفوضى دي</span> <span>ليها <em>حل.</em></span></h2>
-      <p class="lede">الرسايل والحجوزات والتحويلات والشيتات… بنبنيلك السيستم اللي يرتّبهم ويخلّص الشغل لوحده، وإنت تتابع الأرقام من موبايلك.</p>
-    </div>
-    <div class="counter" id="counter"><b id="cnt">0000</b><span id="cntL">رسالة مستنية رد</span></div>
-    <div class="cue" id="cue"><span>اسحب لتحت — وشوفها بتترتب</span><i></i></div>
-    <p class="cap" id="cap1">رسالة، مكالمة، تحويل، شيت… <em>كل حاجة بتروح مكانها</em> — ومن غير ما حد يلمس موبايل.</p>
-    <p class="cap" id="cap2">رسالة واتساب <span class="arr">←</span> السيستم فهمها <span class="arr">←</span> أوردر متسجّل <span class="arr">←</span> <em>المطبخ شايفه.</em></p>
-    <div class="finale" id="finale"><h2><span>ده مثال واحد.</span> <span>تعالى شوف <em>الباقي.</em></span></h2></div>
+<section class="row wrap" aria-label="شغلنا">
+  <div class="row-h"><h2>شغلنا</h2><a class="pz-more" href="${from("/work", "home-end")}">شوف الرحلة كاملة <span aria-hidden="true">←</span></a></div>
+  <div class="wks">
+    ${HOME_PROJECTS.map(projectHTML).join("\n    ")}
   </div>
 </section>
 
-<!-- ACT 2 -->
-<section class="act-work" id="act-work" aria-label="الشغل">
-  <canvas id="field" aria-hidden="true"></canvas>
-  <div class="work-cue" id="workCue" aria-hidden="true"><span class="k">02 — الشغل</span><b>كمّل نزول… <em>الشغل جاي.</em></b><i class="rail"><i></i></i></div>
-  <div class="work-ui">
-    <div class="codemap" id="codemap"><div class="cm-k"><i></i>خريطة الكود الحقيقي للمشروع ده</div><div class="cm-n"><div><b id="cmP">0</b><span>جزء في الكود</span></div><div><b id="cmF">0</b><span>ملف</span></div><div><b id="cmR">0</b><span>مسار تشغيل</span></div></div><p class="cm-l"><span><i class="c"></i>نقطة منوّرة = أجزاء بتشتغل سوا</span><span><i class="l"></i>خط = أجزاء بتكلّم بعض</span></p></div>
-    <div class="panels" id="panels">${panels}</div>
-    <div class="readout"><b id="readN">0</b><span id="readL"></span></div>
-    <ol class="ticks" id="ticks"></ol>
+<section class="end" aria-label="ابدأ مشروعك">
+  <div class="wrap">
+    <div>
+      <h2>عندك فوضى؟ ابعتهالنا.</h2>
+      <p>احكيلنا شغلك ماشي إزاي النهارده، وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
+    </div>
+    <div class="end-acts"><a class="on-lime" href="${from("/start", "home-end")}">ابدأ مشروعك</a>${whatsappHref ? `<a class="on-lime ghost" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ""}</div>
   </div>
 </section>
+</main>
 
-<!-- ACT 3 -->
-<section class="act-stack" id="act-stack" aria-label="العدّة">
-  <div class="st-stage">
-    <svg class="st-board" id="stBoard" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-hidden="true"></svg>
-    <div class="st-scrim" id="stScrim"></div>
-    <div class="st-intro" id="stIntro">
-      <div class="k">03 — العدّة</div>
-      <h2>دي العدّة اللي<br>بنشتغل <em>بيها.</em></h2>
-      <p>كل شريحة على البوردة دي أداة بنستخدمها فعلاً في مشاريع شغالة. انزل، والبوردة هتشتغل قدامك طبقة طبقة.</p>
-      <div class="go" aria-hidden="true">↓ انزل</div>
-    </div>
-    <div class="st-cap right" id="stCap" aria-hidden="true">
-      <div class="k"><span id="stCapN">01 / 06</span><i></i><span id="stCapEn">INFRA</span></div>
-      <b class="h" id="stCapAr"></b>
-      <p class="t" id="stCapT"></p>
-      <p class="u" id="stCapU"></p>
-      <ul id="stCapL"></ul>
-    </div>
-    <div class="st-hud" id="stHud" aria-hidden="true">
-      <div class="top"><span>طلب حجز ماشي جوه السيستم · <b id="stHudN">1/6</b></span><span class="steps" id="stHudS"></span></div>
-      <p class="msg" id="stHudM"></p>
-      <div class="tool" id="stHudT"></div>
-    </div>
-    <div class="st-meter" id="stMeter" aria-hidden="true"><span>أدوات شغالة</span><b id="stMeterN">0 / ${TOOL_COUNT}</b><span class="bar"><i id="stMeterB"></i></span></div>
-    <div class="st-outro" id="stOutro">
-      <div class="k">العدّة</div>
-      <p class="big">ست طبقات، وفريق واحد بيبنيها <em>من أولها لآخرها.</em></p>
-      <p class="sub"><b>${TOOL_COUNT}</b> أداة · وكلها من مشاريع حقيقية</p>
-    </div>
-    <ul class="sr-only">${stackList()}</ul>
-  </div>
-</section>
-
-<!-- ACT 4 -->
-<section class="act-lab" id="act-lab" aria-label="الشروحات">
-  <div class="lab-stage">
-    <div class="lab-head">
-      <div class="k">04 — الشروحات</div>
-      <h2>الشروحات.</h2>
-      <p>بنشرح اللي بنبنيه، بالعربي ومن شغل حقيقي: سيستمات، ومواقع، وذكاء اصطناعي. لأصحاب البيزنس وللمطورين.</p>
-      <div class="lab-nav"><div class="lab-count" aria-hidden="true"><b id="labI">01</b><i id="labBar"></i><span id="labT">05</span></div><a class="lab-all" href="/lab">كل المقالات <span aria-hidden="true">←</span></a></div>
-    </div>
-    <div class="lab-vp" id="labVp"><div class="lab-track" id="labTrack"></div></div>
-  </div>
-</section>
-
-<!-- ACT 5 -->
-<section class="act-start" id="act-start" aria-label="ابدأ">
-  <div class="arc-fallback"></div>
-  <canvas id="arc" aria-hidden="true"></canvas>
-  <div class="start-ui">
-    <div class="k">05 — ابدأ</div>
-    <h2><span>عندك فوضى؟</span> <span>ابعتهالنا<em>.</em></span></h2>
-    <p>احكيلنا شغلك ماشي إزاي النهارده — من أول رسالة العميل لحد ما الفلوس توصل. وإحنا نرسملك السيستم اللي يشيل الحمل ده عنك.</p>
-    <div class="btns"><a class="btn p" href="/start">ابدأ مشروعك <span class="ar">←</span></a>${whatsappHref ? `<a class="btn g" href="${whatsappHref}" target="_blank" rel="noopener">كلّمنا واتساب</a>` : ''}</div>
-  </div>
-</section>
-
-<footer>
-  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="/office">المكتب</a><a href="/guide">الدليل</a><a href="/lab">الشروحات</a><a href="#act-work" data-go="#act-work">شغلنا</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
-</footer>
-`;
+${siteFooterHTML(year)}`;
 }

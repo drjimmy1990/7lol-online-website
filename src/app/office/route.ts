@@ -47,7 +47,11 @@ ${analytics}`;
   const lead = product("office").state === "paused" ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : undefined;
   const page = dressDocument(html.replace("<!--head-->", () => head), {
     path: "/office",
-    headerOverHero: true,
+    on: "office",
+    label: "المكتب",
+    // the page kept room for a header lying over its first scene; the site's header stands above it instead
+    css: `.hero{min-height:max(calc(100svh - 154px),640px);padding-top:36px}.hero::before{display:none}
+@media (max-width:900px){.hero{min-height:0;padding-top:26px}}`,
     card: { key: "guide", place: "office", before: '<section class="prices', lead },
   });
   return new Response(page, {

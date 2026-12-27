@@ -8,13 +8,13 @@
 <!--head-->
 <meta name="theme-color" content="#14161A">
 <link rel="preload" href="/office/fonts/ibm-plex-ar-700.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/office/page.css?v=9c31b599">
+<link rel="stylesheet" href="/office/page.css?v=9f01aaaa">
 </head>
 <body>
 
 <header class="top">
   <a class="brand" href="/"><b dir="ltr">7lol</b><span>حلول أونلاين</span></a>
-  <nav aria-label="أقسام الصفحة"><a href="#does">بيعمل إيه</a><a href="#prices">تاخده إزاي</a><a href="/office/manual">المانوال</a><a href="/lab/ai-company-from-10-github-projects?from=office">شرح العشر مشاريع</a><a class="wa" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#does">بيعمل إيه</a><a href="#prices">تاخده إزاي</a><a href="/office/manual">المانوال</a><a class="whole" href="#book">احجز مكتبك</a></nav>
 </header>
 
 <main>
@@ -78,7 +78,7 @@
     <div><h3>نركّبهولك إحنا</h3><p>تقولنا شغلك إيه، ونجهّز الموظفين والتسليمات عليه، ونسلّمهولك شغال.</p></div>
     <a class="off" href="#pay"><b>متوقف حاليًا</b></a>
   </div>
-  <p class="reserve"><a class="go" href="/lab/night-shift-github-projects?from=office-book#book">احجز مكتبك</a><span>من غير ما تدفع حاجة. وأول ما نفتح البيع هنبلّغك على الواتساب.</span></p>
+  <p class="reserve"><a class="go" href="#book">احجز مكتبك</a><span>من غير ما تدفع حاجة. وأول ما نفتح البيع هنبلّغك على الواتساب.</span></p>
 </section>
 
 <section class="pay" id="pay">
@@ -86,16 +86,17 @@
     <h2>الطلبات الجديدة متوقفة حاليًا</h2>
     <p>لحد ما نركّب كل الطلبات اللي عندنا. وأول ما نخلّصهم، هنفتح تاني من هنا.</p>
     <p>احجز مكانك من غير ما تدفع حاجة. ولو حوّلت قبل كده، طلبك زي ما هو.</p>
-    <p class="book"><a class="go" href="/lab/night-shift-github-projects?from=office-book#book">احجز مكتبك</a> <a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></p>
+    <p class="book"><a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></p>
   </div>
-  <div class="how gone">
-    <h3><s>ادفع بـ InstaPay</s></h3>
-    <ol>
-      <li><s>امسح الكود من تطبيق InstaPay.</s></li>
-      <li><s>حوّل المبلغ، وخد صورة من التحويل.</s></li>
-      <li><s>ابعت الصورة على الواتساب، ونكمّل معاك على نفس المحادثة.</s></li>
-    </ol>
-  </div>
+  <form class="bookf" id="book">
+    <h3>احجز مكتبك</h3>
+    <p>من غير ما تدفع حاجة. وأول ما نفتح البيع هنبلّغك على الواتساب.</p>
+    <label for="bn">اسمك</label><input id="bn" name="name" type="text" autocomplete="name" maxlength="60" required>
+    <label for="bw">شغلك إيه؟ <small>لو تحب</small></label><input id="bw" name="work" type="text" maxlength="80" placeholder="محل، عيادة، صفحة بيع…">
+    <label for="bq">عايز المكتب يعملك إيه؟ <small>لو تحب</small></label><textarea id="bq" name="need" rows="2" maxlength="300"></textarea>
+    <button type="submit" class="go">ابعت الحجز على الواتساب</button>
+    <p class="done" id="bookd" role="status"></p>
+  </form>
 </section>
 
 <section class="faq">
@@ -114,15 +115,15 @@
 <section class="last">
   <canvas class="sq" aria-hidden="true"></canvas>
   <p class="big">الكرسي لسه فاضي.</p>
-  <div class="two"><a class="go" href="/lab/night-shift-github-projects?from=office-book#book">احجز مكتبك</a><a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة. شغلي هو: ">عندك سؤال؟ كلمنا</a></div>
+  <div class="two"><a class="go" href="#book">احجز مكتبك</a><a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة. شغلي هو: ">عندك سؤال؟ كلمنا</a></div>
 </section>
 
 </main>
 
 <footer><span>حلول أونلاين</span><span><a href="/office/licenses/Agent-Floor.txt">رخصة Agent Floor</a> · <a href="/office/licenses/three.txt">رخصة Three.js</a></span></footer>
 
-<div class="bar" id="bar"><a class="go" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></div>
+<div class="bar" id="bar"><a class="go" href="#book">احجز مكتبك</a><a class="go ghost" data-wa="أهلاً، شفت صفحة المكتب وعايز أسأل عن حاجة.">كلمنا على الواتس</a></div>
 
-<script src="/office/page.js?v=2a8a12ce" defer></script>
+<script src="/office/page.js?v=ff0b21aa" defer></script>
 </body>
 </html>

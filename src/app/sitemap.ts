@@ -13,6 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const staticRoutes: { path: string; priority: number; changeFrequency: Freq }[] = [
     { path: "/", priority: 1.0, changeFrequency: "weekly" },
+    { path: "/work", priority: 0.9, changeFrequency: "monthly" },
     ...PROJECT_PAGE_SLUGS.map((slug) => ({
       path: projectPath(slug),
       priority: 0.9,

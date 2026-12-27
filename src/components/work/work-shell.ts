@@ -2,7 +2,7 @@ import { FEATURED_PROJECTS, PROJECT_PAGE_SLUGS, projectPath } from "@/data/proje
 import { codeMapHTML } from "./code-map";
 import { toolsHTML } from "./project-tools";
 import { productStripHTML } from "../products/product-html";
-import { siteHeaderHTML } from "../site-nav";
+import { siteFooterHTML, siteHeaderHTML } from "../site-nav";
 
 /**
  * The frame every project page shares (header, hero, problem, the signature scene's shell, «بيعمل إيه»,
@@ -19,17 +19,10 @@ export const EYEBROW: Record<string, string> = {
   dropship: "سيستمات على المقاس — السعودية",
 };
 
-/** The site header; `on` marks the page the reader is on. */
+/** The site header over the page's first scene; `on` says whose page it is. */
 export function headerHTML(on: "work" | "about" = "work"): string {
   return `<div class="progress" aria-hidden="true"><i id="prog"></i></div>
-${siteHeaderHTML(on)}`;
-}
-
-export function footerHTML(year: number): string {
-  return `<footer>
-  <div>© ${year} حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.</div>
-  <nav><a href="/office">المكتب</a><a href="/guide">الدليل</a><a href="/lab">الشروحات</a><a href="/#act-work">شغلنا</a><a href="/about">عننا</a><a href="/start">ابدأ</a><a href="#call">كلّمنا</a><a href="/privacy">الخصوصية</a><a href="/terms">الشروط</a></nav>
-</footer>`;
+${siteHeaderHTML({ on: on === "work" ? "work" : undefined, line: `/${on}`, solid: false })}`;
 }
 
 /** The last section: the next project with a page (in list order, wrapping round), and the two ways to start. */
@@ -84,7 +77,7 @@ ${headerHTML()}
   <canvas id="field" aria-hidden="true"></canvas>
   ${codeMapHTML(page.slug)}
   <div class="w-hero-ui">
-    <a class="back" href="/#act-work"><span aria-hidden="true">→</span> كل الشغل</a>
+    <a class="back" href="/work"><span aria-hidden="true">→</span> كل الشغل</a>
     <p class="eyebrow">${EYEBROW[page.slug] ?? p.sector}${st}</p>
     <h1><span class="ln"><span>${page.h1[0]}</span></span> <span class="ln"><span><em>${page.h1[1]}</em></span></span></h1>
     <p class="lede">${page.lede}</p>
@@ -141,6 +134,6 @@ ${nextHTML(page.slug, whatsappHref)}
 <div class="pz-wrap">${productStripHTML("work")}</div>
 </main>
 
-${footerHTML(year)}
+${siteFooterHTML(year)}
 `;
 }

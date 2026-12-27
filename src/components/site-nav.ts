@@ -1,54 +1,59 @@
 /**
- * The header's links, shared by the homepage (jumps inside the page) and every other page (links back to it, or to the item's own page).
- * Wide screens show them in the header; phones and tablets get the same list in a menu sheet (site-menu.js).
+ * The frame every page shares: the header, its menu on phones and tablets, the row of a page's own links, and the
+ * footer. One list of links, written once, for the pages sent as one block (home, work, about), the finished documents
+ * (the office, the guide, the films' pages: products/dress-document.ts) and the pages React draws (layout/site-header.tsx
+ * and ui/footer.tsx read the same lists). Their styles are site-chrome.css, and menu-sheet.js opens the menu.
  */
-import { BOOK_OFFICE_HREF, from } from "@/data/products";
+import { from } from "@/data/products";
 import { BRAND_MARK_SVG } from "./layout/brand-mark";
 import { promoLineHTML } from "./products/product-html";
 
-export type NavWhere = "home" | "work" | "about";
-
-/** The header's items, also used by the regular pages' header (layout/site-header.tsx). `id` is the item's
- * section on the homepage, `page` its own page: from any other page an item goes to its page when it has one.
- * The office, the guide and the posts always open their own page, the homepage included; `sec` only marks the
- * item while its section is on screen. */
+/** The header's items. `k` is also what a page passes to say which item it belongs to. */
 export const NAV_ITEMS = [
-  { k: "office", label: "المكتب", page: "/office" },
-  { k: "guide", label: "الدليل", page: "/guide" },
-  { k: "lab", label: "الشروحات", page: "/lab", sec: "act-lab" },
-  { k: "work", label: "شغلنا", id: "act-work" },
-  { k: "start", label: "تواصل", id: "act-start" },
+  { k: "office", label: "المكتب", href: "/office" },
+  { k: "guide", label: "الدليل", href: "/guide" },
+  { k: "lab", label: "الشروحات", href: "/lab" },
+  { k: "work", label: "شغلنا", href: "/work" },
 ] as const;
-export type NavItem = (typeof NAV_ITEMS)[number];
-const ITEMS = NAV_ITEMS;
+export type NavKey = (typeof NAV_ITEMS)[number]["k"];
 
-/** Where an item goes from a page other than the homepage. */
-export const awayHref = (i: NavItem): string => ("page" in i ? i.page : `/#${i.id}`);
+/** The header's button on every page: a project of the visitor's own. The office's booking stays on the office's own
+ * card and page, since its new orders are paused. */
+export const HEADER_CTA = { label: "ابدأ مشروعك", href: from("/start", "header") } as const;
 
-/** The header's button on every page: the office's booking. */
-export const HEADER_CTA = { label: "احجز مكتبك", href: from(BOOK_OFFICE_HREF, "header") } as const;
+/** The footer's links. `#call` opens the call sheet, which the finished documents do not have. */
+export const FOOTER_ITEMS: readonly { label: string; href: string }[] = [
+  ...NAV_ITEMS.map(({ label, href }) => ({ label, href })),
+  { label: "عننا", href: "/about" },
+  { label: "ابدأ مشروعك", href: "/start" },
+  { label: "كلّمنا", href: "#call" },
+  { label: "الخصوصية", href: "/privacy" },
+  { label: "الشروط", href: "/terms" },
+];
+export const FOOTER_LINE = "حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.";
 
-function attrs(i: NavItem, where: NavWhere): string {
-  const home = where === "home";
-  const id = "id" in i ? i.id : null;
-  const href = home && id ? `#${id}` : awayHref(i);
-  const go = home && id ? ` data-go="#${id}" data-sec="${id}"` : home && "sec" in i ? ` data-sec="${i.sec}"` : "";
-  const cur = i.k === where ? ' class="on" aria-current="page"' : "";
-  return `href="${href}"${go}${cur}`;
+export interface HeaderOptions {
+  /** the item the page belongs to; the home and about pages have none */
+  on?: NavKey;
+  /** the page's path: the line above the header picks its product by it. Without it there is no line (the home page,
+   * where the products are the first thing on the page) */
+  line?: string;
+  /** false for a page whose first scene runs under the header, and whose script makes it solid later */
+  solid?: boolean;
 }
 
 /** The line above the header, the header itself (brand, the links on wide screens, the button, the menu button on
  * phones and tablets) and the menu sheet. */
-export function siteHeaderHTML(where: NavWhere): string {
-  const home = where === "home";
-  return `${promoLineHTML(home ? "/" : `/${where}`)}
-<header class="hdr${home ? " solid" : ""}">
-  <a class="brand" href="${home ? "#top" : "/"}"${home ? ' data-go="#top"' : ""} aria-label="حلول أونلاين — الرئيسية">
+export function siteHeaderHTML({ on, line, solid = true }: HeaderOptions = {}): string {
+  const cur = (k: NavKey) => (k === on ? ' aria-current="page"' : "");
+  return `${line ? promoLineHTML(line) : ""}
+<header class="hdr${solid ? " solid" : ""}">
+  <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
     ${BRAND_MARK_SVG}
     <span>حلول أونلاين</span>
   </a>
-  <nav class="nav" aria-label="الأقسام">
-    ${ITEMS.map((i) => `<a ${attrs(i, where)}>${i.label}</a>`).join("\n    ")}
+  <nav class="nav" aria-label="القائمة الرئيسية">
+    ${NAV_ITEMS.map((i) => `<a href="${i.href}"${cur(i.k)}>${i.label}</a>`).join("\n    ")}
   </nav>
   <div class="hdr-cta">
     <a class="pill" href="${HEADER_CTA.href}">${HEADER_CTA.label}</a>
@@ -58,9 +63,18 @@ export function siteHeaderHTML(where: NavWhere): string {
 <div class="mnav" id="mnav" inert data-lenis-prevent>
   <nav aria-label="القائمة">
     <ol>
-      ${ITEMS.map((i, n) => `<li style="--i:${n}"><a ${attrs(i, where)}><b>${String(n + 1).padStart(2, "0")}</b><span>${i.label}</span><i aria-hidden="true">←</i></a></li>`).join("\n      ")}
+      ${NAV_ITEMS.map((i, n) => `<li style="--i:${n}"><a href="${i.href}"${cur(i.k)}><b>${String(n + 1).padStart(2, "0")}</b><span>${i.label}</span><i aria-hidden="true">←</i></a></li>`).join("\n      ")}
     </ol>
   </nav>
-  <a class="pill mnav-cta" style="--i:${ITEMS.length}" href="${HEADER_CTA.href}">${HEADER_CTA.label} <span aria-hidden="true">←</span></a>
+  <a class="pill mnav-cta" style="--i:${NAV_ITEMS.length}" href="${HEADER_CTA.href}">${HEADER_CTA.label} <span aria-hidden="true">←</span></a>
 </div>`;
+}
+
+/** The footer. `tag` is "div" inside a finished document, which has a footer of its own for its sources and licences. */
+export function siteFooterHTML(year: number, { tag = "footer", call = true }: { tag?: "footer" | "div"; call?: boolean } = {}): string {
+  const items = FOOTER_ITEMS.filter((i) => call || i.href !== "#call");
+  return `<${tag} class="site-ftr">
+  <div>© ${year} ${FOOTER_LINE}</div>
+  <nav aria-label="روابط الموقع">${items.map((i) => `<a href="${i.href}">${i.label}</a>`).join("")}</nav>
+</${tag}>`;
 }

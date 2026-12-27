@@ -22,7 +22,7 @@ import hashlib
 import re
 import sys
 from collections import defaultdict
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 DEFAULT_LOG = "/www/wwwlogs/7lol.online.log"
 
@@ -59,7 +59,16 @@ def page_of(target: str):
     return path
 
 
+def day_marks(first, last):
+    """The days asked for, as a line of the log writes them ("[26/Dec/2026"), or None when one end is open. Looking for
+    them first skips the other days' lines without reading them: the log holds months, and a week is a small part."""
+    if not (first and last):
+        return None
+    return {(first + timedelta(days=n)).strftime("[%d/%b/%Y") for n in range((last - first).days + 1)}
+
+
 def read(paths, first, last):
+    marks = day_marks(first, last)
     pages = defaultdict(set)       # page -> devices
     phones = set()                 # devices on a phone or tablet
     from_fb = defaultdict(set)     # page -> devices that came to it from Facebook or Instagram
@@ -70,6 +79,10 @@ def read(paths, first, last):
         opener = gzip.open if path.endswith(".gz") else open
         with opener(path, "rt", encoding="utf-8", errors="replace") as log:
             for line in log:
+                if marks is not None:
+                    at = line.find("[")
+                    if line[at:at + 12] not in marks:
+                        continue
                 m = LINE.match(line)
                 if not m:
                     continue
@@ -138,11 +151,12 @@ def main():
         for target in targets:
             print(f"  {share(len(people & pages.get(target, set())), len(people)).strip():>6} also opened {target}")
 
-    went("/", "/office", "/guide", "/lab")
+    pages["any topic"] = set().union(*(d for p, d in pages.items() if p.startswith("/lab/")))
+    went("/", "/office", "/guide", "/lab", "any topic", "/work", "/start")
     went("/office", "/guide", "/")
     went("/guide", "/office")
-    # the site's own links to the products carry ?from=<place>: line (above the header), home, office (the card in
-    # the office page), topic and topic-end (in a topic), work, about, header (the header's button)
+    # the site's own links carry ?from=<place>: line (above the header), home (its three doors), home-end (lower on it),
+    # office (the card in the office page), topic and topic-end (in a topic), work, about, header (the header's button)
     if places:
         print("Sent by the site's own links (visitors, by the place the link sits in):")
         for (page, place), devices in sorted(places.items(), key=lambda kv: (kv[0][0], -len(kv[1]))):

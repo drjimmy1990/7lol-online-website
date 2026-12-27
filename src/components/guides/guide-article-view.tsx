@@ -260,7 +260,7 @@ export function GuideArticleView({
               </p>
               <div className="flex gap-2">
                 <a
-                  href={"/#act-work"}
+                  href={"/work"}
                   className="inline-flex h-9 flex-1 items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground transition-colors hover:bg-accent"
                 >
                   {locale === "ar" ? "شغلنا" : "Our work"}

@@ -1,0 +1,100 @@
+/* The frame every page of the site shares: the header, its menu on phones and tablets, the row of a page's own links
+ * under it, and the footer (site-nav.ts writes them; menu-sheet.js opens the menu).
+ *
+ * The site's pages import this file. The finished documents (the office, the guide, the films' pages) get the same
+ * file inside the page, with the site's colours written on these four boxes (dress-document.ts), because a document
+ * has names of its own for its colours. So every rule here starts with one of the four boxes, uses only the names in
+ * styles/tokens.css and --hdr, and sets what a document's own rules could change (margins, underlines, sizes). */
+.hdr,.mnav,.sub-nav,.site-ftr{box-sizing:border-box;font-family:var(--font-plex-arabic,Plex),PlexAr,Tahoma,sans-serif;font-size:16px;font-weight:400;line-height:1.7;letter-spacing:0;text-shadow:none;--side:clamp(16px,4.4vw,72px)}
+:where(.hdr,.mnav,.sub-nav,.site-ftr) :where(a,nav,ol,li){box-sizing:border-box;margin:0;color:inherit;text-decoration:none}
+/* the films' pages style every <nav> they have: these put the four boxes' own back */
+:is(.hdr,.mnav,.site-ftr) nav{font-weight:400;font-size:inherit;white-space:normal}
+.mnav nav{display:block}
+
+/* ---------- header ---------- */
+.hdr{position:sticky;top:0;z-index:1000;height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--side);color:var(--text);pointer-events:none;background:linear-gradient(rgba(20,22,26,.85),rgba(20,22,26,0));border-bottom:1px solid transparent;transition:background .35s,border-color .35s}
+.hdr.solid{background:rgba(20,22,26,.94);border-bottom-color:var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.hdr>*{pointer-events:auto}
+.hdr .brand{display:flex;align-items:center;gap:11px;font:inherit;font-weight:700;font-size:18.5px;line-height:1.2;white-space:nowrap}
+.hdr .brand span{display:inline;font-size:inherit;color:inherit}
+.hdr .brand svg{display:block;width:34px;height:34px;flex:none}
+.hdr .nav{display:flex;align-items:center;gap:4px;padding:0;font-size:15.5px;white-space:nowrap;color:var(--mute)}
+.hdr .nav a{padding:7px 15px;border-radius:99px;transition:color .2s,background .2s}
+.hdr .nav a:hover,.hdr .nav a[aria-current]{color:var(--text);background:rgba(242,244,236,.08)}
+.hdr .hdr-cta{display:flex;align-items:center;gap:10px}
+.hdr .pill{padding:9px 20px;border-radius:99px;background:var(--lime);color:#14161A;font-weight:700;font-size:15px;white-space:nowrap;transition:background .2s}
+.hdr .pill:hover{background:var(--lime2)}
+.hdr :is(a,button):focus-visible,.sub-nav a:focus-visible,.site-ftr a:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:99px}
+
+/* ---------- a page's own links, in one row under the header (the office, the guide, the films' pages) ---------- */
+.sub-nav{position:relative;display:flex;align-items:center;gap:0 24px;height:46px;padding:0 var(--side);background:var(--bg2);border-bottom:1px solid var(--line);color:var(--mute);font-size:15px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+.sub-nav::-webkit-scrollbar{display:none}
+.sub-nav b{flex:none;color:var(--text);font-weight:700}
+.sub-nav a{flex:none;display:flex;align-items:center;gap:6px;height:100%;transition:color .2s}
+.sub-nav a:hover{color:var(--text)}
+.sub-nav a.go-to{margin-inline-start:auto;color:var(--lime);font-weight:700}
+.sub-nav a.go-to b{color:inherit}
+/* on a computer the row stays with the header; on a phone it would take too much of the screen, so it scrolls away */
+@media (min-width: 901px){.sub-nav{position:sticky;top:var(--hdr);z-index:990}}
+
+/* ---------- footer ---------- */
+.site-ftr{display:flex;justify-content:space-between;gap:20px 40px;flex-wrap:wrap;padding:40px var(--side) 84px;border-top:1px solid var(--line);background:var(--bg);color:var(--mute);font-size:15px}
+.site-ftr nav{display:flex;gap:8px 22px;flex-wrap:wrap;padding:0}
+.site-ftr a:hover{color:var(--text)}
+
+/* ---------- phones and tablets ---------- */
+@media (max-width: 900px){.hdr .nav{display:none}}
+@media (max-width: 520px){
+  .hdr{gap:10px}
+  .hdr .brand{gap:9px;font-size:17px}
+  .hdr .brand svg{width:31px;height:31px}
+  .hdr .hdr-cta{gap:8px}
+  .hdr .pill{padding:8px 15px;font-size:14.5px}
+  .sub-nav{gap:0 18px;font-size:14.5px}
+}
+@media (max-width: 350px){.hdr .brand span{display:none}} /* no room for the name: the mark alone */
+
+/* ---------- the menu on phones and tablets ---------- */
+.mbtn{display:none}
+.mnav{display:none}
+@media (max-width: 900px){
+  .mbtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:44px;height:44px;flex:none;padding:0;border:1px solid var(--line2);border-radius:50%;background:rgba(20,22,26,.62);color:var(--text);cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .2s,background .2s}
+  /* a blur over scenes that move on every frame is the costliest thing a phone can be asked to paint,
+     and at this opacity it can't be seen */
+  html .hdr.solid{background:rgba(20,22,26,.98);-webkit-backdrop-filter:none;backdrop-filter:none}
+  html .hdr .mbtn{-webkit-backdrop-filter:none;backdrop-filter:none}
+  .mbtn:hover,.mbtn[aria-expanded="true"]{border-color:rgba(200,240,49,.6)}
+  .mbtn i{display:block;width:17px;height:1.6px;border-radius:2px;background:currentColor;transition:transform .4s cubic-bezier(.6,0,.2,1)}
+  .mbtn[aria-expanded="true"] i:first-child{transform:translateY(3.8px) rotate(45deg)}
+  .mbtn[aria-expanded="true"] i:last-child{transform:translateY(-3.8px) rotate(-45deg)}
+  .mbtn:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+
+  .mnav{position:fixed;inset:0;z-index:999;display:flex;flex-direction:column;overflow-y:auto;padding:calc(var(--hdr) + 20px) 22px calc(26px + env(safe-area-inset-bottom,0px));background:radial-gradient(ellipse 90% 60% at 80% 100%,rgba(200,240,49,.12),transparent 70%),var(--bg);opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s;overscroll-behavior:contain}
+  .mnav.is-open{opacity:1;visibility:visible;transition:opacity .3s}
+  .mnav nav{margin-top:auto}
+  .mnav ol{list-style:none;margin:0;padding:0}
+  .mnav li{border-top:1px solid var(--line)}
+  .mnav li:last-child{border-bottom:1px solid var(--line)}
+  .mnav li a{display:flex;align-items:baseline;gap:16px;padding:13px 2px;font-weight:700;font-size:clamp(28px,8.4vw,42px);line-height:1.3;color:var(--text);opacity:0;transform:translateY(16px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),color .2s}
+  .mnav.is-open li a{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 60ms)}
+  .mnav li a b{font-weight:700;font-size:14px;color:var(--lime);min-width:22px}
+  .mnav li a i{margin-inline-start:auto;font-style:normal;font-weight:400;font-size:22px;color:var(--dim);transition:color .2s,transform .3s}
+  .mnav li a:hover i,.mnav li a:focus-visible i{color:var(--lime);transform:translateX(-4px)}
+  .mnav li a[aria-current]{color:var(--lime2)}
+  .mnav li a:focus-visible{outline:none;color:var(--lime2)}
+  .mnav .mnav-cta{display:block;margin-top:24px;padding:16px 20px;border-radius:99px;background:var(--lime);color:#14161A;font-weight:700;text-align:center;font-size:16px;line-height:1.6;opacity:0;transform:translateY(16px);transition:opacity .35s,transform .5s cubic-bezier(.2,.7,.2,1),background .2s}
+  .mnav .mnav-cta:hover{background:var(--lime2)}
+  .mnav.is-open .mnav-cta{opacity:1;transform:none;transition-delay:calc(var(--i) * 45ms + 60ms)}
+  html.menu-open{overflow:hidden}
+  html.menu-open .hdr{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  html.menu-open .ask{visibility:hidden}
+}
+@media (max-width: 900px) and (max-height: 560px){
+  .mnav{padding-top:calc(var(--hdr) + 6px);padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  .mnav li a{padding-block:6px;font-size:22px}
+  .mnav .mnav-cta{margin-top:12px;padding-block:11px}
+  html.menu-open .hdr{background:var(--bg)}
+}
+@media (prefers-reduced-motion: reduce){
+  .mnav,.mnav li a,.mnav .mnav-cta,.mbtn i{transition:none!important}
+}

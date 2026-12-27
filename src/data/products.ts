@@ -14,6 +14,8 @@ export interface Product {
   key: ProductKey;
   /** its short name, as the menu says it */
   name: string;
+  /** what the visitor wants when this is the product for them: the first line of its door on the home page */
+  ask: string;
   /** the headline on its card; may hold <em> */
   title: string;
   /** one line under the headline */
@@ -41,13 +43,15 @@ export interface Product {
   topicLead?: string;
 }
 
-/** The booking form: a short form on the night-shift film's page that opens WhatsApp with the booking written. */
-export const BOOK_OFFICE_HREF = "/lab/night-shift-github-projects#book";
+/** The booking form: a short form on the office's own page that opens WhatsApp with the booking written. The night-shift
+ * film's page has the same form at its own #book, for the links already out there. */
+export const BOOK_OFFICE_HREF = "/office#book";
 
 export const PRODUCTS: Product[] = [
   {
     key: "office",
     name: "المكتب",
+    ask: "عايز موظفين يشتغلوا مكانك؟",
     title: "شركة موظفينها AI، <em>وناقصها المدير.</em>",
     line: "لف جوّه المكتب، عيّن موظف، ادّيله شغل، واعملهم اجتماع.",
     short: "شركة موظفينها AI، وناقصها المدير.",
@@ -73,6 +77,7 @@ export const PRODUCTS: Product[] = [
   {
     key: "guide",
     name: "الدليل",
+    ask: "عايز أدوات مجانية بدل المدفوع؟",
     title: "406 أداة مجانية في دليل واحد",
     line: "15 فرع، و60 أداة مشروحين خطوة خطوة.",
     short: "406 أداة مجانية، و60 منهم مشروحين خطوة خطوة.",
@@ -86,7 +91,7 @@ export const PRODUCTS: Product[] = [
     },
     href: "/guide",
     state: "available",
-    seeLabel: "شوف الدليل من جوه",
+    seeLabel: "شوف الدليل",
     extra: { label: "10 أدوات مجانًا", href: "/tree" },
     promo: "الدليل الكامل: 406 أداة مجانية",
     promoGo: "شوفه من جوه",

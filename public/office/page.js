@@ -23,7 +23,20 @@
     size(); addEventListener("resize", size);
     if (!calm) new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; requestAnimationFrame(loop); } on = v; }).observe(c);
   });
-  new IntersectionObserver(function (e) { $("bar").classList.toggle("on", !e[0].isIntersecting); }).observe($("office"));
+  /* the phone's fixed buttons: away while the office itself or the booking form is on screen */
+  var inView = {}, watch = new IntersectionObserver(function (es) { es.forEach(function (e) { inView[e.target.id] = e.isIntersecting; }); $("bar").classList.toggle("on", !inView.office && !inView.book); });
+  watch.observe($("office")); watch.observe($("book"));
+
+  /* the booking: the form becomes a ready WhatsApp message to us. Nothing is saved on the site, and the visitor presses send. (The night-shift film's page has the same form.) */
+  var bf = $("book"), bd = $("bookd");
+  bf.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var v = function (n) { return bf.elements[n].value.replace(/\s+/g, " ").trim(); };
+    if (!v("name")) { bf.elements.name.value = ""; bf.reportValidity(); return; }
+    var t = ["حجز مكتب الـ AI", "الاسم: " + v("name")]; if (v("work")) t.push("الشغل: " + v("work")); if (v("need")) t.push("عايزه يعمل: " + v("need")); t.push("بلّغوني أول ما البيع يفتح.");
+    var a = document.createElement("a"); a.href = WA + "?text=" + encodeURIComponent(t.join("\n")); a.target = "_blank"; a.rel = "noopener"; a.textContent = "افتحه من هنا";
+    bd.textContent = "الواتساب بيفتح والرسالة مكتوبة فيه. دوس إرسال عشان حجزك يوصلنا. لو مفتحش: "; bd.appendChild(a); a.click();
+  });
 
   /* ---------- the office ---------- */
   var D = { top: "الإدارة", mkt: "التسويق", des: "التصميم", ops: "التشغيل" }, HUE = { top: 80, mkt: 18, des: 265, ops: 200 };

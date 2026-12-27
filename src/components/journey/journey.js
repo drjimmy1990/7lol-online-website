@@ -1,7 +1,6 @@
-/* Homepage scroll journey («بنبني على المقاس»): chaos -> work -> stack -> lab -> start. It sits under the page's
- * first section, and home-journey.tsx loads this file only when the visitor gets near it.
- * Ported from the approved prototype (scroll-journey-v2.html). The markup comes from
- * home-markup.ts and is rendered on the server; this file only animates it.
+/* The scroll journey of «شغلنا» (/work): chaos -> work -> stack -> lab -> start. It sits under the page's first
+ * section, and journey-page.tsx loads this file. Ported from the approved prototype (scroll-journey-v2.html).
+ * The markup comes from journey-markup.ts and is rendered on the server; this file only animates it.
  * initJourney() returns a teardown that kills every trigger, loop, listener and GL context.
  */
 import gsap from 'gsap';
@@ -20,7 +19,7 @@ gsap.registerPlugin(ScrollTrigger);
 const cssFamily = (v, fallback) => (getComputedStyle(document.documentElement).getPropertyValue(v).trim() || fallback);
 
 export function initJourney(data) {
-// from here on every act is laid out, on screen or not: the acts are measured below (home.css keeps them unbuilt until now)
+// from here on every act is laid out, on screen or not: the acts are measured below (journey.css keeps them unbuilt until now)
 document.querySelector('.journey')?.classList.add('live');
 let dead = false, ctx = null, arc = null, dealRaf = 0, rT = 0;
 const cleanups = [];
@@ -573,13 +572,10 @@ document.querySelectorAll('[data-go]').forEach(a => on(a, 'click', (e) => { cons
 cleanups.push(initMenu({ on, lenis }));
 
 const CH = [['01', 'الفوضى'], ['02', 'الشغل'], ['03', 'العدّة'], ['04', 'الشروحات'], ['05', 'ابدأ']];
-// the header marks the act on screen; the first act has no link of its own
-const SEC = [null, 'act-work', 'act-stack', 'act-lab', 'act-start'];
 let chap = -1;
 function setChapter(i) {
   if (i === chap) return; chap = i;
   $('#chN').textContent = CH[i][0]; $('#chT').textContent = CH[i][1];
-  document.querySelectorAll('[data-sec]').forEach(a => a.classList.toggle('on', a.dataset.sec === SEC[i]));
 }
 // the act is read from where the page is, not from which trigger fired last, so a fast jump names the right one
 const acts = [];

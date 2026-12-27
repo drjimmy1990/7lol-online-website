@@ -1,4 +1,4 @@
-/* حلول أونلاين — project page template (ported from the approved prototype). Same language as the homepage v2. */
+/* حلول أونلاين — project page template (ported from the approved prototype). Same language as the journey (../journey). */
 @import "../../styles/tokens.css";
 :root{
   --fd:var(--font-alexandria),system-ui,sans-serif; --fb:var(--font-plex-arabic),system-ui,sans-serif; --fm:"IBM Plex Mono",var(--font-plex-arabic),ui-monospace,monospace; /* by name: see fonts.ts */
@@ -14,19 +14,8 @@ a{color:inherit;text-decoration:none}
 ::selection{background:var(--ember);color:var(--ink)}
 .num{direction:ltr;unicode-bidi:isolate;font-family:var(--fm)}
 
-/* ---------- header (same as home) ---------- */
-.hdr{position:sticky;top:0;margin-bottom:calc(var(--hdr) * -1);height:var(--hdr);display:flex;align-items:center;justify-content:space-between;gap:24px;padding-inline:clamp(16px,3vw,44px);z-index:1000;pointer-events:none;background:linear-gradient(rgba(20,22,26,.85),rgba(20,22,26,0));border-bottom:1px solid transparent;transition:background .35s,border-color .35s}
-.hdr.solid{background:rgba(20,22,26,.9);border-bottom-color:var(--line);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.hdr>*{pointer-events:auto}
-.brand{display:flex;align-items:center;gap:12px;font-family:var(--fd);font-weight:800;font-size:17px}
-.brand svg{width:34px;height:34px;flex:none}
-.nav{display:flex;gap:4px;font-size:14.5px;color:var(--ash)}
-.nav a{padding:8px 14px;border-radius:99px;transition:color .2s,background .2s}
-.nav a:hover,.nav a.on{color:var(--bone);background:rgba(242,244,236,.06)}
-.hdr-cta{display:flex;align-items:center;gap:10px}
-.lang{font-family:var(--fm);font-size:12.5px;color:var(--ash);padding:8px 10px}
-.pill{font-family:var(--fd);font-weight:700;font-size:14px;padding:10px 18px;border-radius:99px;background:var(--lime);color:#14161A;white-space:nowrap;transition:background .2s}
-.pill:hover{background:var(--lime2)}
+/* the header and the footer: ../site-chrome.css. Here the first scene runs under the header */
+.hdr{margin-bottom:calc(var(--hdr) * -1)}
 .progress{position:fixed;top:0;inset-inline:0;height:2px;z-index:1001;pointer-events:none}
 .progress i{display:block;height:100%;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
 
@@ -128,7 +117,7 @@ a{color:inherit;text-decoration:none}
 .does-rail i{position:absolute;inset:0;background:var(--ember);transform-origin:right center;transform:scaleX(0)}
 .does-ghost{position:absolute;z-index:0;bottom:-.16em;right:-3vw;font-family:var(--ft);font-weight:700;font-size:clamp(110px,20vw,340px);line-height:1.2;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(242,244,236,.07);pointer-events:none}
 
-/* ---------- the project's tools, from «العدّة» on the homepage ---------- */
+/* ---------- the project's tools, from «العدّة» on «شغلنا» ---------- */
 .tl-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
 .tl-head a{font-size:14.5px;color:var(--ash);transition:color .2s}
 .tl-head a:hover{color:var(--bone)}
@@ -175,13 +164,9 @@ a{color:inherit;text-decoration:none}
 .btn.p:hover{background:var(--ember);transform:translateY(-2px)}
 .btn.g{border:1px solid rgba(242,244,236,.3);color:var(--bone)}
 .btn.g:hover{border-color:var(--bone)}
-footer{border-top:1px solid var(--line);padding:46px var(--pad) 70px;display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;font-size:14px;color:var(--ash)}
-footer nav{display:flex;gap:22px;flex-wrap:wrap}
-footer nav a:hover{color:var(--bone)}
 
 /* ---------- responsive ---------- */
 @media (max-width: 900px){
-  .nav,.lang{display:none}
   .w-hero-ui{width:auto}
   .w-next{grid-template-columns:1fr}
 }

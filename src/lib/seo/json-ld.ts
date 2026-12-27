@@ -87,7 +87,7 @@ export function buildGlobalJsonLd(locale: LocaleCode) {
   };
 }
 
-/** A project page: the work itself (no client, no dates) and the path back to the homepage. */
+/** A project page: the work itself (no client, no dates) and the path back to «شغلنا» and the home page. */
 export function buildProjectPageJsonLd(project: { path: string; title: string; description: string }) {
   const url = absoluteUrl(project.path);
   return {
@@ -105,6 +105,7 @@ export function buildProjectPageJsonLd(project: { path: string; title: string; d
       buildBreadcrumbJsonLd(
         [
           { name: "الرئيسية", path: "/" },
+          { name: "شغلنا", path: "/work" },
           { name: project.title, path: project.path },
         ],
         "ar",

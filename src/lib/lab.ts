@@ -2,7 +2,7 @@ import { displayCoverUrl } from "@/lib/cms/cover";
 import { POST_CATEGORY_LABELS, type CmsPost, type PostCategory } from "@/lib/cms/types";
 import { thumbUrl } from "@/lib/thumb";
 
-/** One lab card on the homepage. `cat` picks the small animated scene. */
+/** One lab card in the journey on «شغلنا». `cat` picks the small animated scene. */
 export interface LabCard {
   cat: "bots" | "systems" | "web" | "ai";
   label: string;

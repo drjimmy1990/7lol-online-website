@@ -1,5 +1,5 @@
 /* Scenes that stay on screen while the page scrolls past them, held by the browser (position: sticky)
- * and not by script. Shared by the homepage (journey.js) and the project pages (work-kit.js).
+ * and not by script. Shared by «شغلنا» (journey.js) and the project pages (work-kit.js).
  *
  * Two things a phone does made the scripted pins jump. It scrolls on its own thread, so a pin switched
  * on by script always lands a little late. And its address bar hides and shows mid-scroll, which changes

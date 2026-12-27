@@ -1,6 +1,7 @@
 import { FEATURED_PROJECTS, PROJECT_PAGE_SLUGS, projectPath } from "@/data/projects";
-import { LAYERS } from "@/components/home/stack-layers";
-import { EYEBROW, footerHTML, headerHTML } from "@/components/work/work-shell";
+import { LAYERS } from "@/components/journey/stack-layers";
+import { siteFooterHTML } from "@/components/site-nav";
+import { EYEBROW, headerHTML } from "@/components/work/work-shell";
 import { kitStripHTML } from "@/components/work/project-tools";
 import { productStripHTML } from "@/components/products/product-html";
 
@@ -92,7 +93,7 @@ ${headerHTML("about")}
   <div class="k rv">العدّة</div>
   <h2 class="rv">${tools} أداة في ست طبقات، <em>وباختار منها اللي المشروع محتاجه.</em></h2>
   ${kitStripHTML()}
-  <a class="fd-go rv" href="/#act-stack">شوف العدّة كلها <span aria-hidden="true">←</span></a>
+  <a class="fd-go rv" href="/work#act-stack">شوف العدّة كلها <span aria-hidden="true">←</span></a>
 </section>
 
 <!-- 6. talk -->
@@ -106,6 +107,6 @@ ${headerHTML("about")}
 <div class="pz-wrap">${productStripHTML("about")}</div>
 </main>
 
-${footerHTML(year)}
+${siteFooterHTML(year)}
 `;
 }
