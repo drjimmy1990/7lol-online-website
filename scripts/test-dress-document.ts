@@ -12,6 +12,7 @@ const docs: { file: string; path: string; on: NavKey; label?: string; row: strin
   { file: "src/app/office/office.html", path: "/office", on: "office", label: "المكتب", row: ["#does", "#pay", "/office/manual", "#prices"] },
   { file: "src/app/guide/guide.html", path: "/guide", on: "guide", label: "الدليل", row: ["/tree", "#inside", "#pay"] },
   { file: "src/app/tree/tree.html", path: "/tree", on: "guide", row: ["#top", "#pay", "#guide"] },
+  { file: "src/app/badel/badel.html", path: "/badel", on: "lab", row: ["#top", "#ten"] },
   { file: "src/app/lab/night-shift-github-projects/page.html", path: "/lab/night-shift-github-projects", on: "lab", row: ["#ten", "#sheet"] },
   { file: "src/app/lab/shoebox-company-github-projects/page.html", path: "/lab/shoebox-company-github-projects", on: "lab", row: [] },
   { file: "src/app/lab/mcp-12-weapons/page.html", path: "/lab/mcp-12-weapons", on: "lab", row: ["#weapons", "#rule"] },
