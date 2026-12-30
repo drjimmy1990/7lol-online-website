@@ -11,6 +11,7 @@ const count = (s: string, part: string) => s.split(part).length - 1;
 const docs: { file: string; path: string; on: NavKey; label?: string; row: string[] }[] = [
   { file: "src/app/office/office.html", path: "/office", on: "office", label: "المكتب", row: ["#does", "#pay", "/office/manual", "#prices"] },
   { file: "src/app/guide/guide.html", path: "/guide", on: "guide", label: "الدليل", row: ["/tree", "#inside", "#pay"] },
+  { file: "src/app/agents/agents.html", path: "/agents", on: "guide", label: "الموسوعة", row: ["#inside", "#free", "#which", "#pay"] },
   { file: "src/app/tree/tree.html", path: "/tree", on: "guide", row: ["#top", "#pay", "#guide"] },
   { file: "src/app/badel/badel.html", path: "/badel", on: "lab", row: ["#top", "#ten"] },
   { file: "src/app/lab/night-shift-github-projects/page.html", path: "/lab/night-shift-github-projects", on: "lab", row: ["#ten", "#sheet"] },

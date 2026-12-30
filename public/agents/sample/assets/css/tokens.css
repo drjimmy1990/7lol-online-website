@@ -1,0 +1,591 @@
+/* ==========================================================================
+   موسوعة أسلحة الـ AI (MCP + Skills + Agents) — Design Tokens & Local Fonts
+   Warm editorial identity matching «دليل الأوبن سورس» (7lol.online).
+   Zero external CDNs. Font paths are relative to assets/css/ -> ../fonts/
+   (Build script rewrites ../fonts/ to ${assetBase}/fonts/ for PDF builds.)
+   ========================================================================== */
+
+@font-face {
+  font-family: "Cairo";
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/cairo-arabic-900.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
+@font-face {
+  font-family: "Cairo";
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/cairo-latin-900.woff2") format("woff2");
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: "Plex";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-ar-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
+@font-face {
+  font-family: "Plex";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-ar-700.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF, U+200C-200F;
+}
+@font-face {
+  font-family: "Plex";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-latin-400.woff2") format("woff2");
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: "Plex";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-latin-700.woff2") format("woff2");
+  unicode-range: U+0000-024F, U+2000-206F;
+}
+@font-face {
+  font-family: "Brico";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/BricolageGrotesque-Bold.ttf") format("truetype");
+}
+@font-face {
+  font-family: "JB";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/JetBrainsMono-400.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JB";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("../fonts/JetBrainsMono-700.woff2") format("woff2");
+}
+
+:root {
+  /* Core warm editorial palette (Light default — zero AI-slop dark-neon!) */
+  --paper: #F5EFE4;
+  --paper-2: #EBE3D4;
+  --paper-3: #DFD5C3;
+  --tint: #EFE8D9;
+  --card: #FFFDF9;
+  --card-hover: #FFFFFF;
+  --band-ink: #111317;
+  --band-ink-2: #1A1E25;
+  --band-ink-3: #232832;
+  --surface-inv: #16181C;
+  --ink-inv: #F5EFE4;
+  --ink: #16181C;
+  --ink-2: #3A4049;
+  --mute: #5E5A51;
+  --border: #D4CBB9;
+  --border-subtle: rgba(22, 24, 28, 0.11);
+  --border-strong: #16181C;
+
+  /* Signature 7lol.online editorial accents */
+  --lime: #C8F031;
+  --lime-soft: #ECF9B8;
+  --lime-deep: #5A7209;
+  --sky: #5AA9E6;
+  --sky-soft: #DFEFFC;
+  --sky-fg: #145082;
+  --violet: #7C5CFF;
+  --violet-soft: #ECE7FF;
+  --violet-fg: #3B2299;
+  --coral: #FF6B4A;
+  --coral-soft: #FFE4DC;
+  --coral-fg: #9A2D15;
+
+  /* Spotlight («حزمة ضد الوحش») & MCP semantic tokens */
+  --beast-bg: #16181C;
+  --beast-fg: #C8F031;
+  --beast-border: rgba(200, 240, 49, 0.45);
+  --mcp-fg: #3B2299;
+  --mcp-bg: #EAE4FF;
+  --mcp-border: rgba(124, 92, 255, 0.35);
+  --skill-fg: #145082;
+  --skill-bg: #DFEFFC;
+  --skill-border: rgba(90, 169, 230, 0.45);
+  --agent-fg: #126B3D;
+  --agent-bg: #DDF3E6;
+  --agent-border: rgba(47, 179, 107, 0.38);
+
+  /* Code & Terminal surface (always crisp obsidian ink regardless of theme) */
+  --code-bg: #16181C;
+  --code-bar: #1F232A;
+  --code-fg: #F5EFE4;
+  --code-muted: #A9A396;
+  --code-key: #7CC3F7;
+  --code-str: #C8F031;
+  --code-num: #FFB86C;
+  --code-comment: #8D8A82;
+  --code-bool: #B9A3FF;
+
+  /* Level, auth & repo-health semantic tokens */
+  --green: #2FB36B;
+  --green-fg: #126B3D;
+  --green-bg: #DDF3E6;
+  --amber: #F2A516;
+  --amber-fg: #7D4E00;
+  --amber-bg: #FBEBC8;
+  --red: #E5533F;
+  --red-fg: #9E2313;
+  --red-bg: #F9DCD6;
+
+  /* License honesty classes */
+  --lic-osi-fg: #126B3D;
+  --lic-osi-bg: #DDF3E6;
+  --lic-dual-fg: #145082;
+  --lic-dual-bg: #DFEFFC;
+  --lic-cc-fg: #5A3A9E;
+  --lic-cc-bg: #ECE5FA;
+  --lic-fair-fg: #7D4E00;
+  --lic-fair-bg: #FBEBC8;
+  --lic-src-fg: #9E2313;
+  --lic-src-bg: #F9DCD6;
+  --lic-none-fg: #524E46;
+  --lic-none-bg: #E5DDD0;
+
+  /* Tier colors (S / A / B / Watch) */
+  --tier-s-bg: #16181C;
+  --tier-s-fg: #C8F031;
+  --tier-a-bg: #DDF3E6;
+  --tier-a-fg: #126B3D;
+  --tier-b-bg: #DFEFFC;
+  --tier-b-fg: #145082;
+  --tier-w-bg: #E5DDD0;
+  --tier-w-fg: #524E46;
+
+  /* 4-Client brand dots (restrained editorial tones) */
+  --client-claude: #D97742;
+  --client-cursor: #16181C;
+  --client-codex: #2FB36B;
+  --client-anti: #7C5CFF;
+
+  /* Elevation & radii */
+  --shadow-sm: 0 2px 10px rgba(22, 24, 28, 0.045);
+  --shadow-md: 0 14px 34px rgba(22, 24, 28, 0.09);
+  --shadow-lg: 0 28px 64px rgba(22, 24, 28, 0.16);
+  --shadow-pop: 4px 4px 0 var(--lime);
+  --shadow-pop-ink: 4px 4px 0 rgba(22, 24, 28, 0.22);
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 22px;
+  --r-pill: 999px;
+
+  /* Spacing scale & layout widths */
+  --container-max: 1260px;
+  --header-h: 68px;
+  --touch-min: 44px;
+
+  /* Typography */
+  --font-display: "Cairo", "Plex", sans-serif;
+  --font-body: "Plex", system-ui, -apple-system, sans-serif;
+  --font-latin: "Brico", "Plex", system-ui, sans-serif;
+  --font-mono: "JB", ui-monospace, SFMono-Regular, monospace;
+
+  /* Focus ring */
+  --focus-ring: #16181C;
+
+  /* Subtle paper grain texture (pure inline SVG, zero network) */
+  --grain-url: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .4  0 0 0 0 .36  0 0 0 0 .3  0 0 0 .14 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* Optional secondary dark mode (warm obsidian charcoal + lime, NEVER neon blue!) */
+[data-theme="dark"] {
+  --paper: #101215;
+  --paper-2: #191D23;
+  --paper-3: #242933;
+  --tint: #15181E;
+  --card: #1B1F26;
+  --card-hover: #222730;
+  --band-ink: #0B0D10;
+  --band-ink-2: #151920;
+  --band-ink-3: #1E232D;
+  --surface-inv: #F5EFE4;
+  --ink-inv: #16181C;
+  --ink: #F2ECE2;
+  --ink-2: #C8C3B9;
+  --mute: #A19B90;
+  --border: #2E3440;
+  --border-subtle: rgba(242, 236, 226, 0.12);
+  --border-strong: #C8F031;
+
+  --lime: #C8F031;
+  --lime-soft: rgba(200, 240, 49, 0.15);
+  --lime-deep: #C8F031;
+  --sky: #6BB6F0;
+  --sky-soft: rgba(90, 169, 230, 0.18);
+  --sky-fg: #9BD1FA;
+  --violet: #9B84FF;
+  --violet-soft: rgba(124, 92, 255, 0.2);
+  --violet-fg: #CFC2FF;
+  --coral: #FF8366;
+  --coral-soft: rgba(255, 107, 74, 0.2);
+  --coral-fg: #FFB19E;
+
+  --beast-bg: #C8F031;
+  --beast-fg: #14171A;
+  --beast-border: #C8F031;
+  --mcp-fg: #D1C4FF;
+  --mcp-bg: rgba(124, 92, 255, 0.22);
+  --mcp-border: rgba(155, 132, 255, 0.45);
+  --skill-fg: #9BD1FA;
+  --skill-bg: rgba(90, 169, 230, 0.2);
+  --skill-border: rgba(107, 182, 240, 0.45);
+  --agent-fg: #6CE3A0;
+  --agent-bg: rgba(47, 179, 107, 0.2);
+  --agent-border: rgba(66, 201, 125, 0.42);
+
+  --green: #42C97D;
+  --green-fg: #6CE3A0;
+  --green-bg: rgba(47, 179, 107, 0.2);
+  --amber: #F5B53B;
+  --amber-fg: #FFD16A;
+  --amber-bg: rgba(242, 165, 22, 0.2);
+  --red: #EE6E5B;
+  --red-fg: #FFA091;
+  --red-bg: rgba(229, 83, 63, 0.22);
+
+  --lic-osi-fg: #6CE3A0;
+  --lic-osi-bg: rgba(47, 179, 107, 0.2);
+  --lic-dual-fg: #87C7F7;
+  --lic-dual-bg: rgba(90, 169, 230, 0.2);
+  --lic-cc-fg: #C5AEF7;
+  --lic-cc-bg: rgba(154, 118, 226, 0.22);
+  --lic-fair-fg: #FFD16A;
+  --lic-fair-bg: rgba(242, 165, 22, 0.2);
+  --lic-src-fg: #FFA091;
+  --lic-src-bg: rgba(229, 83, 63, 0.22);
+  --lic-none-fg: #C8C3B9;
+  --lic-none-bg: #2B313B;
+
+  --tier-s-bg: #C8F031;
+  --tier-s-fg: #14171A;
+  --tier-a-bg: rgba(47, 179, 107, 0.22);
+  --tier-a-fg: #6CE3A0;
+  --tier-b-bg: rgba(90, 169, 230, 0.22);
+  --tier-b-fg: #87C7F7;
+  --tier-w-bg: #2B313B;
+  --tier-w-fg: #C8C3B9;
+
+  --client-cursor: #F5EFE4;
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 16px 38px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 28px 64px rgba(0, 0, 0, 0.6);
+  --shadow-pop: 4px 4px 0 rgba(200, 240, 49, 0.72);
+  --shadow-pop-ink: 4px 4px 0 rgba(0, 0, 0, 0.45);
+  --focus-ring: #C8F031;
+  --grain-url: none;
+}
+
+/* ==========================================================================
+   Strict LTR Isolation & Shared Semantic Inline Helpers
+   ========================================================================== */
+.lt {
+  font-family: var(--font-latin);
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-weight: 700;
+}
+code, pre, kbd, .mono, .path-pill {
+  font-family: var(--font-mono);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.code-inline {
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  font-weight: 700;
+  direction: ltr;
+  unicode-bidi: isolate;
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--border-subtle);
+  padding: 0.08em 0.38em;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+.path-pill {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--paper-2);
+  color: var(--ink);
+  border: 1px solid var(--border);
+  padding: 2px 8px;
+  border-radius: var(--r-xs);
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Signature solid Acid-Lime highlighter (14:1+ contrast in light & dark) */
+.mark {
+  display: inline-block;
+  background: var(--lime);
+  color: #16181C;
+  padding: 0.04em 0.24em 0.14em;
+  border-radius: 0.18em;
+  line-height: 1.08;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+[data-theme="dark"] .mark {
+  background: var(--lime);
+  color: #16181C;
+}
+
+/* Product badges: Anti-Beast, MCP, Skill, Agent */
+.beast-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  color: var(--beast-fg);
+  background: var(--beast-bg);
+  border: 1px solid var(--beast-border);
+  white-space: nowrap;
+}
+.ai-badge, .mcp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  color: var(--mcp-fg);
+  background: var(--mcp-bg);
+  border: 1px solid var(--mcp-border);
+  white-space: nowrap;
+}
+.skill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  color: var(--skill-fg);
+  background: var(--skill-bg);
+  border: 1px solid var(--skill-border);
+  white-space: nowrap;
+}
+.agent-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 9px;
+  border-radius: var(--r-pill);
+  color: var(--agent-fg);
+  background: var(--agent-bg);
+  border: 1px solid var(--agent-border);
+  white-space: nowrap;
+}
+
+/* Official & Shot pills */
+.official-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.71rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  color: var(--sky-fg);
+  background: var(--sky-soft);
+  white-space: nowrap;
+}
+.runner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  color: var(--ink-2);
+  background: var(--paper-2);
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+
+/* Level pills (dot + text, never color alone) */
+.lvl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1;
+  border-radius: var(--r-pill);
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.lvl::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex-shrink: 0;
+}
+.lvl.green, .lvl.beginner { color: var(--green-fg); background: var(--green-bg); }
+.lvl.yellow, .lvl.intermediate { color: var(--amber-fg); background: var(--amber-bg); }
+.lvl.red, .lvl.advanced { color: var(--red-fg); background: var(--red-bg); }
+
+/* Auth pills */
+.auth-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.auth-pill.free { color: var(--green-fg); background: var(--green-bg); }
+.auth-pill.api_key { color: var(--amber-fg); background: var(--amber-bg); }
+.auth-pill.oauth { color: var(--sky-fg); background: var(--sky-soft); }
+.auth-pill.local_auth { color: var(--violet-fg); background: var(--violet-soft); }
+
+/* Tier badges (S / A / B / Watch) */
+.tier {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-pill);
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: 0.72rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+}
+.tier.S { background: var(--tier-s-bg); color: var(--tier-s-fg); }
+.tier.A { background: var(--tier-a-bg); color: var(--tier-a-fg); }
+.tier.B { background: var(--tier-b-bg); color: var(--tier-b-fg); }
+.tier.Watch { background: var(--tier-w-bg); color: var(--tier-w-fg); }
+
+/* License honesty pills */
+.lic {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.lic.osi-oss { color: var(--lic-osi-fg); background: var(--lic-osi-bg); }
+.lic.dual-opencore { color: var(--lic-dual-fg); background: var(--lic-dual-bg); }
+.lic.cc-content { color: var(--lic-cc-fg); background: var(--lic-cc-bg); }
+.lic.fair-code { color: var(--lic-fair-fg); background: var(--lic-fair-bg); }
+.lic.source-available { color: var(--lic-src-fg); background: var(--lic-src-bg); }
+.lic.no-license, .lic.unknown { color: var(--lic-none-fg); background: var(--lic-none-bg); }
+
+/* Repo health pills */
+.health {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.health.active { color: var(--green-fg); background: var(--green-bg); }
+.health.slow { color: var(--amber-fg); background: var(--amber-bg); }
+.health.stale, .health.archived, .health.dead, .health.deprecated, .health.empty { color: var(--red-fg); background: var(--red-bg); }
+.health.moved { color: var(--lic-dual-fg); background: var(--lic-dual-bg); }
+
+/* Audience pill */
+.who {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  background: var(--paper-2);
+  border-radius: var(--r-pill);
+  padding: 4px 9px;
+  white-space: nowrap;
+}
+
+/* Client pill dots */
+.client-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.client-dot.claude-code { background: var(--client-claude); }
+.client-dot.cursor { background: var(--client-cursor); }
+.client-dot.codex { background: var(--client-codex); }
+.client-dot.antigravity { background: var(--client-anti); }
+
+/* Category accent map (subtle editorial tones — zero neon) */
+[data-cat="browser-automation"] { --cat-accent: #5AA9E6; }
+[data-cat="web-search-scraping"] { --cat-accent: #7C5CFF; }
+[data-cat="coding-git-docs"] { --cat-accent: #16181C; }
+[data-cat="databases-storage"] { --cat-accent: #2FB36B; }
+[data-cat="cloud-devops"] { --cat-accent: #3C7DC4; }
+[data-cat="design-media-creative"] { --cat-accent: #FF6B4A; }
+[data-cat="productivity-docs-knowledge"] { --cat-accent: #C99714; }
+[data-cat="communication-social"] { --cat-accent: #E0566A; }
+[data-cat="payments-commerce-crm"] { --cat-accent: #2C8A6D; }
+[data-cat="automation-ai-agents"] { --cat-accent: #6A4BE3; }
+[data-cat="security-testing-qa"] { --cat-accent: #C2412D; }
+[data-cat="data-analytics-finance"] { --cat-accent: #1F7A8C; }
+[data-cat="mcp-infrastructure-meta"] { --cat-accent: #5A7209; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -43,7 +43,12 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(dressDocument(html.replace("<!--head-->", () => head), { path: "/lab/mcp-12-weapons", on: "lab" }), {
+  return new Response(dressDocument(html.replace("<!--head-->", () => head), {
+    path: "/lab/mcp-12-weapons",
+    on: "lab",
+    // after the free twelve: the encyclopedia they are the first page of
+    card: { key: "encyclopedia", place: "mcp", before: '<section class="sec" id="rule">', lead: "دول 12. <em>والموسوعة فيها 196.</em>" },
+  }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

@@ -1,0 +1,18 @@
+/* Free preview only */
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+.sample-nav { display: flex; gap: 4px; min-width: 0; }
+.sample-nav a { padding: 6px 10px; border-radius: 999px; font-size: 0.84rem; font-weight: 700; white-space: nowrap; }
+.sample-nav a:hover { background: var(--paper-2); }
+.sample-guides > .container > .tab-bar { flex-wrap: wrap; }
+.sample-guides .band-compact { padding-top: 22px; }
+.sample-config { display: flex; flex-direction: column; gap: 14px; color: var(--ink); }
+.sample-controls { background: var(--card); border: 1.5px solid var(--ink); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.sample-picks { display: flex; flex-wrap: wrap; gap: 14px; font-weight: 700; font-size: 0.86rem; }
+.sample-full { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
+.sample-full ul { line-height: 2.1; padding-inline-start: 20px; }
+.sample-full img { width: 220px; max-width: 35%; }
+@media (max-width: 760px) {
+  .sample-nav { display: none; }
+  .sample-full img { display: none; }
+  .header-inner .sample-cta { font-size: 0.74rem; }
+}

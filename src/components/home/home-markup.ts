@@ -1,5 +1,5 @@
 /**
- * The home page's markup: who we are in one line, then three doors (the office, the guide, a system of your own), the
+ * The home page's markup: who we are in one line, then the doors (the office, the guide, the encyclopedia, a system of your own), the
  * newest topics, three projects, and how to start. Plain HTML that needs no script, in the look of the office's page.
  * The scroll journey that used to sit here is the page «شغلنا» (components/journey).
  */
@@ -49,7 +49,7 @@ function productDoor(p: Product, n: number): Door {
   };
 }
 
-/** The third door has no picture of its own: a few of the messages a system sorts out, drawn in CSS. */
+/** The last door has no picture of its own: a few of the messages a system sorts out, drawn in CSS. */
 const CUSTOM_DOOR: Door = {
   key: "custom",
   ask: "عايز سيستم لشغلك إنت؟",

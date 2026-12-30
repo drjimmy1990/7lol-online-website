@@ -6,7 +6,7 @@
  * page is made in the studio). To stop taking orders again, set its state to "paused" and give it a `bookLabel` and a
  * `bookHref`; the page as it was then, with its booking form, is in git before this date.
  */
-export type ProductKey = "office" | "guide";
+export type ProductKey = "office" | "guide" | "encyclopedia";
 
 /** available: it can be bought now, on its own page. paused: no new orders, people book. book: by booking, orders open. */
 export type ProductState = "available" | "paused" | "book";
@@ -103,6 +103,29 @@ export const PRODUCTS: Product[] = [
     extra: { label: "10 أدوات مجانًا", href: "/tree" },
     promo: "الدليل الكامل: 406 أداة مجانية",
     promoGo: "شوفه من جوه",
+  },
+  // MCP tools, skills and agents for the visitor's own AI program; sold alone, or with the guide (/agents#pay)
+  {
+    key: "encyclopedia",
+    name: "الموسوعة",
+    ask: "عايز الـ AI بتاعك يعمل بإيده؟",
+    title: "موسوعة أسلحة الـ AI، <em>ومثبّت يكتب الإعداد مكانك.</em>",
+    line: "196 أداة MCP متفحوصة، و40 شرح بالصور، و32 Skill. جرّب واحدة في الصفحة.",
+    short: "196 أداة MCP متفحوصة، و40 منهم مشروحين بالصور.",
+    image: {
+      small: "/products/encyclopedia-480.webp",
+      large: "/products/encyclopedia-960.webp",
+      smallWidth: 480,
+      largeWidth: 960,
+      ratio: "1200 / 630",
+      alt: "موسوعة أسلحة الـ AI",
+    },
+    href: "/agents",
+    state: "available",
+    seeLabel: "جرّب سلاح",
+    extra: { label: "خد عينة مجانية", href: "/agents#free" },
+    promo: "موسوعة أسلحة الـ AI: 196 أداة MCP",
+    promoGo: "جرّبها",
   },
 ];
 

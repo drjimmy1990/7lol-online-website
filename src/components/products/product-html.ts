@@ -1,6 +1,6 @@
 /**
  * The products as they show outside their own pages: the line above the header, the card inside a page, and the
- * strip with both at the end of a page. Plain HTML strings, so the same markup serves the pages React draws, the
+ * strip with all of them at the end of a page. Plain HTML strings, so the same markup serves the pages React draws, the
  * pages sent as one block (home, work, about) and the finished documents (the office, the guide).
  * Their styles are products.css; every class starts with `pz`.
  */
@@ -40,7 +40,7 @@ export function productCardHTML(key: ProductKey, place: string, lead?: string): 
 </aside>`;
 }
 
-/** Both products in one strip, for the end of a page. `skip` leaves one out (a page about it has no need of it). */
+/** The products in one strip, for the end of a page. `skip` leaves one out (a page about it has no need of it). */
 export function productStripHTML(place: string, skip?: ProductKey): string {
   const items = PRODUCTS.filter((p) => p.key !== skip)
     .map((p) => {
