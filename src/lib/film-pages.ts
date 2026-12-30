@@ -6,6 +6,33 @@ import type { CmsPost } from "@/lib/cms/types";
  */
 const FILM_PAGES: CmsPost[] = [
   {
+    id: "film-ai-abilities",
+    slug: "12-ai-abilities",
+    category: "ai-bots",
+    track: "business",
+    titleAr: "12 قدرة تركّبهم على الـ AI بتاعك: اللينكات وطريقة التركيب",
+    titleEn: "12 Abilities for Your AI: Links and How to Install Them",
+    descriptionAr:
+      "يتفرج على فيديو ويلخصه، يدوّر على أرخص رحلة، يبني مشهد 3D، ويمسك موبايلك: كل قدرة بلينكها، والسطر اللي تنسخه، وأول طلب تكتبه.",
+    descriptionEn:
+      "Watch a video for you, find the cheapest flight, build a 3D scene, use your phone: each ability with its link, the line to copy and the first request to write.",
+    bodyAr: "",
+    bodyEn: "",
+    coverImageUrl: "/og/qudrat.jpg",
+    videoUrl: null,
+    diagramKind: "system-architecture",
+    readTimeAr: "8 دقائق قراءة",
+    readTimeEn: "8 min read",
+    authorAr: "فريق هندسة حلول أونلاين",
+    authorEn: "7lol.online Engineering",
+    keyTakeawaysAr: [],
+    keyTakeawaysEn: [],
+    status: "published",
+    publishedAt: "2026-12-30T21:57:30.000Z",
+    createdAt: "2026-12-30T21:57:30.000Z",
+    updatedAt: "2026-12-30T21:57:30.000Z",
+  },
+  {
     id: "film-app-ten",
     slug: "app-from-10-free-projects",
     category: "ai-bots",
