@@ -1,4 +1,5 @@
 import { listPosts } from "@/lib/cms/repository";
+import { withFilmPages } from "@/lib/film-pages";
 import { POST_CATEGORY_LABELS } from "@/lib/cms/types";
 import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
 
@@ -14,7 +15,7 @@ function escapeXml(value: string): string {
 }
 
 export async function GET() {
-  const posts = await listPosts();
+  const posts = withFilmPages(await listPosts());
   const lastBuildDate = posts[0]?.updatedAt
     ? new Date(posts[0].updatedAt).toUTCString()
     : new Date().toUTCString();
@@ -25,7 +26,7 @@ export async function GET() {
       const pubDate = new Date(post.publishedAt).toUTCString();
       const category = POST_CATEGORY_LABELS[post.category]?.en ?? post.category;
       const enclosure = post.coverImageUrl
-        ? `\n      <enclosure url="${escapeXml(absoluteUrl(post.coverImageUrl))}" type="image/webp" length="0" />`
+        ? `\n      <enclosure url="${escapeXml(absoluteUrl(post.coverImageUrl))}" type="${/\.jpe?g$/i.test(post.coverImageUrl) ? "image/jpeg" : "image/webp"}" length="0" />`
         : "";
 
       return `    <item>

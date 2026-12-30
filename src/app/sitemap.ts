@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { listPosts } from "@/lib/cms/repository";
+import { withFilmPages } from "@/lib/film-pages";
 import { PROJECT_PAGE_SLUGS, projectPath } from "@/data/projects";
 import { absoluteUrl } from "@/lib/seo/config";
 
@@ -8,7 +9,7 @@ export const revalidate = 300;
 type Freq = MetadataRoute.Sitemap[number]["changeFrequency"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const posts = await listPosts();
+  const posts = withFilmPages(await listPosts());
   const now = new Date();
 
   const staticRoutes: { path: string; priority: number; changeFrequency: Freq }[] = [
@@ -21,7 +22,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     { path: "/office", priority: 0.9, changeFrequency: "weekly" },
     { path: "/office/manual", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/guide", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/agents", priority: 0.9, changeFrequency: "weekly" },
+    { path: "/tree", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/badel", priority: 0.7, changeFrequency: "monthly" },
     { path: "/lab", priority: 0.8, changeFrequency: "weekly" },
+    { path: "/lab/shoebox-company-github-projects", priority: 0.7, changeFrequency: "monthly" },
     { path: "/start", priority: 0.8, changeFrequency: "monthly" },
     { path: "/about", priority: 0.7, changeFrequency: "monthly" },
     { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
