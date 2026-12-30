@@ -6,6 +6,33 @@ import type { CmsPost } from "@/lib/cms/types";
  */
 const FILM_PAGES: CmsPost[] = [
   {
+    id: "film-app-ten",
+    slug: "app-from-10-free-projects",
+    category: "ai-bots",
+    track: "business",
+    titleAr: "أبليكيشن كامل من 10 حاجات مجانية: اللينكات وأوامر التركيب",
+    titleEn: "A Whole App From 10 Free Projects: Links and Install Lines",
+    descriptionAr:
+      "من الفكرة لحد المتجر: كل مشروع من العشرة بيعمل إيه، لينكه، والأمر اللي تنسخه، وأول طلب تكتبه لفكرتك، وإيه اللي مش ببلاش.",
+    descriptionEn:
+      "From the idea to the store: what each of the ten does, its link, the line to copy, the first request to write, and what is not free.",
+    bodyAr: "",
+    bodyEn: "",
+    coverImageUrl: "/og/dorak.jpg",
+    videoUrl: null,
+    diagramKind: "system-architecture",
+    readTimeAr: "6 دقائق قراءة",
+    readTimeEn: "6 min read",
+    authorAr: "فريق هندسة حلول أونلاين",
+    authorEn: "7lol.online Engineering",
+    keyTakeawaysAr: [],
+    keyTakeawaysEn: [],
+    status: "published",
+    publishedAt: "2026-12-30T01:34:02.000Z",
+    createdAt: "2026-12-30T01:34:02.000Z",
+    updatedAt: "2026-12-30T01:34:02.000Z",
+  },
+  {
     id: "film-mcp-boss",
     slug: "mcp-12-weapons",
     category: "ai-bots",

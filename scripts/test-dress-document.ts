@@ -16,6 +16,7 @@ const docs: { file: string; path: string; on: NavKey; label?: string; row: strin
   { file: "src/app/lab/night-shift-github-projects/page.html", path: "/lab/night-shift-github-projects", on: "lab", row: ["#ten", "#sheet"] },
   { file: "src/app/lab/shoebox-company-github-projects/page.html", path: "/lab/shoebox-company-github-projects", on: "lab", row: [] },
   { file: "src/app/lab/mcp-12-weapons/page.html", path: "/lab/mcp-12-weapons", on: "lab", row: ["#weapons", "#rule"] },
+  { file: "src/app/lab/app-from-10-free-projects/page.html", path: "/lab/app-from-10-free-projects", on: "lab", row: ["#ten", "#start", "#paid"] },
 ];
 // a new film page must be added above
 for (const slug of readdirSync("src/app/lab")) assert.ok(docs.some((d) => d.path === `/lab/${slug}`), `src/app/lab/${slug} is in this test's list`);

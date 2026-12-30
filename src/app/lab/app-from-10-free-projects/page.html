@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>أبليكيشن كامل من 10 حاجات مجانية: اللينكات وأوامر التركيب</title>
+<meta name="description" content="Spec Kit وOpenCode وStitch وFlutter وباقي العشرة اللي في الفيديو: كل واحد بيعمل إيه، لينكه، والأمر اللي تنسخه، وأول طلب تكتبه لفكرتك.">
+<!--head-->
+<meta name="theme-color" content="#14161A">
+<link rel="preload" href="/dorak/fonts/cairo-arabic-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/dorak/fonts/cairo-arabic-900.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/dorak/fonts/cairo-latin-900.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/dorak/fonts/ibm-plex-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/dorak/fonts/ibm-plex-ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/dorak/fonts/ibm-plex-latin-400.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/dorak/fonts/ibm-plex-latin-700.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"JB";font-weight:700;font-display:swap;src:url(/dorak/fonts/JetBrainsMono-700.woff2) format("woff2")}
+:root{--bg:#14161A;--bg2:#1B1E23;--bg3:#22262C;--line:#353A42;--ink:#F2F4EC;--soft:#B6BCC1;--lime:#C8F031;--amber:#FFB84D;--dark:#14180A;--cream:#F5EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{color:var(--ink);font:400 18px/1.8 "PlexAr",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);overflow-x:hidden}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font:900 22px/1 "Cairo",sans-serif;white-space:nowrap}.brand b{color:var(--lime)}
+.top nav{display:flex;gap:16px}.top nav a{text-decoration:none;font-weight:700;font-size:16px}
+.hero{position:relative}.hero .sc{position:relative}.hero .sc img{width:100%;aspect-ratio:1.18;object-fit:cover;object-position:0 50%}
+.hero .sc::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(0deg,var(--bg),rgba(20,22,26,0))}
+.hero .say{position:relative;margin-top:-26px}
+.kick{font-weight:700;color:var(--amber);margin-bottom:6px}
+h1{font:900 clamp(38px,8.2vw,68px)/1.2 "Cairo",sans-serif}h1 em,h2 em{font-style:normal;color:var(--lime)}
+.lead{margin-top:14px;font-size:clamp(18px,2.4vw,21px);color:var(--ink);max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;text-decoration:none;font:900 19px/1 "Cairo",sans-serif;padding:15px 24px 18px;border-radius:14px;background:var(--lime);color:var(--dark)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #6C747E}
+.cap{margin-top:14px;font-size:15.5px;color:var(--soft);max-width:34em}
+h2{font:900 clamp(28px,5.4vw,44px)/1.3 "Cairo",sans-serif;margin-bottom:8px}
+.sec{padding:56px 0 0}.sub{color:var(--soft);max-width:44em;margin-bottom:28px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.door{display:grid;grid-template-rows:auto 1fr;background:var(--bg2);border:2px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none}
+.door img{width:100%;aspect-ratio:1200/630;object-fit:cover;object-position:100% 0}.door>span{padding:12px 14px 16px;display:block}
+.door b{display:block;font:900 clamp(21px,3vw,27px)/1.3 "Cairo",sans-serif}.door i{display:block;font-style:normal;color:var(--soft);font-size:16px;line-height:1.6;margin:4px 0 8px}.door u{color:var(--lime);font-weight:700;text-underline-offset:6px}
+.it{display:grid;gap:18px;padding:0 0 46px}
+.ph{width:100%;border-radius:18px}
+.tx{min-width:0;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;gap:14px;align-items:center}
+.no{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--dark);font:900 28px/1 "Cairo",sans-serif;padding-bottom:3px}
+.it h3{font:900 clamp(26px,4.6vw,34px)/1.2 "Cairo",sans-serif}
+.job{color:var(--soft);font-weight:700}.st{color:var(--amber);white-space:nowrap;margin-inline-start:8px}
+.cmd{background:#0B0D0F;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 0;font-size:15px;color:var(--soft)}
+.cp{flex:none;font:900 15px/1 "Cairo",sans-serif;background:var(--lime);color:var(--dark);border:0;border-radius:10px;padding:10px 16px 12px;cursor:pointer}.cp.ok{background:#fff}
+code{font:inherit}
+pre{padding:10px 14px 16px;overflow-x:auto;text-align:left;font:700 14.5px/1.7 "JB",monospace;color:#E4F7A2}
+pre.lg{white-space:pre-wrap;font-size:13.5px}
+pre.ar{direction:rtl;text-align:right;white-space:pre-wrap;font:400 17px/1.85 "PlexAr",sans-serif;color:var(--ink)}
+.note{font-size:16px;color:var(--soft)}
+.ls{display:flex;gap:8px 20px;flex-wrap:wrap}.ls a{font-weight:700;color:var(--lime);text-underline-offset:6px;text-decoration-thickness:2px}
+.big{display:grid;gap:18px;border-radius:24px;overflow:hidden;margin:0 0 56px;text-decoration:none;background:var(--bg3)}
+.big>span{display:block;padding:4px 22px 28px}.big img{width:100%;height:100%;object-fit:cover;object-position:100% 0}
+.big small{display:block;font-size:16px;font-weight:700;color:var(--amber)}.big strong{display:block;font:900 clamp(28px,5vw,42px)/1.28 "Cairo",sans-serif;margin:4px 0 8px}.big em{font-style:normal;color:var(--lime)}.big i{display:block;font-style:normal;color:var(--soft);margin-bottom:18px}
+.big.g{background:var(--lime);color:var(--dark);margin:56px 0 0}.big.g small,.big.g i{color:#2C360E}.big.g .btn{background:var(--dark);color:#fff}
+.idea{background:var(--cream);color:#1A1D14;margin-top:20px;padding:56px 0}.idea h2 em{color:#4F6B00}.idea .sub{color:#4B4E43}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.pick button{font:900 18px/1 "Cairo",sans-serif;padding:12px 18px 15px;border-radius:12px;border:2px solid #A9A595;background:transparent;color:#1A1D14;cursor:pointer}
+.pick button[aria-pressed=true]{background:#1A1D14;border-color:#1A1D14;color:var(--lime)}
+.steps{list-style:none;display:grid;gap:14px;counter-reset:s;margin-top:28px}.steps li{counter-increment:s;padding-inline-start:52px;position:relative}
+.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:-2px;font:900 30px/1.3 "Cairo",sans-serif;color:#4F6B00}
+.steps a{font-weight:700;color:#3E5400;text-underline-offset:5px}
+.paid{display:grid;gap:18px 40px}.paid p{padding-top:14px;border-top:2px solid var(--line)}.paid b{color:var(--amber);display:block;font-size:20px}
+#guide-more{padding-bottom:64px}
+footer{padding:24px 0 44px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}footer p+p{margin-top:6px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(min-width:860px){.hero{min-height:620px;display:flex;align-items:center;overflow:hidden}.hero .sc{position:absolute;inset:0}.hero .sc img{position:absolute;left:0;top:0;width:87%;height:100%;aspect-ratio:auto;object-position:0 42%}
+.hero .sc::after{inset:0;height:auto;background:linear-gradient(270deg,var(--bg) 30%,rgba(20,22,26,.86) 42%,rgba(20,22,26,0) 60%),linear-gradient(0deg,var(--bg),rgba(20,22,26,0) 22%)}
+.hero .say{margin:0 auto;width:100%;padding-top:34px;padding-bottom:34px}.hero .say>div{max-width:530px}
+.doors{gap:22px;margin-top:22px}.door{grid-template:auto/46% 1fr;align-items:center}.door img{height:100%;min-height:196px;aspect-ratio:auto}.door>span{padding:16px 20px 18px}
+.it{grid-template-columns:1.12fr 1fr;gap:40px;align-items:center;padding-bottom:64px}.it.r .ph{order:2}.paid{grid-template-columns:1fr 1fr}
+.big{grid-template-columns:1fr 1.15fr;align-items:center}.big>span{padding:34px 38px}}
+@media(max-width:520px){body{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><b dir="ltr">7lol</b><span>حلول أونلاين</span></a>
+  <nav aria-label="أقسام الصفحة"><a href="#ten">العشرة</a><a href="#start">ابدأ بفكرتك</a><a href="#paid">اللي مش ببلاش</a></nav>
+</div></header>
+<main>
+<section class="hero" id="top">
+  <div class="sc"><img src="/dorak/img/hero.webp" width="1920" height="1080" alt="الموبايل متفكّك عشر حتت فوق سطوح القاهرة، والروبوت بيشاورلك"></div>
+  <div class="wrap say"><div>
+    <p class="kick">من فيديو «دورك»</p>
+    <h1>أبليكيشن كامل، من <em>10 حاجات مجانية</em></h1>
+    <p class="lead">دول العشرة بنفس ترتيب الفيديو: كل واحد بيعمل إيه، ولينكه، والأمر اللي تنسخه.</p>
+    <div class="cta"><a class="btn" href="#ten">هات العشرة</a><a class="btn alt" href="#start">ابدأ بفكرتك</a></div>
+    <p class="cap">«دورك» مثال شرحنا عليه، مش أبليكيشن للتنزيل. اللي هنا هو اللي تبني بيه أبليكيشنك.</p>
+  </div></div>
+</section>
+
+<div class="wrap doors">
+  <a class="door" href="/office?from=dorak-top"><img src="/dorak/img/office.webp" width="1280" height="800" alt="المكتب من جوه: خانة الطلب وعمارة الفريق"><span><b>المكتب</b><i>فريق موظفين <span dir="ltr">AI</span> على جهازك، وإنت المدير.</i><u>ادخل المكتب</u></span></a>
+  <a class="door" href="/guide?from=dorak-top"><img src="/dorak/img/guide.webp" width="960" height="504" alt="406 أداة في دليل واحد"><span><b>دليل <span dir="ltr">GitHub</span></b><i>406 أداة مجانية، و60 منهم مشروحين خطوة خطوة.</i><u>شوف الدليل</u></span></a>
+</div>
+
+<section class="sec" id="ten"><div class="wrap">
+  <h2>العشرة <em>بلينكاتهم</em></h2>
+  <p class="sub">أي أمر بيبدأ بـ <span dir="ltr">npm</span> أو <span dir="ltr">npx</span> محتاج <span dir="ltr"><a href="https://nodejs.org" target="_blank" rel="noopener">Node.js</a></span> على جهازك.</p>
+<article class="it" id="p1"><img class="ph" src="/dorak/img/spec.webp" width="960" height="540" alt="Spec Kit في الفيديو: الخريطة">
+<div class="tx"><div class="hd"><b class="no">1</b><div><h3><span dir="ltr">Spec Kit</span></h3><p class="job">الخريطة <span class="st" dir="ltr">★ 157,490</span></p></div></div>
+<p>من <bdi dir="ltr">GitHub</bdi> نفسها. بيخلّي الـ <bdi dir="ltr">AI</bdi> يكتب الأول: مين هيستعمل الأبليكيشن، وكل زرار بيعمل إيه، وبعدها خطة ومهام. فيبني على ورق، مش على تخمين.</p><div class="cmd"><div class="cl"><span>في الـ <bdi dir="ltr">Terminal</bdi></span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>uv tool install specify-cli
+specify init dorak --integration opencode
+cd dorak
+opencode</code></pre></div><p class="note">ركّب <bdi dir="ltr">OpenCode</bdi> الأول من الـ <bdi dir="ltr">Terminal</bdi> (رقم 2)، وافتحه من جوه فولدر المشروع زي ما الأمر بيعمل. ومحتاج <bdi dir="ltr">Python 3.11</bdi> أو أحدث وبرنامج <bdi dir="ltr">uv</bdi>، وعلى ويندوز <bdi dir="ltr">PowerShell 7</bdi>.</p><p class="ls"><a href="https://github.com/github/spec-kit" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="p2"><img class="ph" src="/dorak/img/opencode.webp" width="960" height="540" alt="OpenCode في الفيديو: المهندس" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">2</b><div><h3><span dir="ltr">OpenCode</span></h3><p class="job">المهندس <span class="st" dir="ltr">★ 237,458</span></p></div></div>
+<p>ده الـ <bdi dir="ltr">agent</bdi> اللي بيفتح ملفات المشروع، ويكتب الكود، ويشغّله، ويصلّح اللي وقع منه. ومش عايز <bdi dir="ltr">Terminal</bdi>؟ ليه برنامج بشاشة عادية.</p><div class="cmd"><div class="cl"><span>في الـ <bdi dir="ltr">Terminal</bdi></span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npm i -g @opencode/cli@latest</code></pre></div><p class="note">البرنامج مجاني. الموديل اللي بيفكّر جواه حاجة تانية: فيه موديلات ببلاش لفترة محدودة، والباقي بفلوس.</p><p class="ls"><a href="https://opencode.ai/download" target="_blank" rel="noopener">نزّله بشاشة عادية <span dir="ltr">↗</span></a><a href="https://github.com/anomalyco/opencode" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="p3"><img class="ph" src="/dorak/img/stitch.webp" width="960" height="540" alt="Stitch Skills في الفيديو: المصمم" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">3</b><div><h3><span dir="ltr">Stitch Skills</span></h3><p class="job">المصمم <span class="st" dir="ltr">★ 19,148</span></p></div></div>
+<p>من <bdi dir="ltr">Google</bdi>. توصف الشاشة بكلامك، و<bdi dir="ltr">Stitch</bdi> يرسمها، والـ <bdi dir="ltr">skills</bdi> دي تسلّم التصميم للمهندس جاهز.</p><div class="cmd"><div class="cl"><span>الصقه في شات الـ <bdi dir="ltr">agent</bdi>، وهو يركّب ويوصّل</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr" class=lg><code>Install all Stitch Design Skills from https://github.com/google-labs-code/stitch-skills for this coding agent (globally). Read the repository&#x27;s README.md and use the recommended installation method for my platform, then check whether the Stitch MCP server is configured and guide me if any setup is still needed.</code></pre></div><p class="note">محتاج حساب <bdi dir="ltr">Google</bdi>، ومفتاح (<bdi dir="ltr">API key</bdi>) من إعدادات <bdi dir="ltr">Stitch</bdi> عشان الـ <bdi dir="ltr">agent</bdi> يتوصّل بيه. المفتاح ده متحطهوش جوه الكود.</p><p class="ls"><a href="https://stitch.withgoogle.com/docs/mcp/setup/" target="_blank" rel="noopener">خطوات التوصيل <span dir="ltr">↗</span></a><a href="https://github.com/google-labs-code/stitch-skills" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="p4"><img class="ph" src="/dorak/img/flutter.webp" width="960" height="540" alt="Flutter في الفيديو: الجسم" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">4</b><div><h3><span dir="ltr">Flutter</span></h3><p class="job">الجسم <span class="st" dir="ltr">★ 181,911</span></p></div></div>
+<p>من <bdi dir="ltr">Google</bdi>. كود واحد يطلع منه نسخة <bdi dir="ltr">Android</bdi> ونسخة <bdi dir="ltr">iPhone</bdi>. ومعاه <bdi dir="ltr">skills</bdi> رسمية بتعلّم الـ <bdi dir="ltr">AI</bdi> يبني بيه صح.</p><div class="cmd"><div class="cl"><span>الـ <bdi dir="ltr">skills</bdi> الرسمية، جوه فولدر المشروع</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx skills add flutter/agent-plugins --skill &#x27;*&#x27; --agent universal --yes</code></pre></div><p class="note">نسخة الـ <bdi dir="ltr">iPhone</bdi> بتتبني على جهاز <bdi dir="ltr">Mac</bdi> بس.</p><p class="ls"><a href="https://docs.flutter.dev/install" target="_blank" rel="noopener">تثبيت <bdi dir="ltr">Flutter</bdi> خطوة خطوة <span dir="ltr">↗</span></a><a href="https://github.com/flutter/flutter" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="p5"><img class="ph" src="/dorak/img/pocketbase.webp" width="960" height="540" alt="PocketBase في الفيديو: الذاكرة" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">5</b><div><h3><span dir="ltr">PocketBase</span></h3><p class="job">الذاكرة <span class="st" dir="ltr">★ 61,648</span></p></div></div>
+<p>مين حجز، ومين قبل مين. داتا بيز، وتسجيل دخول، وتحديث لحظي، كله في ملف واحد تنزّله وتشغّله.</p><div class="cmd"><div class="cl"><span>بعد ما تنزّله وتفك الضغط</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>./pocketbase serve</code></pre></div><p class="note">المشروع اتنقل من <bdi dir="ltr">GitHub</bdi> لموقع صاحبه. لسه موصلش للنسخة 1.0، وصاحبه بيقولها بصراحة: لو مش هتقرا الشرح وهتعتمد على الـ <bdi dir="ltr">AI</bdi> لوحده، متستعملوش. فاقرا صفحة البداية الأول، وخلّيه للمشاريع الصغيرة.</p><p class="ls"><a href="https://pocketbase.io/docs/" target="_blank" rel="noopener">التنزيل والشرح <span dir="ltr">↗</span></a></p></div></article>
+  <a class="big" href="/office?from=dorak-mid"><img src="/dorak/img/office.webp" width="1280" height="800" alt="المكتب من جوه: خانة الطلب وعمارة الفريق" loading="lazy">
+    <span><small>مالكش في الأوامر والتركيب؟</small><strong>المكتب: موظفين <span dir="ltr">AI</span>، <em>وإنت المدير</em></strong><i>اكتب محتاج إيه بكلامك العادي، والمدير يوزّعه على الفريق، ويرجعلك بملفات جاهزة. برنامج لوحده، مش العشر مشاريع دي.</i><span class="btn">ادخل المكتب</span></span></a>
+<article class="it r" id="p6"><img class="ph" src="/dorak/img/ntfy.webp" width="960" height="540" alt="ntfy في الفيديو: الجرس" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">6</b><div><h3><span dir="ltr">ntfy</span></h3><p class="job">الجرس <span class="st" dir="ltr">★ 36,418</span></p></div></div>
+<p>سطر واحد يبعت تنبيه لموبايلك: فيه زبون جديد. نزّل الأبليكيشن بتاعه، واشترك في اسم من اختيارك، وابعت عليه.</p><div class="cmd"><div class="cl"><span>جرّبه دلوقتي</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>curl -d &quot;New customer&quot; ntfy.sh/your-secret-name</code></pre></div><p class="note">الاسم ده زي الباسوورد: أي حد يعرفه يقدر يقرا التنبيهات، فاختار اسم صعب يتخمّن. وفي <bdi dir="ltr">PowerShell</bdi> اكتب <bdi dir="ltr">curl.exe</bdi> بدل <bdi dir="ltr">curl</bdi>.</p><p class="ls"><a href="https://docs.ntfy.sh" target="_blank" rel="noopener">الشرح <span dir="ltr">↗</span></a><a href="https://github.com/binwiederhier/ntfy" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="p7"><img class="ph" src="/dorak/img/gitleaks.webp" width="960" height="540" alt="Gitleaks في الفيديو: الحارس" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">7</b><div><h3><span dir="ltr">Gitleaks</span></h3><p class="job">الحارس <span class="st" dir="ltr">★ 32,232</span></p></div></div>
+<p>بيفتّش الكود على أي باسوورد أو مفتاح مكتوب جواه، قبل ما يطلع من عندك.</p><div class="cmd"><div class="cl"><span>يفتّش الفولدر اللي إنت واقف فيه</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>gitleaks dir -v .</code></pre></div><p class="note">على ويندوز نزّله من صفحة <bdi dir="ltr">Releases</bdi>، وعلى <bdi dir="ltr">Mac</bdi>: <bdi dir="ltr">brew install gitleaks</bdi>. ولو المفتاح اترفع خلاص، مسحه لوحده مش كفاية: غيّره من عند اللي طلّعه.</p><p class="ls"><a href="https://github.com/gitleaks/gitleaks/releases" target="_blank" rel="noopener">التنزيل <span dir="ltr">↗</span></a><a href="https://github.com/gitleaks/gitleaks#pre-commit" target="_blank" rel="noopener">إزاي يوقّف الرفع لوحده <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="p8"><img class="ph" src="/dorak/img/skills.webp" width="960" height="540" alt="agent-skills في الفيديو: المشرف" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">8</b><div><h3><span dir="ltr">agent-skills</span></h3><p class="job">المشرف <span class="st" dir="ltr">★ 127,332</span></p></div></div>
+<p>26 <bdi dir="ltr">skill</bdi> بتمشّي الـ <bdi dir="ltr">AI</bdi> زي مهندس كبير: يكتب اختبار، ويراجع، ولو ناقص حاجة ميقولش خلصت.</p><div class="cmd"><div class="cl"><span>في الـ <bdi dir="ltr">Terminal</bdi></span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx skills add addyosmani/agent-skills</code></pre></div><p class="ls"><a href="https://github.com/addyosmani/agent-skills" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="p9"><img class="ph" src="/dorak/img/mobile.webp" width="960" height="540" alt="mobile-mcp في الفيديو: الإيد" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">9</b><div><h3><span dir="ltr">mobile-mcp</span></h3><p class="job">الإيد <span class="st" dir="ltr">★ 11,673</span></p></div></div>
+<p>بيدّي الـ <bdi dir="ltr">AI</bdi> إيد: يفتح الأبليكيشن على موبايل بجد، ويدوس، ويكتب، ويحجز دور. فيقع في الغلطة قبل زباينك.</p><div class="cmd"><div class="cl"><span>بيلاقي برامج الـ <bdi dir="ltr">AI</bdi> اللي عندك ويظبطها</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>npx @mobilenext/mobile-mcp@latest install</code></pre></div><p class="note">محتاج موبايل <bdi dir="ltr">Android</bdi> متوصّل بالكابل و<bdi dir="ltr">USB debugging</bdi> شغّال، أو محاكي. وموبايل <bdi dir="ltr">iPhone</bdi> محتاج <bdi dir="ltr">Mac</bdi>.</p><p class="ls"><a href="https://github.com/mobile-next/mobile-mcp" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="p10"><img class="ph" src="/dorak/img/fastlane.webp" width="960" height="540" alt="fastlane في الفيديو: التوصيل" loading="lazy">
+<div class="tx"><div class="hd"><b class="no">10</b><div><h3><span dir="ltr">fastlane</span></h3><p class="job">التوصيل <span class="st" dir="ltr">★ 42,730</span></p></div></div>
+<p>بياخد صور المتجر، ويجهّز النسخة، ويرفعها على <bdi dir="ltr">Google Play</bdi> و<bdi dir="ltr">App Store</bdi>.</p><div class="cmd"><div class="cl"><span>على <bdi dir="ltr">Mac</bdi>، جوه فولدر المشروع</span><button type="button" class="cp">انسخ</button></div><pre dir="ltr"><code>brew install fastlane
+cd android
+fastlane init</code></pre></div><p class="note">مدعوم رسمي على <bdi dir="ltr">Mac</bdi>. على ويندوز و<bdi dir="ltr">Linux</bdi> جزء منه بس، ومحتاج <bdi dir="ltr">Ruby</bdi>.</p><p class="ls"><a href="https://docs.fastlane.tools/getting-started/android/setup/" target="_blank" rel="noopener">خطوات <bdi dir="ltr">Android</bdi> <span dir="ltr">↗</span></a><a href="https://github.com/fastlane/fastlane" target="_blank" rel="noopener">المشروع على <bdi dir="ltr">GitHub</bdi> <span dir="ltr">↗</span></a></p></div></article>
+</div></section>
+
+<section class="idea" id="start"><div class="wrap">
+  <h2>ابدأ <em>بفكرتك إنت</em></h2>
+  <p class="sub">ده أول طلب تكتبه. اختار الأقرب ليك، انسخه، وغيّر فيه الاسم والتفاصيل.</p>
+  <div class="pick" role="group" aria-label="نوع المشروع"><button type="button" aria-pressed="true" data-t="عايز أبليكيشن موبايل اسمه «دورك» لمحل حلاقة. الزبون يحجز دوره من بيته، ويشوف قدامه كام واحد، ويوصله تنبيه لما دوره ييجي. الأسطى قدامه شاشة واحدة: مين عليه الدور، وزرار «اللي بعده».
+متكتبش كود دلوقتي. اكتبلي الأول: مين هيستعمله، وكل زرار بيعمل إيه، وإيه اللي يحصل لو حد حجز مرتين أو النت قطع.">حلاق</button><button type="button" aria-pressed="false" data-t="عايز أبليكيشن موبايل اسمه «دورك» لعيادة. الزبون يحجز كشفه من بيته، ويشوف قدامه كام واحد، ويوصله تنبيه لما دوره ييجي. الممرضة قدامه شاشة واحدة: مين عليه الدور، وزرار «اللي بعده».
+متكتبش كود دلوقتي. اكتبلي الأول: مين هيستعمله، وكل زرار بيعمل إيه، وإيه اللي يحصل لو حد حجز مرتين أو النت قطع.">عيادة</button><button type="button" aria-pressed="false" data-t="عايز أبليكيشن موبايل اسمه «دورك» لكافيه. الزبون يحجز ترابيزته من بيته، ويشوف قدامه كام واحد، ويوصله تنبيه لما دوره ييجي. الكاشير قدامه شاشة واحدة: مين عليه الدور، وزرار «اللي بعده».
+متكتبش كود دلوقتي. اكتبلي الأول: مين هيستعمله، وكل زرار بيعمل إيه، وإيه اللي يحصل لو حد حجز مرتين أو النت قطع.">كافيه</button><button type="button" aria-pressed="false" data-t="عايز أبليكيشن موبايل اسمه «دورك» لمغسلة عربيات. الزبون يحجز ميعاد غسيل عربيته من بيته، ويشوف قدامه كام واحد، ويوصله تنبيه لما دوره ييجي. المسؤول قدامه شاشة واحدة: مين عليه الدور، وزرار «اللي بعده».
+متكتبش كود دلوقتي. اكتبلي الأول: مين هيستعمله، وكل زرار بيعمل إيه، وإيه اللي يحصل لو حد حجز مرتين أو النت قطع.">مغسلة</button></div>
+  <div class="cmd"><div class="cl"><span>جوه <span dir="ltr">OpenCode</span> اكتب <span dir="ltr">/speckit.specify</span> وبعدها مسافة، والصق ده</span><button type="button" class="cp">انسخ</button></div><pre class="ar"><code id="ask">عايز أبليكيشن موبايل اسمه «دورك» لمحل حلاقة. الزبون يحجز دوره من بيته، ويشوف قدامه كام واحد، ويوصله تنبيه لما دوره ييجي. الأسطى قدامه شاشة واحدة: مين عليه الدور، وزرار «اللي بعده».
+متكتبش كود دلوقتي. اكتبلي الأول: مين هيستعمله، وكل زرار بيعمل إيه، وإيه اللي يحصل لو حد حجز مرتين أو النت قطع.</code></pre></div>
+  <ol class="steps">
+    <li>ركّب <a href="#p2"><span dir="ltr">OpenCode</span></a>، وبعده <a href="#p1"><span dir="ltr">Spec Kit</span></a>، واديله الطلب اللي فوق.</li>
+    <li>ارسم الشاشات في <a href="#p3"><span dir="ltr">Stitch</span></a>، وابنيها بـ <a href="#p4"><span dir="ltr">Flutter</span></a>.</li>
+    <li>وصّل <a href="#p5"><span dir="ltr">PocketBase</span></a> للداتا، و<a href="#p6"><span dir="ltr">ntfy</span></a> للتنبيهات.</li>
+    <li>قبل ما ترفع أي حاجة، شغّل <a href="#p7"><span dir="ltr">Gitleaks</span></a>. وخلّي <a href="#p8"><span dir="ltr">agent-skills</span></a> تراجع، و<a href="#p9"><span dir="ltr">mobile-mcp</span></a> يجرّب على موبايل.</li>
+    <li>جاهز للناس؟ <a href="#p10"><span dir="ltr">fastlane</span></a> يرفعه على المتجر.</li>
+  </ol>
+</div></section>
+
+<section class="sec" id="paid"><div class="wrap">
+  <h2>واللي <em>مش ببلاش</em></h2>
+  <p class="sub">العشر مشاريع مجانية، بس فيه حواليهم حاجات ممكن تدفع فيها. اعرفها من الأول:</p>
+  <div class="paid">
+    <p><b>الموديل اللي بيفكّر</b>جوه <span dir="ltr">OpenCode</span> موديلات ببلاش لفترة محدودة، والباقي بحساب.</p>
+    <p><b>حساب المتجر</b><span dir="ltr">Google Play</span>: 25 دولار مرة واحدة. <span dir="ltr">Apple</span>: 99 دولار في السنة.</p>
+    <p><b>نسخة الـ <span dir="ltr">iPhone</span></b>بتتبني على جهاز <span dir="ltr">Mac</span>.</p>
+    <p><b>السيرفر</b><span dir="ltr">PocketBase</span> محتاج مكان يشتغل عليه لما الناس تبدأ تستعمل الأبليكيشن.</p>
+  </div>
+</div></section>
+
+<section id="guide-more"><div class="wrap">
+  <a class="big g" href="/guide?from=dorak-end"><img src="/dorak/img/guide.webp" width="960" height="504" alt="406 أداة في دليل واحد" loading="lazy">
+    <span><small>خلّصت العشرة وعايز أكتر؟</small><strong>دليل <span dir="ltr">GitHub</span> الكامل: 406 أداة مجانية</strong><i>15 فرع، من التصميم والمذاكرة لحد شغل الشركات، و60 أداة مشروحين خطوة خطوة.</i><span class="btn">شوف الدليل من جوه</span></span></a>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <p>الأوامر والحدود من صفحة كل مشروع، وعدد النجوم من <span dir="ltr">GitHub</span>، يوم 29 ديسمبر 2026. راجع صفحة المشروع قبل ما تركّب: الأوامر بتتغيّر.</p>
+  <p>ده اللي صفحة كل مشروع بتقوله عن نفسه، ومش بنقول إننا جرّبناهم كلهم. كل مشروع ملك أصحابه.</p>
+</div></footer>
+<script>
+document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest(".cp");if(!b)return;
+var t=b.closest(".cmd").querySelector("code").textContent;function ok(){b.textContent="اتنسخ ✓";b.classList.add("ok");setTimeout(function(){b.textContent="انسخ";b.classList.remove("ok")},1600)}
+function old(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{if(document.execCommand("copy"))ok()}catch(x){}a.remove()}
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,old);else old()});
+document.querySelectorAll(".pick button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll(".pick button").forEach(function(x){x.setAttribute("aria-pressed",x===b)});document.getElementById("ask").textContent=b.dataset.t})});
+</script>
+</body>
+</html>
