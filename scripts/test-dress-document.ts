@@ -11,7 +11,7 @@ const count = (s: string, part: string) => s.split(part).length - 1;
 const docs: { file: string; path: string; on: NavKey; label?: string; row: string[] }[] = [
   { file: "src/app/office/office.html", path: "/office", on: "office", label: "المكتب", row: ["#does", "#pay", "/office/manual", "#prices"] },
   { file: "src/app/guide/guide.html", path: "/guide", on: "guide", label: "الدليل", row: ["/tree", "#inside", "#pay"] },
-  { file: "src/app/agents/agents.html", path: "/agents", on: "guide", label: "الموسوعة", row: ["#inside", "#free", "#which", "#pay"] },
+  { file: "src/app/agents/agents.html", path: "/agents", on: "encyclopedia", label: "الموسوعة", row: ["#inside", "#free", "#which", "#pay"] },
   { file: "src/app/tree/tree.html", path: "/tree", on: "guide", row: ["#top", "#pay", "#guide"] },
   { file: "src/app/badel/badel.html", path: "/badel", on: "lab", row: ["#top", "#ten"] },
   { file: "src/app/lab/night-shift-github-projects/page.html", path: "/lab/night-shift-github-projects", on: "lab", row: ["#ten", "#sheet"] },
@@ -58,7 +58,7 @@ for (const { file } of docs) {
 }
 
 // one menu: four pages of the site, and a button for a project of the visitor's own
-assert.deepEqual(NAV_ITEMS.map((i) => i.href), ["/office", "/guide", "/lab", "/work"]);
+assert.deepEqual(NAV_ITEMS.map((i) => i.href), ["/office", "/guide", "/agents", "/lab", "/work"]);
 assert.ok(HEADER_CTA.href.startsWith("/start"), "the header's button starts a project");
 assert.ok(!siteHeaderHTML().includes("pz-promo"), "the home page has no line above its header");
 assert.ok(existsSync("src/app/(site)/work/page.tsx"), "«شغلنا» has its page");

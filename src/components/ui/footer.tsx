@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FOOTER_ITEMS, FOOTER_LINE } from "@/components/site-nav";
+import { FOOTER_ITEMS, FOOTER_LINE, isOutside } from "@/components/site-nav";
 
 /** Footer for the regular pages: the same links and the same styles (site-chrome.css) as siteFooterHTML(). Only the
  * pages under this layout are Links; the rest have another root layout or are finished documents, so going there is a
@@ -19,7 +19,7 @@ export function SiteFooter() {
               {i.label}
             </Link>
           ) : (
-            <a key={i.href} href={i.href}>
+            <a key={i.href} href={i.href} {...(isOutside(i.href) ? { target: "_blank", rel: "noopener" } : {})}>
               {i.label}
             </a>
           ),

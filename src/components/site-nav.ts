@@ -4,7 +4,7 @@
  * (the office, the guide, the films' pages: products/dress-document.ts) and the pages React draws (layout/site-header.tsx
  * and ui/footer.tsx read the same lists). Their styles are site-chrome.css, and menu-sheet.js opens the menu.
  */
-import { from } from "@/data/products";
+import { STORE_HREF, from } from "@/data/products";
 import { BRAND_MARK_SVG } from "./layout/brand-mark";
 import { promoLineHTML } from "./products/product-html";
 
@@ -12,6 +12,7 @@ import { promoLineHTML } from "./products/product-html";
 export const NAV_ITEMS = [
   { k: "office", label: "المكتب", href: "/office" },
   { k: "guide", label: "الدليل", href: "/guide" },
+  { k: "encyclopedia", label: "الموسوعة", href: "/agents" },
   { k: "lab", label: "الشروحات", href: "/lab" },
   { k: "work", label: "شغلنا", href: "/work" },
 ] as const;
@@ -24,12 +25,15 @@ export const HEADER_CTA = { label: "ابدأ مشروعك", href: from("/start",
 /** The footer's links. `#call` opens the call sheet, which the finished documents do not have. */
 export const FOOTER_ITEMS: readonly { label: string; href: string }[] = [
   ...NAV_ITEMS.map(({ label, href }) => ({ label, href })),
+  { label: "كل المنتجات", href: STORE_HREF },
   { label: "عننا", href: "/about" },
   { label: "ابدأ مشروعك", href: "/start" },
   { label: "كلّمنا", href: "#call" },
   { label: "الخصوصية", href: "/privacy" },
   { label: "الشروط", href: "/terms" },
 ];
+/** The shop is another site: its link opens in a new tab. */
+export const isOutside = (href: string): boolean => /^https?:/.test(href);
 export const FOOTER_LINE = "حلول أونلاين — سيستمات ومواقع وتطبيقات بتشتغل لوحدها.";
 
 export interface HeaderOptions {
@@ -75,6 +79,6 @@ export function siteFooterHTML(year: number, { tag = "footer", call = true }: { 
   const items = FOOTER_ITEMS.filter((i) => call || i.href !== "#call");
   return `<${tag} class="site-ftr">
   <div>© ${year} ${FOOTER_LINE}</div>
-  <nav aria-label="روابط الموقع">${items.map((i) => `<a href="${i.href}">${i.label}</a>`).join("")}</nav>
+  <nav aria-label="روابط الموقع">${items.map((i) => `<a href="${i.href}"${isOutside(i.href) ? ' target="_blank" rel="noopener"' : ""}>${i.label}</a>`).join("")}</nav>
 </${tag}>`;
 }

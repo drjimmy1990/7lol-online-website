@@ -29,7 +29,11 @@ export function GET() {
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(dressDocument(html.replace("<!--head-->", () => head), { path: "/badel", on: "lab" }), {
+  return new Response(dressDocument(html.replace("<!--head-->", () => head), {
+    path: "/badel",
+    on: "lab",
+    card: { key: "encyclopedia", place: "badel-end", before: "</main>", lead: "عايز الـ AI بتاعك <em>يفتح اللينكات بنفسه؟</em>" },
+  }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

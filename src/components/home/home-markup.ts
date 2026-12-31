@@ -3,7 +3,7 @@
  * newest topics, three projects, and how to start. Plain HTML that needs no script, in the look of the office's page.
  * The scroll journey that used to sit here is the page «شغلنا» (components/journey).
  */
-import { PRODUCTS, STATE_LABEL, type Product, from, mainAction, secondAction } from "@/data/products";
+import { BUNDLE_HREF, PRODUCTS, STATE_LABEL, STORE_HREF, type Product, from, mainAction, secondAction } from "@/data/products";
 import { FEATURED_PROJECTS, projectPath } from "@/data/projects";
 import type { LatestTopic } from "@/lib/lab";
 import { siteFooterHTML, siteHeaderHTML } from "../site-nav";
@@ -83,6 +83,10 @@ export function homeMarkup({ whatsappHref, year, latest }: { whatsappHref: strin
   <p class="lede">إحنا حلول أونلاين. بنعمل موظفين AI، وسيستمات ومواقع على مقاس شغلك، وبنشرح كل ده بالعربي ومجانًا.</p>
   <div class="doors">
     ${[...PRODUCTS.map(productDoor), CUSTOM_DOOR].map(doorHTML).join("\n    ")}
+  </div>
+  <div class="both">
+    <p><b>الدليل والموسوعة مع بعض</b> بسعر أقل من كل واحد لوحده.</p>
+    <div class="pz-acts"><a class="pz-go sm" href="${from(BUNDLE_HREF, "home-both")}">شوف الباكدج</a><a class="pz-more" href="${STORE_HREF}" target="_blank" rel="noopener">كل المنتجات والأسعار <span aria-hidden="true">←</span></a></div>
   </div>
 </section>
 ${latest.length ? `

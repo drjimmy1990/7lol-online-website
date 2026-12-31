@@ -46,6 +46,12 @@ export interface Product {
   early?: Record<string, { before: string; lead: string }>;
 }
 
+/** The shop's own page with every product and its price (nzmly). It opens beside the site, as every shop link does. */
+export const STORE_HREF = "https://dr-jimmy.nzmly.com/";
+
+/** The guide and the encyclopedia together, which cost less than each alone: sold on the encyclopedia's page. */
+export const BUNDLE_HREF = "/agents#pay";
+
 /** The office's price and the button that buys it, on its own page. */
 export const BUY_OFFICE_HREF = "/office#prices";
 

@@ -25,6 +25,11 @@
 .door .pz-state{margin-top:4px}
 .door .pz-acts{margin-top:auto;padding-top:14px}
 .doors .door .pz-go.sm{min-height:46px;font-size:16px}
+/* under the doors: the two together, and the shop with every product */
+.both{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 32px;margin-top:clamp(14px,1.4vw,22px);padding:18px 22px;border:1px solid var(--line);border-radius:22px;background:var(--bg2)}
+.both p{font-size:18px;color:var(--mute)}
+.both b{color:var(--text);font-weight:700}
+.both .pz-acts{margin:0}
 /* the third door's drawing: messages from everywhere, and the one thing that sorts them */
 .chaos span{position:absolute;padding:4px 12px;border-radius:11px;background:#2A2E35;color:#C3C8C1;font-size:14px;white-space:nowrap}
 .chaos span:nth-of-type(1){top:11%;right:7%}

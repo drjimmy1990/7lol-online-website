@@ -13,11 +13,11 @@ import "@/components/products/products.css";
 
 /**
  * Header for the regular pages (start, lab, legal): the same markup, items (site-nav.ts), styles (site-chrome.css) and
- * menu (menu-sheet.js) as siteHeaderHTML(). Above it sits the line that shows one product. The office, the guide and
- * «شغلنا» are plain anchors: those are finished documents or another root layout, so going there is a full page load
+ * menu (menu-sheet.js) as siteHeaderHTML(). Above it sits the line that shows one product. The office, the guide, the
+ * encyclopedia and «شغلنا» are plain anchors: those are finished documents or another root layout, so going there is a full page load
  * anyway, and a Link would only prefetch them for nothing.
  */
-const otherLayout = (href: string) => ["/office", "/guide", "/work"].includes(href);
+const otherLayout = (href: string) => ["/office", "/guide", "/agents", "/work"].includes(href);
 const NAV = NAV_ITEMS;
 
 function NavLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
