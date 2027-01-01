@@ -26,6 +26,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: "/agents", priority: 0.9, changeFrequency: "weekly" },
     { path: "/tree", priority: 0.7, changeFrequency: "monthly" },
     { path: "/badel", priority: 0.7, changeFrequency: "monthly" },
+    { path: "/kod", priority: 0.7, changeFrequency: "monthly" },
     { path: "/lab", priority: 0.8, changeFrequency: "weekly" },
     { path: "/lab/shoebox-company-github-projects", priority: 0.7, changeFrequency: "monthly" },
     { path: "/start", priority: 0.8, changeFrequency: "monthly" },

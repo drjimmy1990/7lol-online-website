@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ده مش Higgsfield، ده كود: الأدوات اللي اشتغلنا بيها</title>
+<meta name="description" content="الفيلم كله مرسوم بكود، من غير مولّد فيديو. دي الأدوات اللي اشتغلنا بيها: كل واحدة بتعمل إيه، ومجانية ولا لأ، ولينكها الرسمي.">
+<!--head-->
+<meta name="theme-color" content="#14161A">
+<link rel="preload" href="/kod/fonts/cairo-arabic-900.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/kod/fonts/cairo-arabic-900.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"Cairo";font-weight:900;font-display:swap;src:url(/kod/fonts/cairo-latin-900.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/kod/fonts/ibm-plex-ar-400.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/kod/fonts/ibm-plex-ar-700.woff2) format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+FB50-FDFF,U+FE70-FEFF,U+200C-200F}
+@font-face{font-family:"PlexAr";font-weight:400;font-display:swap;src:url(/kod/fonts/ibm-plex-latin-400.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"PlexAr";font-weight:700;font-display:swap;src:url(/kod/fonts/ibm-plex-latin-700.woff2) format("woff2");unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF}
+@font-face{font-family:"JB";font-weight:700;font-display:swap;src:url(/kod/fonts/JetBrainsMono-700.woff2) format("woff2")}
+:root{--bg:#14161A;--bg2:#1B1E23;--bg3:#22262C;--line:#353A42;--ink:#F2F4EC;--soft:#B6BCC1;--lime:#C8F031;--amber:#FFB84D;--dark:#14180A;--cream:#F5EFE4}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{color:var(--ink);font:400 18px/1.8 "PlexAr",system-ui,sans-serif;-webkit-font-smoothing:antialiased;background:var(--bg);overflow-x:hidden}
+a{color:inherit}img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none;font:900 22px/1 "Cairo",sans-serif;white-space:nowrap}.brand b{color:var(--lime)}
+.top nav{display:flex;gap:16px}.top nav a{text-decoration:none;font-weight:700;font-size:16px}
+.hero{position:relative}.hero .sc{position:relative}.hero .sc img{width:100%;aspect-ratio:1.18;object-fit:cover;object-position:0 50%}
+.hero .sc::after{content:"";position:absolute;inset:auto 0 0 0;height:34%;background:linear-gradient(0deg,var(--bg),rgba(20,22,26,0))}
+.hero .say{position:relative;margin-top:-26px}
+.kick{font-weight:700;color:var(--amber);margin-bottom:6px}
+h1{font:900 clamp(38px,8.2vw,68px)/1.2 "Cairo",sans-serif}h1 em,h2 em{font-style:normal;color:var(--lime)}
+.lead{margin-top:14px;font-size:clamp(18px,2.4vw,21px);color:var(--ink);max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-block;text-decoration:none;font:900 19px/1 "Cairo",sans-serif;padding:15px 24px 18px;border-radius:14px;background:var(--lime);color:var(--dark)}
+.btn.alt{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #6C747E}
+.cap{margin-top:14px;font-size:15.5px;color:var(--soft);max-width:34em}
+h2{font:900 clamp(28px,5.4vw,44px)/1.3 "Cairo",sans-serif;margin-bottom:8px}
+.sec{padding:56px 0 0}.sub{color:var(--soft);max-width:44em;margin-bottom:28px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:34px}
+.door{display:grid;grid-template-rows:auto 1fr;background:var(--bg2);border:2px solid var(--line);border-radius:18px;overflow:hidden;text-decoration:none}
+.door img{width:100%;aspect-ratio:1200/630;object-fit:cover;object-position:100% 0}.door>span{padding:12px 14px 16px;display:block}
+.door b{display:block;font:900 clamp(21px,3vw,27px)/1.3 "Cairo",sans-serif}.door i{display:block;font-style:normal;color:var(--soft);font-size:16px;line-height:1.6;margin:4px 0 8px}.door u{color:var(--lime);font-weight:700;text-underline-offset:6px}
+.it{display:grid;gap:18px;padding:0 0 46px}
+.ph{width:100%;border-radius:18px}
+.tx{min-width:0;display:flex;flex-direction:column;gap:14px}
+.hd{display:flex;gap:14px;align-items:center}
+.no{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--dark);font:900 28px/1 "Cairo",sans-serif;padding-bottom:3px}
+.it h3{font:900 clamp(26px,4.6vw,34px)/1.2 "Cairo",sans-serif}
+.job{color:var(--soft);font-weight:700}.st{color:var(--amber);white-space:nowrap;margin-inline-start:8px}
+.cmd{background:#0B0D0F;border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.cl{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px 0;font-size:15px;color:var(--soft)}
+.cp{flex:none;font:900 15px/1 "Cairo",sans-serif;background:var(--lime);color:var(--dark);border:0;border-radius:10px;padding:10px 16px 12px;cursor:pointer}.cp.ok{background:#fff}
+code{font:inherit}
+pre{padding:10px 14px 16px;overflow-x:auto;text-align:left;font:700 14.5px/1.7 "JB",monospace;color:#E4F7A2}
+pre.lg{white-space:pre-wrap;font-size:13.5px}
+pre.ar{direction:rtl;text-align:right;white-space:pre-wrap;font:400 17px/1.85 "PlexAr",sans-serif;color:var(--ink)}
+.note{font-size:16px;color:var(--soft)}
+.ls{display:flex;gap:8px 20px;flex-wrap:wrap}.ls a{font-weight:700;color:var(--lime);text-underline-offset:6px;text-decoration-thickness:2px}
+.big{display:grid;gap:18px;border-radius:24px;overflow:hidden;margin:0 0 56px;text-decoration:none;background:var(--bg3)}
+.big>span{display:block;padding:4px 22px 28px}.big img{width:100%;height:100%;object-fit:cover;object-position:100% 0}
+.big small{display:block;font-size:16px;font-weight:700;color:var(--amber)}.big strong{display:block;font:900 clamp(28px,5vw,42px)/1.28 "Cairo",sans-serif;margin:4px 0 8px}.big em{font-style:normal;color:var(--lime)}.big i{display:block;font-style:normal;color:var(--soft);margin-bottom:18px}
+.big.g{background:var(--lime);color:var(--dark);margin:56px 0 0}.big.g small,.big.g i{color:#2C360E}.big.g .btn{background:var(--dark);color:#fff}
+.idea{background:var(--cream);color:#1A1D14;margin-top:20px;padding:56px 0}.idea h2 em{color:#4F6B00}.idea .sub{color:#4B4E43}
+.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}.pick button{font:900 18px/1 "Cairo",sans-serif;padding:12px 18px 15px;border-radius:12px;border:2px solid #A9A595;background:transparent;color:#1A1D14;cursor:pointer}
+.pick button[aria-pressed=true]{background:#1A1D14;border-color:#1A1D14;color:var(--lime)}
+.paid{display:grid;gap:18px 40px}.paid p{padding-top:14px;border-top:2px solid var(--line)}.paid b{color:var(--amber);display:block;font-size:20px}
+#guide-more{padding-bottom:64px}
+footer{padding:24px 0 44px;color:var(--soft);font-size:15px;border-top:1px solid var(--line)}footer p+p{margin-top:6px}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(min-width:860px){.hero{min-height:620px;display:flex;align-items:center;overflow:hidden}.hero .sc{position:absolute;inset:0}.hero .sc img{position:absolute;left:0;top:0;width:87%;height:100%;aspect-ratio:auto;object-position:0 42%}
+.hero .sc::after{inset:0;height:auto;background:linear-gradient(270deg,var(--bg) 30%,rgba(20,22,26,.86) 42%,rgba(20,22,26,0) 60%),linear-gradient(0deg,var(--bg),rgba(20,22,26,0) 22%)}
+.hero .say{margin:0 auto;width:100%;padding-top:34px;padding-bottom:34px}.hero .say>div{max-width:530px}
+.doors{gap:22px;margin-top:22px}.door{grid-template:auto/46% 1fr;align-items:center}.door img{height:100%;min-height:196px;aspect-ratio:auto}.door>span{padding:16px 20px 18px}
+.it{grid-template-columns:1.12fr 1fr;gap:40px;align-items:center;padding-bottom:64px}.it.r .ph{order:2}.paid{grid-template-columns:1fr 1fr}
+.big{grid-template-columns:1fr 1.15fr;align-items:center}.big>span{padding:34px 38px}}
+@media(max-width:520px){body{font-size:17px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+
+.hero .sc img{object-position:30% 30%}
+.doors.d3 .door>span{padding:12px 16px 18px}
+@media(min-width:860px){.doors.d3{grid-template-columns:repeat(3,1fr)}.doors.d3 .door{grid-template:auto 1fr/none;align-items:start}.doors.d3 .door img{height:auto;min-height:0;aspect-ratio:1200/630}}
+@media(max-width:859px){.doors.d3{grid-template-columns:1fr}.doors.d3 .door{grid-template:auto/38% 1fr;align-items:center}.doors.d3 .door img{height:100%;aspect-ratio:auto}.doors.d3 .door img.l{object-position:0 50%}}
+.it{padding-bottom:40px}.it:last-child{padding-bottom:56px}
+.ex{list-style:none;display:grid;gap:12px}.ex a{display:block;height:100%;text-decoration:none;background:var(--bg2);border:2px solid var(--line);border-radius:18px;padding:16px 20px 20px}.ex b{display:block;font:900 24px/1.4 "Cairo",sans-serif;color:var(--lime)}.ex span{color:var(--soft)}
+@media(min-width:860px){.ex{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/"><b dir="ltr">7lol</b><span>حلول أونلاين</span></a>
+  <nav aria-label="أقسام الصفحة"><a href="#tools">الأدوات</a><a href="#free">مجاني كمان</a></nav>
+</div></header>
+<main>
+<section class="hero"><div class="sc"><img src="/kod/img/hero.webp" width="1600" height="900" alt="كلود ماسك الشبشب وواقف على كلمة Higgsfield، وجنبه شات جي بي تي وأنتي جرافيتي"></div>
+<div class="wrap say"><div><p class="kick">من فيديو «ده كود!»</p><h1>ده مش <bdi dir="ltr">Higgsfield</bdi>.<br><em>ده كود.</em></h1>
+<p class="lead">كل صورة في الفيلم مرسومة بكود، من غير مولّد فيديو. ودي الأدوات اللي اشتغلنا بيها، بلينكاتها الرسمية.</p>
+<div class="cta"><a class="btn" href="#tools">هات الأدوات</a></div></div></div></section>
+
+<div class="wrap doors d3">
+  <a class="door" href="/agents?from=kod-top"><img class="l" src="/kod/img/encyclopedia.webp" width="960" height="504" alt="موسوعة أسلحة الـ AI"><span><b>موسوعة أسلحة الـ <span dir="ltr">AI</span></b><i>196 أداة <span dir="ltr">MCP</span> متفحوصة، و40 منهم مشروحين بالصور.</i><u>جرّب سلاح</u></span></a>
+  <a class="door" href="/office?from=kod-top"><img src="/kod/img/office.webp" width="1280" height="800" alt="المكتب من جوه: خانة الطلب وعمارة الفريق"><span><b>المكتب</b><i>فريق موظفين <span dir="ltr">AI</span> على جهازك، وإنت المدير.</i><u>ادخل المكتب</u></span></a>
+  <a class="door" href="/guide?from=kod-top"><img class="l" src="/kod/img/guide.webp" width="960" height="504" alt="406 أداة في دليل واحد"><span><b>دليل <span dir="ltr">GitHub</span></b><i>406 أداة مجانية، و60 منهم مشروحين خطوة خطوة.</i><u>شوف الدليل</u></span></a>
+</div>
+
+<section class="sec" id="tools"><div class="wrap">
+  <h2>الأدوات <em>اللي اشتغلنا بيها</em></h2>
+  <p class="sub">خمس أدوات. كل واحدة بتعمل إيه، ومجانية ولا لأ، ولينكها الرسمي.</p>
+<article class="it" id="t1"><img class="ph" src="/kod/img/t-code.webp" width="960" height="540" alt="كلود واقف في عالم كله كود، وفوقه كلمة «ده كود!»" loading="eager">
+  <div class="tx"><div class="hd"><span class="no">1</span><div><h3><bdi dir="ltr">Claude Code</bdi></h3><p class="job">بيكتب الكود<span class="st">محتاج اشتراك</span></p></div></div><p>الـ <bdi dir="ltr">AI</bdi> اللي كتب المشاهد والحركة كود. بيشتغل على جهازك، وبتكلّمه بالعربي.</p><p class="ls"><a href="https://claude.com/product/claude-code" target="_blank" rel="noopener">الموقع الرسمي <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="t2"><img class="ph" src="/kod/img/t-blender.webp" width="960" height="540" alt="التلات روبوتات قدام الهرم" loading="lazy">
+  <div class="tx"><div class="hd"><span class="no">2</span><div><h3><bdi dir="ltr">Blender</bdi></h3><p class="job">بيرسم الـ 3D<span class="st">مجاني</span></p></div></div><p>برنامج الرسم والحركة. كل صورة في الفيلم طلعت منه، ومعمول لويندوز وماك ولينكس.</p><p class="ls"><a href="https://www.blender.org/download/" target="_blank" rel="noopener">الموقع الرسمي <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="t3"><img class="ph" src="/kod/img/t-parts.webp" width="960" height="540" alt="الورشة: أعمدة ولمبات وأرض بتلمع، والروبوتات واقفين فيها" loading="lazy">
+  <div class="tx"><div class="hd"><span class="no">3</span><div><h3><bdi dir="ltr">Quaternius</bdi></h3><p class="job">قطع جاهزة<span class="st">مجاني، وللشغل التجاري كمان</span></p></div></div><p>مجسمات وحركات جاهزة. خدنا منه قطع من الورشة وأساس حركة المشي.</p><p class="ls"><a href="https://quaternius.com" target="_blank" rel="noopener">الموقع الرسمي <span dir="ltr">↗</span></a></p></div></article>
+<article class="it r" id="t4"><img class="ph" src="/kod/img/t-voice.webp" width="960" height="540" alt="شات جي بي تي بيتكلم" loading="lazy">
+  <div class="tx"><div class="hd"><span class="no">4</span><div><h3><bdi dir="ltr">Google AI Studio</bdi></h3><p class="job">بيعمل الأصوات<span class="st">مجاني بحد يومي</span></p></div></div><p>من هنا طلعت أصوات الشخصيات. بتكتب الجملة وتختار الصوت، وهو يقولها بالمصري.</p><p class="ls"><a href="https://aistudio.google.com/generate-speech" target="_blank" rel="noopener">الموقع الرسمي <span dir="ltr">↗</span></a></p></div></article>
+<article class="it" id="t5"><img class="ph" src="/kod/img/t-video.webp" width="960" height="540" alt="مية كلود في الورشة" loading="lazy">
+  <div class="tx"><div class="hd"><span class="no">5</span><div><h3><bdi dir="ltr">FFmpeg</bdi></h3><p class="job">بيجمّع الفيديو<span class="st">مجاني</span></p></div></div><p>بياخد الصور والصوت، ويطلّعهم ملف فيديو واحد جاهز للنشر.</p><p class="ls"><a href="https://ffmpeg.org/download.html" target="_blank" rel="noopener">الموقع الرسمي <span dir="ltr">↗</span></a></p></div></article>
+</div></section>
+
+<div class="wrap"><a class="big" style="margin:0" href="/office?from=kod-mid"><img src="/kod/img/office.webp" width="1280" height="800" alt="المكتب من جوه: خانة الطلب وعمارة الفريق" loading="lazy">
+  <span><small>مالكش في البرامج والتركيب؟</small><strong>المكتب: موظفين <span dir="ltr">AI</span>، <em>وإنت المدير</em></strong><i>اكتب محتاج إيه بكلامك العادي، والمدير يوزّعه على الفريق، ويرجعلك بملفات جاهزة.</i><span class="btn">ادخل المكتب</span></span></a></div>
+
+<section class="sec" id="free"><div class="wrap">
+  <h2>أدوات مجانية تانية <em>تبدأ بيها</em></h2>
+  <p class="sub">دول مستعملناهمش في الفيلم ده، بس هيفيدوك لو بتعمل 3D أو فيديو.</p>
+  <ul class="ex"><li><a href="https://polyhaven.com" target="_blank" rel="noopener"><b><bdi dir="ltr">Poly Haven</bdi></b><span>خامات وإضاءة ومجسمات شكلها حقيقي</span></a></li><li><a href="https://kenney.nl/assets" target="_blank" rel="noopener"><b><bdi dir="ltr">Kenney</bdi></b><span>آلاف المجسمات والأشكال البسيطة للألعاب والكارتون</span></a></li><li><a href="https://www.blackmagicdesign.com/products/davinciresolve" target="_blank" rel="noopener"><b><bdi dir="ltr">DaVinci Resolve</bdi></b><span>مونتاج وتلوين. النسخة العادية مجانية، وفيه نسخة مدفوعة</span></a></li></ul>
+  <p class="cap" style="margin-top:26px">عشان نبقى واضحين: أصوات الشخصيات متولّدة بالـ <bdi dir="ltr">AI</bdi>، والموسيقى والمؤثرات من مكتبتنا. العلامات بتاعة أصحابها، والفيلم هزار ومش إعلان لحد فيهم. الأسعار بتتغيّر، فراجع موقع كل أداة.</p>
+</div></section>
+
+<section id="guide-more"><div class="wrap">
+  <a class="big" style="margin:56px 0 0" href="/agents?from=kod-end"><img src="/kod/img/encyclopedia.webp" width="960" height="504" alt="موسوعة أسلحة الـ AI" loading="lazy">
+    <span><small>عايز تدّي الـ <span dir="ltr">AI</span> بتاعك قدرات أكتر؟</small><strong>موسوعة أسلحة الـ <span dir="ltr">AI</span>، <em>ومثبّت يكتب الإعداد مكانك</em></strong><i>196 أداة <span dir="ltr">MCP</span> متفحوصة، و40 شرح بالصور، و32 <span dir="ltr">Skill</span>. دي بفلوس، وفيها عينة مجانية تجرّبها الأول.</i><span class="btn">جرّب سلاح في الصفحة</span></span></a>
+  <a class="big g" href="/guide?from=kod-end"><img src="/kod/img/guide.webp" width="960" height="504" alt="406 أداة في دليل واحد" loading="lazy">
+    <span><small>عايز برامج مجانية زي <span dir="ltr">Blender</span>؟</small><strong>دليل <span dir="ltr">GitHub</span> الكامل: 406 أداة مجانية</strong><i>15 فرع، من التصميم والمذاكرة لحد شغل الشركات، و60 أداة مشروحين خطوة خطوة.</i><span class="btn">شوف الدليل من جوه</span></span></a>
+</div></section>
+</main>
+<footer><div class="wrap"><p>حلول أونلاين · <bdi dir="ltr">7lol.online</bdi></p></div></footer>
+
+</body>
+</html>
