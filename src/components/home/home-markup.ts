@@ -85,7 +85,7 @@ export function homeMarkup({ whatsappHref, year, latest }: { whatsappHref: strin
     ${[...PRODUCTS.map(productDoor), CUSTOM_DOOR].map(doorHTML).join("\n    ")}
   </div>
   <div class="both">
-    <p><b>الدليل والموسوعة مع بعض</b> بسعر أقل من كل واحد لوحده.</p>
+    <p><b>الدليل والموسوعة مع بعض</b> أوفر من إنك تاخد كل واحد لوحده.</p>
     <div class="pz-acts"><a class="pz-go sm" href="${from(BUNDLE_HREF, "home-both")}">شوف الباكدج</a><a class="pz-more" href="${STORE_HREF}" target="_blank" rel="noopener">كل المنتجات والأسعار <span aria-hidden="true">←</span></a></div>
   </div>
 </section>

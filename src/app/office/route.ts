@@ -43,18 +43,19 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  // a smaller product's card (the encyclopedia, whose page also sells it with the guide) sits after the office's own price and first steps; while the office takes no new orders it moves
-  // up beside the offers and says what can be bought today
+  // the other products sit right after the office's own price; while the office takes no new orders the guide's card stands before the price and says
+  // what can be bought today
   const paused = product("office").state === "paused";
-  const lead = paused ? "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>" : "عايز تبدأ بحاجة أصغر؟ <em>خد الموسوعة، لوحدها أو مع الدليل.</em>";
+  const lead = "طلبات المكتب الجديدة متوقفة حاليًا.<br><em>الدليل تقدر تاخده النهارده.</em>";
   const page = dressDocument(html.replace("<!--head-->", () => head), {
     path: "/office",
     on: "office",
     label: "المكتب",
     // the page kept room for a header lying over its first scene; the site's header stands above it instead
-    css: `.hero{min-height:max(calc(100svh - 154px),640px);padding-top:36px}.hero::before{display:none}
+    css: `.hero{min-height:max(calc(100svh - 178px),640px);padding-top:36px}.hero::before{display:none}
 @media (max-width:900px){.hero{min-height:0;padding-top:26px}}`,
-    card: { key: paused ? "guide" : "encyclopedia", place: "office", before: paused ? '<section class="prices' : '<section class="faq', lead },
+    ...(paused ? { card: { key: "guide" as const, place: "office", before: '<section class="prices', lead } } : {}),
+    strip: { place: "office", before: '<section class="pay', skip: "office" },
   });
   return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8" },

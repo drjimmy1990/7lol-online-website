@@ -6,7 +6,7 @@
  */
 import { STORE_HREF, from } from "@/data/products";
 import { BRAND_MARK_SVG } from "./layout/brand-mark";
-import { promoLineHTML } from "./products/product-html";
+import { productShelfHTML } from "./products/product-html";
 
 /** The header's items. `k` is also what a page passes to say which item it belongs to. */
 export const NAV_ITEMS = [
@@ -39,18 +39,17 @@ export const FOOTER_LINE = "حلول أونلاين — سيستمات وموا�
 export interface HeaderOptions {
   /** the item the page belongs to; the home and about pages have none */
   on?: NavKey;
-  /** the page's path: the line above the header picks its product by it. Without it there is no line (the home page,
-   * where the products are the first thing on the page) */
+  /** the page's path: the shelf above the header marks the product whose page it is */
   line?: string;
   /** false for a page whose first scene runs under the header, and whose script makes it solid later */
   solid?: boolean;
 }
 
-/** The line above the header, the header itself (brand, the links on wide screens, the button, the menu button on
+/** The products' shelf, the header itself (brand, the links on wide screens, the button, the menu button on
  * phones and tablets) and the menu sheet. */
-export function siteHeaderHTML({ on, line, solid = true }: HeaderOptions = {}): string {
+export function siteHeaderHTML({ on, line = "/", solid = true }: HeaderOptions = {}): string {
   const cur = (k: NavKey) => (k === on ? ' aria-current="page"' : "");
-  return `${line ? promoLineHTML(line) : ""}
+  return `${productShelfHTML(line)}
 <header class="hdr${solid ? " solid" : ""}">
   <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
     ${BRAND_MARK_SVG}

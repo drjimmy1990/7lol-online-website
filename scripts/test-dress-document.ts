@@ -33,7 +33,9 @@ for (const { file, path, on, label, row } of docs) {
   assert.ok(!OWN_HEADER.test(out), `${file}: its own header is gone`);
   assert.ok(out.includes(siteHeaderHTML({ on, line: path })), `${file}: the site's header is in`);
   assert.equal(count(out, '<header class="hdr'), 1, `${file}: one header`);
-  assert.equal(count(out, 'class="pz pz-promo"'), 1, `${file}: the line is in, once`);
+  assert.equal(count(out, 'class="pz pz-shelf"'), 1, `${file}: the products' shelf is in, once`);
+  assert.ok(out.indexOf('class="pz pz-shelf"') < out.indexOf('<header class="hdr'), `${file}: the shelf is the first thing on the page`);
+  for (const k of ["office", "guide", "encyclopedia", "bundle"]) assert.equal(count(out, `/products/shelf-${k}.webp" width="264" height="120" alt="" decoding`), 1, `${file}: ${k} is on the shelf`);
   assert.equal(count(out, '<div class="site-ftr">'), 1, `${file}: the site's footer links are in, once`);
   assert.ok(!out.includes('href="#call"'), `${file}: no link to the call sheet, which it does not have`);
   assert.ok(out.includes("initMenu({on:function") && !/\bexport function\b/.test(out), `${file}: the menu's script is a plain one`);
@@ -61,7 +63,8 @@ for (const { file } of docs) {
 // one menu: four pages of the site, and a button for a project of the visitor's own
 assert.deepEqual(NAV_ITEMS.map((i) => i.href), ["/office", "/guide", "/agents", "/lab", "/work"]);
 assert.ok(HEADER_CTA.href.startsWith("/start"), "the header's button starts a project");
-assert.ok(!siteHeaderHTML().includes("pz-promo"), "the home page has no line above its header");
+assert.ok(siteHeaderHTML().includes('class="pz pz-shelf"'), "the home page has the shelf too");
+for (const k of ["office", "guide", "encyclopedia", "bundle"]) assert.ok(existsSync(`public/products/shelf-${k}.webp`), `the shelf's picture of ${k} is there`);
 assert.ok(existsSync("src/app/(site)/work/page.tsx"), "«شغلنا» has its page");
 for (const i of NAV_ITEMS) assert.ok(siteFooterHTML(2026).includes(`href="${i.href}"`), `the footer has ${i.href}`);
 
@@ -94,7 +97,40 @@ assert.ok(!/\d{10,}/.test(office), "no phone number is written on the office pag
 const dressed = dressDocument(office, { path: "/office", on: "office", card: { key: "guide", place: "office", before } });
 assert.ok(dressed.indexOf('class="pz pz-card"') > 0 && dressed.indexOf('class="pz pz-card"') < dressed.indexOf(before), "the card sits before that section");
 assert.ok(dressed.includes("/guide?from=office"), "the card links to the guide and says where it came from");
-assert.ok(dressDocument(readFileSync("src/app/guide/guide.html", "utf8"), { path: "/guide", on: "guide" }).includes("/office?from=line"), "on the guide's page the line shows the office");
-assert.ok(dressed.includes("/guide?from=line"), "on the office's page the line shows the guide");
+// the shelf: the page's own product leads to its price, the others to their pages; and each sales page shows the other products in a strip
+const SALES: { file: string; path: string; on: NavKey; own: string; others: string[]; at: string; skip: "office" | "guide" | "encyclopedia" }[] = [
+  { file: "src/app/office/office.html", path: "/office", on: "office", own: "/office#prices", others: ["/guide", "/agents"], at: '<section class="pay', skip: "office" },
+  { file: "src/app/guide/guide.html", path: "/guide", on: "guide", own: "/guide#pay", others: ["/office", "/agents"], at: '<section class="who', skip: "guide" },
+  { file: "src/app/agents/agents.html", path: "/agents", on: "encyclopedia", own: "/agents#pay", others: ["/office", "/guide"], at: '<section class="en-dead', skip: "encyclopedia" },
+  { file: "src/app/tree/tree.html", path: "/tree", on: "guide", own: "", others: ["/office", "/guide", "/agents"], at: '<section class="guide', skip: "guide" },
+];
+for (const { file, path, on, own, others, at, skip } of SALES) {
+  const html = readFileSync(file, "utf8");
+  assert.equal(count(html, at), 1, `${file}: has the section the strip goes before, once`);
+  if (own) assert.ok(html.includes(`id="${own.split("#")[1]}"`), `${file}: has its part with the price`);
+  const out = dressDocument(html, { path, on, strip: { place: "x", before: at, skip } });
+  const strip = out.indexOf('class="pz pz-strip"');
+  assert.ok(strip > 0 && strip < out.indexOf(at), `${file}: the strip sits before that section`);
+  if (own) assert.ok(out.includes(`<a class="pz-t" href="${own}" aria-current="true">`), `${file}: its own tile leads to the price`);
+  for (const o of others) assert.ok(out.includes(`<a class="pz-t" href="${o}?from=shelf">`), `${file}: ${o} is on the shelf`);
+  assert.ok(out.includes('href="/agents?from=shelf-both#pay"'), `${file}: the two together are on the shelf`);
+  const route = readFileSync(file.replace(/[^/]+$/, "route.ts"), "utf8");
+  assert.ok(route.includes(`before: '${at}'`), `${file}: its route puts the strip there`);
+}
+
+// every class the shelf, the card and the strip use starts with `pz`, so a document's own styles never reach them (`three` did, in the office)
+const bits = dressDocument("<body></body><!--x-->", { path: "/", on: "lab", card: { key: "guide", place: "x", before: "<!--x-->" }, strip: { place: "x", before: "<!--x-->", skip: "office" } });
+const pieces = [/<nav class="pz pz-shelf"[\s\S]*?<\/nav>/, /<aside class="pz pz-card"[\s\S]*?<\/aside>/, /<aside class="pz pz-strip"[\s\S]*?<\/aside>/].map((r) => r.exec(bits)?.[0] ?? "");
+for (const piece of pieces) {
+  assert.ok(piece.length > 200, "the piece is read");
+  for (const [, list] of piece.matchAll(/class="([^"]+)"/g)) {
+    const names = list.split(/\s+/);
+    assert.ok(names.some((n) => n.startsWith("pz")) && !names.includes("three"), `a class of ours: ${list}`);
+  }
+}
+
+// the manual is a document of its own: its route adds the shelf over it
+const manualRoute = readFileSync("src/app/office/manual/route.ts", "utf8");
+assert.ok(manualRoute.includes('productShelfHTML("/office/manual")') && count(manual, "<body>") === 1 && count(manual, "<!--head-->") === 1, "the manual has the shelf");
 
 console.log("dress-document: ok");

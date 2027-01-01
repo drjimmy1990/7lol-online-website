@@ -35,9 +35,10 @@ export interface Product {
   bookHref?: string;
   /** a second, quieter link */
   extra?: { label: string; href: string };
-  /** the line above the header, when this product is the one shown there */
-  promo: string;
-  promoGo: string;
+  /** two or three words under its name on the shelf at the top of every page */
+  tag: string;
+  /** its page's part with the price: where the shelf leads on that page itself */
+  buy: string;
   /** the topics (their slugs) whose middle card is this product: the pages that explain something it is often taken for */
   topics?: string[];
   /** the headline of that card; may hold <em> */
@@ -75,8 +76,8 @@ export const PRODUCTS: Product[] = [
     state: "available",
     seeLabel: "ادخل المكتب",
     extra: { label: "السعر والشراء", href: BUY_OFFICE_HREF },
-    promo: "المكتب: فريق موظفين AI على جهازك، وإنت المدير",
-    promoGo: "ادخل شوفه",
+    tag: "موظفين AI ليك",
+    buy: BUY_OFFICE_HREF,
     // the ten GitHub projects of the office film: the office is a program of its own, not those ten
     topics: ["ai-company-from-10-github-projects"],
     topicLead: "المكتب برنامج لوحده، <em>مش العشر مشاريع دي.</em>",
@@ -107,8 +108,8 @@ export const PRODUCTS: Product[] = [
     state: "available",
     seeLabel: "شوف الدليل",
     extra: { label: "10 أدوات مجانًا", href: "/tree" },
-    promo: "الدليل الكامل: 406 أداة مجانية",
-    promoGo: "شوفه من جوه",
+    tag: "406 أداة مجانية",
+    buy: "/guide#pay",
   },
   // MCP tools, skills and agents for the visitor's own AI program; sold alone, or with the guide (/agents#pay)
   {
@@ -130,8 +131,8 @@ export const PRODUCTS: Product[] = [
     state: "available",
     seeLabel: "جرّب سلاح",
     extra: { label: "خد عينة مجانية", href: "/agents#free" },
-    promo: "موسوعة أسلحة الـ AI: 196 أداة MCP",
-    promoGo: "جرّبها",
+    tag: "196 أداة MCP",
+    buy: "/agents#pay",
   },
 ];
 

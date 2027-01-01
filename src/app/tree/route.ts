@@ -42,7 +42,11 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(dressDocument(html.replace("<!--head-->", () => head), { path: "/tree", on: "guide" }), {
+  return new Response(dressDocument(html.replace("<!--head-->", () => head), {
+    path: "/tree",
+    on: "guide",
+    strip: { place: "tree", before: '<section class="guide', skip: "guide" },
+  }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

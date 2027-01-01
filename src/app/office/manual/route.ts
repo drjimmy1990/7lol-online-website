@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { GTM_ID } from "@/lib/analytics";
 import { SITE_URL, absoluteUrl } from "@/lib/seo/config";
+import { productShelfHTML } from "@/components/products/product-html";
 
 export const dynamic = "force-static";
 
@@ -40,7 +41,10 @@ export function GET() {
 <meta name="twitter:card" content="summary_large_image">
 ${analytics}`;
   // a function, so a "$" in the text is never read as a pattern
-  return new Response(html.replace("<!--head-->", () => head), {
+  // the site's shelf of products stands over the manual here; the copy that comes with the program has none
+  const css = readFileSync(join(process.cwd(), "src/components/products/products.css"), "utf8");
+  const page = html.replace("<!--head-->", () => `${head}\n<style>${css}\n.pz-shelf{grid-column:1/-1}</style>`).replace("<body>", () => `<body>\n${productShelfHTML("/office/manual")}`);
+  return new Response(page, {
     headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }

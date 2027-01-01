@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ProductKey } from "@/data/products";
 import { type NavKey, siteFooterHTML, siteHeaderHTML } from "@/components/site-nav";
-import { productCardHTML } from "./product-html";
+import { productCardHTML, productStripHTML } from "./product-html";
 
 /** The header as the studio's documents write it: the brand, then a <nav> of the page's own links. */
 export const OWN_HEADER = /<header class="top">[\s\S]*?<\/header>/;
@@ -64,9 +64,11 @@ export interface Dress {
   css?: string;
   /** a product's card, put just before the first place `before` is found */
   card?: { key: ProductKey; place: string; before: string; lead?: string };
+  /** all the other products in one strip, put just before the first place `before` is found; `skip` is the page's own */
+  strip?: { place: string; before: string; skip?: ProductKey };
 }
 
-export function dressDocument(html: string, { path, on, label, css = "", card }: Dress): string {
+export function dressDocument(html: string, { path, on, label, css = "", card, strip }: Dress): string {
   const own = OWN_HEADER.exec(html)?.[0] ?? "";
   let out = own ? html.replace(own, () => "") : html;
   out = out.replace("</head>", () => `<style>${chromeCss()}\n${css}</style>\n</head>`);
@@ -74,6 +76,10 @@ export function dressDocument(html: string, { path, on, label, css = "", card }:
   if (card) {
     const block = `<div class="pz-wrap">${productCardHTML(card.key, card.place, card.lead)}</div>\n`;
     out = out.replace(card.before, () => block + card.before);
+  }
+  if (strip) {
+    const block = `<div class="pz-wrap">${productStripHTML(strip.place, strip.skip)}</div>\n`;
+    out = out.replace(strip.before, () => block + strip.before);
   }
   // before the document's own footer (its sources and licences), whose empty space at the end is for its fixed button
   out = out.replace(/<footer\b/, (footer) => `${siteFooterHTML(new Date().getFullYear(), { tag: "div", call: false })}\n${footer}`);
