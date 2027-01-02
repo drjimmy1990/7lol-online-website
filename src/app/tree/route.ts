@@ -45,6 +45,8 @@ ${analytics}`;
   return new Response(dressDocument(html.replace("<!--head-->", () => head), {
     path: "/tree",
     on: "guide",
+    // the ten free tools of the film come first and whole, then the guide
+    buy: { before: '<a class="door" href="#guide">' },
     strip: { place: "tree", before: '<section class="guide', skip: "guide" },
   }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },

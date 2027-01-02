@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { HEADER_CTA, NAV_ITEMS, type NavKey, siteFooterHTML, siteHeaderHTML } from "../src/components/site-nav";
 import { OWN_HEADER, dressDocument } from "../src/components/products/dress-document";
+import { shopLink } from "../src/components/products/product-html";
 import { BUY_OFFICE_HREF, product } from "../src/data/products";
 
 const count = (s: string, part: string) => s.split(part).length - 1;
@@ -45,6 +46,16 @@ for (const { file, path, on, label, row } of docs) {
   assert.deepEqual(hrefs, row, `${file}: the page's own links`);
   for (const h of hrefs) if (h.startsWith("#")) assert.ok(new RegExp(`\\bid="${h.slice(1)}"`).test(html), `${file}: has a part called ${h}`);
 }
+
+// the button in the first screen: its link and its price are the ones of the page's own price part, and its place is still there
+for (const [file, route, id] of [["guide/guide.html", "guide", "wGFAFKffRC"], ["tree/tree.html", "tree", "wGFAFKffRC"], ["agents/agents.html", "agents", "EWBXzfdjhG"], ["office/office.html", "office", "rFndGzgRQA"]]) {
+  const html = readFileSync(`src/app/${file}`, "utf8"), b = shopLink(html, /اشتريه بـ ([\d,]+) جنيه/);
+  assert.ok(b?.href.endsWith(`/l/${id}`) && /\d/.test(b.label), `${file}: the buy button has its link and its price`);
+  const before = /before: '([^']+)'/.exec(/\bbuy: \{[\s\S]{0,400}/.exec(readFileSync(`src/app/${route}/route.ts`, "utf8"))?.[0] ?? "")?.[1] ?? "";
+  assert.ok(before && count(html, before) === 1, `${file}: the button's place is on the page, once`);
+}
+assert.equal(count(siteHeaderHTML({ on: "office", line: "/office" }), "/guide?from=line"), 1, "the office has the guide's line");
+assert.equal(count(siteHeaderHTML({ on: "guide", line: "/guide" }), "?from=line"), 0, "the guide has none");
 
 // a document's own styles must not reach into the site's header, menu and footer: no class name of theirs is used in
 // both, except .brand, which site-chrome.css writes with more weight (.hdr .brand)

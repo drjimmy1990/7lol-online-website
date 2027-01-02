@@ -51,9 +51,11 @@ ${analytics}`;
     path: "/office",
     on: "office",
     label: "المكتب",
+    ...(paused ? {} : { buy: { before: '<nav class="doors"', price: /اشتريه بـ ([\d,]+) جنيه/ } }),
     // the page kept room for a header lying over its first scene; the site's header stands above it instead
     css: `.hero{min-height:max(calc(100svh - 178px),640px);padding-top:36px}.hero::before{display:none}
-@media (max-width:900px){.hero{min-height:0;padding-top:26px}}`,
+@media (max-width:900px){.hero{min-height:0;padding-top:26px}}
+${paused ? "" : ".say .pz-buy{pointer-events:auto}.doors .d-office{background:none;color:var(--ink)}"}`,
     ...(paused ? { card: { key: "guide" as const, place: "office", before: '<section class="prices', lead } } : {}),
     strip: { place: "office", before: '<section class="pay', skip: "office" },
   });

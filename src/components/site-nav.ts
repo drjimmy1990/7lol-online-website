@@ -6,7 +6,7 @@
  */
 import { STORE_HREF, from } from "@/data/products";
 import { BRAND_MARK_SVG } from "./layout/brand-mark";
-import { productShelfHTML } from "./products/product-html";
+import { guideLineHTML, productShelfHTML } from "./products/product-html";
 
 /** The header's items. `k` is also what a page passes to say which item it belongs to. */
 export const NAV_ITEMS = [
@@ -49,7 +49,7 @@ export interface HeaderOptions {
  * phones and tablets) and the menu sheet. */
 export function siteHeaderHTML({ on, line = "/", solid = true }: HeaderOptions = {}): string {
   const cur = (k: NavKey) => (k === on ? ' aria-current="page"' : "");
-  return `${productShelfHTML(line)}
+  return `${guideLineHTML(line)}${productShelfHTML(line)}
 <header class="hdr${solid ? " solid" : ""}">
   <a class="brand" href="/" aria-label="حلول أونلاين — الرئيسية">
     ${BRAND_MARK_SVG}

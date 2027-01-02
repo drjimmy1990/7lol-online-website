@@ -9,7 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type { ProductKey } from "@/data/products";
 import { type NavKey, siteFooterHTML, siteHeaderHTML } from "@/components/site-nav";
-import { productCardHTML, productStripHTML } from "./product-html";
+import { buyButtonHTML, productCardHTML, productStripHTML, shopLink } from "./product-html";
 
 /** The header as the studio's documents write it: the brand, then a <nav> of the page's own links. */
 export const OWN_HEADER = /<header class="top">[\s\S]*?<\/header>/;
@@ -66,13 +66,18 @@ export interface Dress {
   card?: { key: ProductKey; place: string; before: string; lead?: string };
   /** all the other products in one strip, put just before the first place `before` is found; `skip` is the page's own */
   strip?: { place: string; before: string; skip?: ProductKey };
+  /** the button that buys the page's product, in its first screen: put before `before`, or in place of it when `instead` writes it its own way.
+   * Its link and price are read from the page's own price part. */
+  buy?: { before: string; price?: RegExp; instead?: (b: { href: string; label: string }) => string };
 }
 
-export function dressDocument(html: string, { path, on, label, css = "", card, strip }: Dress): string {
+export function dressDocument(html: string, { path, on, label, css = "", card, strip, buy }: Dress): string {
   const own = OWN_HEADER.exec(html)?.[0] ?? "";
   let out = own ? html.replace(own, () => "") : html;
   out = out.replace("</head>", () => `<style>${chromeCss()}\n${css}</style>\n</head>`);
   out = out.replace(/<body[^>]*>/, (body) => `${body}\n${siteHeaderHTML({ on, line: path })}\n${subNavHTML(own, on, label)}`);
+  const shop = buy ? shopLink(html, buy.price) : null;
+  if (buy && shop) out = out.replace(buy.before, () => (buy.instead ? buy.instead(shop) : `${buyButtonHTML(shop)}\n${buy.before}`));
   if (card) {
     const block = `<div class="pz-wrap">${productCardHTML(card.key, card.place, card.lead)}</div>\n`;
     out = out.replace(card.before, () => block + card.before);

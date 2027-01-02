@@ -29,6 +29,25 @@ export function productShelfHTML(path = "/"): string {
   return `<nav class="pz pz-shelf" aria-label="منتجاتنا">${tiles.join("")}</nav>`;
 }
 
+/** The guide in one line over the shelf, on the office's pages only: it stood there until the shelf came on 2027-01-01, and sent the guide
+ * more visitors than any other place on the site. Counted as from=line, as before. */
+export function guideLineHTML(path = "/"): string {
+  if (!/^\/office(\/|$|\?|#)/.test(path)) return "";
+  return `<a class="pz pz-line1" href="${from(product("guide").href, "line")}"><span>الدليل الكامل: 406 أداة مجانية</span><i>شوفه من جوه <span aria-hidden="true">←</span></i></a>`;
+}
+
+/** The link that buys a page's own product, as the page's price part writes it (the first link to the shop): its words hold the price, so
+ * the button in the first screen can never say another one. `price` finds the number when those words have none. */
+export function shopLink(html: string, price?: RegExp): { href: string; label: string } | null {
+  const a = /<a\b[^>]*\bhref="(https:\/\/[^"]*nzmly\.com\/l\/[^"]+)"[^>]*>([^<]+)<\/a>/.exec(html);
+  if (!a) return null;
+  const n = !/\d/.test(a[2]) && price ? price.exec(html)?.[1] : undefined;
+  return { href: a[1], label: n ? `${a[2].trim()} بـ ${n} جنيه` : a[2].trim() };
+}
+/** That link as the button of the first screen. */
+export const buyButtonHTML = (b: { href: string; label: string }): string =>
+  `<div class="pz pz-buy"><a class="pz-go" href="${b.href}" target="_blank" rel="noopener">${b.label}</a></div>`;
+
 /** One product as a card inside a page. `lead` replaces the headline; it may hold <br> and <em>. */
 export function productCardHTML(key: ProductKey, place: string, lead?: string): string {
   const p = product(key);

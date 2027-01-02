@@ -46,6 +46,8 @@ ${analytics}`;
     path: "/guide",
     on: "guide",
     label: "الدليل",
+    buy: { before: '<div class="film"' },
+    css: "@media (min-width:901px){.guide{grid-template-rows:auto auto auto 1fr}.guide>.pz-buy{grid-column:2;margin:18px 0 4px}.guide>.film{grid-row:1/5}}",
     strip: { place: "guide", before: '<section class="who', skip: "guide" },
   }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },

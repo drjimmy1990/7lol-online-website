@@ -47,6 +47,12 @@ ${analytics}`;
     path: "/agents",
     on: "encyclopedia",
     label: "الموسوعة",
+    css: `.en-hero .en-btn{white-space:nowrap}@media (min-width:761px){.en-hero .en-act{flex-direction:column}}
+@media (max-width:760px){.en-hero .en-btn{padding:0 8px;font-size:16px}.en-hero .en-btn:first-child{flex:1.55 1 0}}`,
+    buy: {
+      before: '<a class="en-btn" href="#pay">شوف السعر</a>',
+      instead: (b) => `<a class="en-btn" href="${b.href}" target="_blank" rel="noopener">${b.label}</a>`,
+    },
     strip: { place: "agents", before: '<section class="en-dead', skip: "encyclopedia" },
   }), {
     headers: { "Content-Type": "text/html; charset=utf-8" },
